@@ -95,6 +95,11 @@ export function AuthModalProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const closeAfterAuth = () => {
+    setMode(null);
+    setRegistered(false);
+  };
+
   const switchToLogin = (fromRegistration = false) => {
     setRegistered(fromRegistration);
     setMode('login');
@@ -113,6 +118,7 @@ export function AuthModalProvider({ children }: { children: React.ReactNode }) {
           mode={mode}
           registered={registered}
           onClose={closeModal}
+          onAuthenticated={closeAfterAuth}
           onLogin={() => switchToLogin(false)}
           onRegister={switchToRegister}
           onRegistrationComplete={() => switchToLogin(true)}
@@ -126,6 +132,7 @@ function AuthModal({
   mode,
   registered,
   onClose,
+  onAuthenticated,
   onLogin,
   onRegister,
   onRegistrationComplete,
@@ -133,6 +140,7 @@ function AuthModal({
   mode: Exclude<AuthMode, null>;
   registered: boolean;
   onClose: () => void;
+  onAuthenticated: () => void;
   onLogin: () => void;
   onRegister: () => void;
   onRegistrationComplete: () => void;
@@ -164,6 +172,7 @@ function AuthModal({
           <LoginForm
             registered={registered}
             onRegister={onRegister}
+            onAuthenticated={onAuthenticated}
           />
         ) : (
           <RegisterForm
@@ -179,9 +188,11 @@ function AuthModal({
 function LoginForm({
   registered,
   onRegister,
+  onAuthenticated,
 }: {
   registered: boolean;
   onRegister: () => void;
+  onAuthenticated: () => void;
 }) {
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -207,6 +218,7 @@ function LoginForm({
         return;
       }
 
+      onAuthenticated();
       router.push('/dashboard');
       router.refresh();
     } catch {
