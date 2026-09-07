@@ -1,8 +1,12 @@
-import Link from 'next/link';
+'use client';
+
+import { useAuthModal } from '@/components/AuthModalProvider';
 
 const SITE_URL = 'https://www.meriadock.org.mx';
 
 export function InstitutionalHeader() {
+  const { openLogin, openRegister } = useAuthModal();
+
   return (
     <header className="site-header sticky top-0 z-[60] border-b border-white/10">
       <div className="mx-auto flex max-w-[1100px] items-center justify-between gap-6 px-4 py-3">
@@ -34,18 +38,20 @@ export function InstitutionalHeader() {
           className="flex shrink-0 items-center gap-2 sm:gap-4"
           aria-label="Acceso a Academia Meriadock"
         >
-          <Link
-            href="/login"
+          <button
+            type="button"
+            onClick={openLogin}
             className="rounded-md px-3 py-2 text-sm font-medium text-[var(--meriadock-silver)] transition hover:bg-white/10 hover:text-white"
           >
             Iniciar sesión
-          </Link>
-          <Link
-            href="/register"
+          </button>
+          <button
+            type="button"
+            onClick={openRegister}
             className="rounded-md border border-[var(--meriadock-silver)] px-3 py-2 text-sm font-medium text-[var(--meriadock-silver)] transition hover:bg-[var(--meriadock-silver)] hover:text-[#1E4C45]"
           >
             Registrarse
-          </Link>
+          </button>
         </nav>
       </div>
     </header>
