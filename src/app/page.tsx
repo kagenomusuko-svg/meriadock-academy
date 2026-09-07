@@ -1,13 +1,14 @@
 'use client';
 
 import { createClient } from '@/lib/supabase/client';
+import { useAuthModal } from '@/components/AuthModalProvider';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import Link from 'next/link';
 import { BookOpen, Users, Beaker, ArrowRight } from 'lucide-react';
 
 export default function Home() {
   const router = useRouter();
+  const { openLogin, openRegister } = useAuthModal();
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -37,19 +38,21 @@ export default function Home() {
             tecnológico. Conecta, aprende y crece con nosotros.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/register"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-white text-institutional-dark font-semibold rounded-lg hover:shadow-lg transition"
+            <button
+              type="button"
+              onClick={openRegister}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white text-institutional-dark font-semibold rounded-lg hover:shadow-lg transition"
             >
               Crear cuenta gratis
               <ArrowRight size={20} />
-            </Link>
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-2 px-6 py-3 border-2 border-white text-white font-semibold rounded-lg hover:bg-white/10 transition"
+            </button>
+            <button
+              type="button"
+              onClick={openLogin}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 border-2 border-white text-white font-semibold rounded-lg hover:bg-white/10 transition"
             >
               Tengo cuenta
-            </Link>
+            </button>
           </div>
         </div>
       </section>
