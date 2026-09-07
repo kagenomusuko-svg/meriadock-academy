@@ -26,35 +26,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-white">
-      {/* Header */}
-      <header className="bg-institutional-dark text-institutional-light sticky top-0 z-50 border-b border-institutional-light/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center gap-2">
-              <div className="text-2xl">🎓</div>
-              <div>
-                <div className="font-semibold">Academia Meriadock</div>
-                <div className="text-xs opacity-75">Formación y Asesoría</div>
-              </div>
-            </div>
-            <div className="flex items-center gap-4">
-              <Link
-                href="/login"
-                className="text-sm hover:opacity-80 transition"
-              >
-                Iniciar sesión
-              </Link>
-              <Link
-                href="/register"
-                className="text-sm px-4 py-2 bg-institutional-light text-institutional-dark rounded-lg font-medium hover:opacity-90 transition"
-              >
-                Registrarse
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
-
       {/* Hero */}
       <section className="bg-gradient-to-b from-institutional-dark to-gray-50 text-white py-20 sm:py-32">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
