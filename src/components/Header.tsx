@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Menu, X, LogOut } from 'lucide-react';
+import { LogOut, Menu, X } from 'lucide-react';
 
 interface HeaderProps {
   userName?: string;
@@ -33,70 +33,62 @@ export function Header({ userName }: HeaderProps) {
   };
 
   return (
-    <header className="bg-institutional-dark text-institutional-light sticky top-0 z-50 border-b border-institutional-light/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          {/* Logo */}
-          <div className="flex items-center gap-2">
-            <div className="text-xl font-semibold">🎓</div>
-            <div>
-              <div className="text-sm font-semibold">Academia Meriadock</div>
-              <div className="text-xs opacity-75">Formación y Asesoría</div>
-            </div>
-          </div>
+    <div className="border-b border-gray-200 bg-white" aria-label="Navegación de Academia Meriadock">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex min-h-14 items-center justify-between gap-4">
+          <Link href="/dashboard" className="text-sm font-semibold text-institutional-dark">
+            Academia Meriadock
+          </Link>
 
-          {/* Navegación Desktop */}
-          <nav className="hidden md:flex items-center gap-8">
-            <Link href="/dashboard" className="text-sm hover:opacity-80 transition">
+          <nav className="hidden items-center gap-6 md:flex">
+            <Link href="/dashboard" className="text-sm text-gray-700 transition hover:text-institutional-dark">
               Dashboard
             </Link>
-            <Link href="/profile" className="text-sm hover:opacity-80 transition">
+            <Link href="/profile" className="text-sm text-gray-700 transition hover:text-institutional-dark">
               Perfil
             </Link>
           </nav>
 
-          {/* Usuario y Logout */}
-          <div className="hidden md:flex items-center gap-4">
-            {user && (
-              <span className="text-sm opacity-75">{user.email}</span>
+          <div className="hidden items-center gap-4 md:flex">
+            {(userName || user?.email) && (
+              <span className="max-w-[240px] truncate text-sm text-gray-500">
+                {userName || user?.email}
+              </span>
             )}
             <button
+              type="button"
               onClick={handleLogout}
-              className="flex items-center gap-2 text-sm hover:opacity-80 transition"
+              className="flex items-center gap-2 text-sm text-gray-700 transition hover:text-institutional-dark"
             >
               <LogOut size={16} />
               Salir
             </button>
           </div>
 
-          {/* Menú Mobile */}
           <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden"
+            type="button"
+            onClick={() => setIsOpen((value) => !value)}
+            className="text-institutional-dark md:hidden"
+            aria-expanded={isOpen}
+            aria-controls="academy-mobile-navigation"
           >
-            {isOpen ? <X size={24} /> : <Menu size={24} />}
+            {isOpen ? <X size={22} /> : <Menu size={22} />}
+            <span className="sr-only">Abrir navegación de Academia</span>
           </button>
         </div>
 
-        {/* Menú Mobile Expandido */}
         {isOpen && (
-          <div className="md:hidden pb-4 border-t border-institutional-light/10">
-            <nav className="flex flex-col gap-2 pt-4">
-              <Link
-                href="/dashboard"
-                className="text-sm hover:opacity-80 transition py-2"
-              >
-                Dashboard
-              </Link>
-              <Link
-                href="/profile"
-                className="text-sm hover:opacity-80 transition py-2"
-              >
-                Perfil
-              </Link>
+          <div id="academy-mobile-navigation" className="border-t border-gray-100 pb-4 md:hidden">
+            <nav className="flex flex-col gap-1 pt-3">
+              <Link href="/dashboard" className="py-2 text-sm text-gray-700">Dashboard</Link>
+              <Link href="/profile" className="py-2 text-sm text-gray-700">Perfil</Link>
+              {(userName || user?.email) && (
+                <span className="py-2 text-sm text-gray-500">{userName || user?.email}</span>
+              )}
               <button
+                type="button"
                 onClick={handleLogout}
-                className="flex items-center gap-2 text-sm hover:opacity-80 transition py-2"
+                className="flex items-center gap-2 py-2 text-left text-sm text-gray-700"
               >
                 <LogOut size={16} />
                 Salir
@@ -105,6 +97,6 @@ export function Header({ userName }: HeaderProps) {
           </div>
         )}
       </div>
-    </header>
+    </div>
   );
 }
