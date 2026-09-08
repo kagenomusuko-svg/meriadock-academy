@@ -3,6 +3,7 @@ import '@fontsource/eb-garamond/700.css';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { createCertificateQrDataUri } from '@/lib/certificates/qr';
+import { PrintCertificateButton } from '@/components/formation/PrintCertificateButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,9 +27,17 @@ export default async function CertificatePage({ params }: { params: { token: str
       <style>{`
         .site-header,.site-footer{display:none!important}
         @page{size:Letter portrait;margin:0}
-        @media print{body{background:#fff!important}.certificate-shell{margin:0!important;box-shadow:none!important}}
+        @media print{
+          body{background:#fff!important}
+          .certificate-actions{display:none!important}
+          .certificate-shell{margin:0!important;box-shadow:none!important}
+        }
       `}</style>
       <main className="min-h-screen bg-[#ececec] py-6 print:bg-white print:py-0">
+        <div className="certificate-actions mx-auto mb-4 flex w-[8.5in] justify-end">
+          <PrintCertificateButton />
+        </div>
+
         <section
           className="certificate-shell relative mx-auto bg-white text-[#111] shadow-xl"
           style={{ width: '8.5in', height: '11in', padding: '.48in .55in', fontFamily: '"EB Garamond", Garamond, serif' }}
