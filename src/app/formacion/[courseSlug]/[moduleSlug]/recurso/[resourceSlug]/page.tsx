@@ -7,6 +7,7 @@ import { getCourseBySlug, getOwnEnrollment } from '@/lib/formation/server';
 import { MarkdownArticle } from '@/components/formation/MarkdownArticle';
 
 const INSTITUTIONAL_AUTHOR = 'Miguel Hilario Olvera Aguilar';
+const READING_METADATA_LINE = /^\*\*(?:Sesión|Estatuto|Estatus|Tipo|Autor|Obra|Edición de referencia|Selección(?: del diplomado)?|Versión(?: de lectura)?|Tramo sugerido|Lectura requerida|Tema de lectura|Fuente(?: doctrinal)?|Función):\*\*/i;
 
 function isInstitutionalReading(markdown: string) {
   const metadataAuthor = markdown.match(/^\*\*Autor:\*\*[ \t]*([^\r\n]+)$/im)?.[1]?.trim();
@@ -14,6 +15,30 @@ function isInstitutionalReading(markdown: string) {
 
   const headingAuthor = markdown.match(/^#\s+Lectura\s+\d+\s*·\s*(.+?)\s*$/im)?.[1]?.trim();
   return headingAuthor === INSTITUTIONAL_AUTHOR;
+}
+
+function stripLeadingReadingMetadata(markdown: string) {
+  const lines = markdown.split(/\r?\n/);
+  const headingIndex = lines.findIndex((line) => /^#\s+\S/.test(line.trim()));
+  if (headingIndex < 0) return markdown;
+
+  let index = headingIndex + 1;
+  while (index < lines.length && !lines[index].trim()) index += 1;
+
+  let removedMetadata = false;
+  while (index < lines.length && READING_METADATA_LINE.test(lines[index].trim())) {
+    lines.splice(index, 1);
+    removedMetadata = true;
+    while (index < lines.length && !lines[index].trim()) lines.splice(index, 1);
+  }
+
+  if (removedMetadata && lines[index]?.trim() === '---') {
+    lines.splice(index, 1);
+    while (index < lines.length && !lines[index].trim()) lines.splice(index, 1);
+  }
+
+  if (removedMetadata) lines.splice(index, 0, '');
+  return lines.join('\n').replace(/\n{3,}/g, '\n\n');
 }
 
 function prepareAcademicMarkdown(markdown: string, kind: string) {
@@ -31,6 +56,8 @@ function prepareAcademicMarkdown(markdown: string, kind: string) {
     prepared = institutional
       ? prepared.replace(/^##\s+.*?\s+[—–-]\s+(.+?)\s*$/m, '# $1')
       : prepared.replace(/^##\s+(.+?)\s*$/m, '# $1');
+
+    prepared = stripLeadingReadingMetadata(prepared);
   }
 
   if (kind === 'activity') {
