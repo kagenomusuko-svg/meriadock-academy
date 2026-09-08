@@ -71,7 +71,13 @@ export default async function CertificatePage({ params }: { params: { token: str
           <footer className="absolute bottom-[.56in] left-[.60in] right-[.60in] grid grid-cols-[1fr_1.15fr_1fr] items-end gap-[18px]">
             <div className="pb-2 text-left text-[18px]">Guanajuato {year}</div>
             <div className="text-center">
-              <div className="h-[62px]" aria-hidden="true" />
+              <div className="flex h-[62px] items-end justify-center" aria-hidden="true">
+                <img
+                  src="/academia/firma.svg"
+                  alt=""
+                  className="block h-auto max-h-[60px] w-auto max-w-[230px]"
+                />
+              </div>
               <div className="mx-auto mb-2 w-[88%] border-t border-[#222]" />
               <div className="text-[17px]">Miguel Hilario Olvera Aguilar</div>
               <div className="mt-[2px] text-[13px]">Presidente</div>
