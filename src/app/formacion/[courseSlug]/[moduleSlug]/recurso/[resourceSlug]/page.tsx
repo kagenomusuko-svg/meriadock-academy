@@ -17,6 +17,13 @@ function prepareAcademicMarkdown(markdown: string, kind: string) {
       .replace(/^##\s+(.+?)\s*$/m, '# $1');
   }
 
+  if (kind === 'activity') {
+    prepared = prepared.replace(
+      /^(#{1,6})\s+Actividad\s+\d+\s*(?:·|:|-)\s*(.+?)\s*$/gim,
+      '$1 $2',
+    );
+  }
+
   return prepared;
 }
 
