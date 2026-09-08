@@ -217,6 +217,11 @@
 }
 
 @media print {
+  :global(@page) {
+    size: Letter portrait;
+    margin: 0;
+  }
+
   :global(html),
   :global(body) {
     margin: 0 !important;
