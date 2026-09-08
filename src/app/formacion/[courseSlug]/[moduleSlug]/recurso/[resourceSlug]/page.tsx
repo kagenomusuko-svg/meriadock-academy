@@ -41,12 +41,20 @@ export default async function ResourcePage({ params }: { params: { courseSlug: s
 
   const resources = await discoverResources(course.source_repository, module.source_path);
   const navigableResources = resources.filter((item) => item.kind !== 'assessment');
+  const assessment = resources.find((item) => item.kind === 'assessment') || null;
   const resourceIndex = navigableResources.findIndex((item) => item.slug === params.resourceSlug);
   const resource = resourceIndex >= 0 ? navigableResources[resourceIndex] : null;
   if (!resource) notFound();
 
   const previousResource = resourceIndex > 0 ? navigableResources[resourceIndex - 1] : null;
   const nextResource = resourceIndex < navigableResources.length - 1 ? navigableResources[resourceIndex + 1] : null;
+  const nextHref = nextResource
+    ? `/formacion/${course.slug}/${module.slug}/recurso/${nextResource.slug}`
+    : assessment
+      ? `/formacion/${course.slug}/${module.slug}/evaluacion`
+      : null;
+  const nextTitle = nextResource?.title || (assessment ? 'Autoevaluación de la sesión' : null);
+
   const markdown = await readMarkdown(course.source_repository, resource.path);
   const renderedMarkdown = prepareAcademicMarkdown(markdown, resource.kind);
 
@@ -84,14 +92,14 @@ export default async function ResourcePage({ params }: { params: { courseSlug: s
           </div>
 
           <div className="flex justify-end">
-            {nextResource ? (
+            {nextHref && nextTitle ? (
               <Link
-                href={`/formacion/${course.slug}/${module.slug}/recurso/${nextResource.slug}`}
+                href={nextHref}
                 className="group inline-flex w-full items-center justify-end gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-right shadow-sm transition hover:border-[#7BA69E] hover:bg-[#F8FBFA] sm:w-auto"
               >
                 <span className="min-w-0">
                   <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Siguiente</span>
-                  <span className="block max-w-[220px] truncate text-sm font-semibold text-slate-800">{nextResource.title}</span>
+                  <span className="block max-w-[220px] truncate text-sm font-semibold text-slate-800">{nextTitle}</span>
                 </span>
                 <ArrowRight size={20} className="shrink-0 text-[#1E6B60] transition group-hover:translate-x-0.5" />
               </Link>
