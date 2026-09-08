@@ -27,7 +27,7 @@ const modules = [
     title: 'Formación',
     description: 'Cursos, capacitaciones y programas educativos',
     icon: BookOpen,
-    available: false,
+    available: true,
   },
   {
     id: 'docencia',
@@ -344,6 +344,9 @@ export default function DashboardPage() {
                           return (
                             <div
                               key={module.id}
+                              onClick={() => {
+                                if (module.id === 'formacion') router.push('/formacion');
+                              }}
                               className="border-2 border-institutional-dark bg-institutional-dark/5 rounded-lg p-6 cursor-pointer hover:shadow-lg transition"
                             >
                               <Icon
