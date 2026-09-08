@@ -24,6 +24,7 @@ export interface ContentResource {
 }
 
 const DEFAULT_REF = process.env.DIPLOMADOS_CONTENT_REF || 'main';
+const INSTITUTIONAL_AUTHOR = 'Miguel Hilario Olvera Aguilar';
 
 function encodePath(path: string) {
   return path
@@ -128,6 +129,31 @@ function extractReadingTitle(markdown: string) {
   return null;
 }
 
+function extractReadingAuthor(markdown: string) {
+  const metadata = markdown.match(/^\*\*Autor:\*\*[ \t]*([^\r\n]+)$/im);
+  if (metadata?.[1]) return cleanHeadingText(metadata[1]);
+
+  const heading = markdown.match(/^#\s+Lectura\s+\d+\s*·\s*(.+?)\s*$/im);
+  return heading?.[1] ? cleanHeadingText(heading[1]) : null;
+}
+
+function extractReadingWork(markdown: string) {
+  const match = markdown.match(/^\*\*Obra:\*\*[ \t]*([^\r\n]+)$/im);
+  if (!match?.[1]) return null;
+
+  return cleanHeadingText(match[1])
+    .replace(/\s*\(\d{4}(?:\s*[–-]\s*\d{4})?\)\s*$/, '')
+    .trim();
+}
+
+function extractExternalReadingLabel(markdown: string) {
+  const author = extractReadingAuthor(markdown);
+  const work = extractReadingWork(markdown);
+  if (!author || !work) return null;
+  if (author.toLocaleLowerCase('es-MX') === INSTITUTIONAL_AUTHOR.toLocaleLowerCase('es-MX')) return null;
+  return `${work} · ${author}`;
+}
+
 async function titleForResource(
   repository: string,
   path: string,
@@ -139,7 +165,9 @@ async function titleForResource(
   if (!isBlock && kind !== 'reading') return fallback;
 
   const markdown = await readMarkdown(repository, path);
-  if (kind === 'reading') return extractReadingTitle(markdown) || fallback;
+  if (kind === 'reading') {
+    return extractExternalReadingLabel(markdown) || extractReadingTitle(markdown) || fallback;
+  }
   return extractBlockTitle(markdown) || fallback;
 }
 
