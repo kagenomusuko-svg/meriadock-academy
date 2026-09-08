@@ -6,15 +6,31 @@ import { discoverResources, readMarkdown } from '@/lib/content/github';
 import { getCourseBySlug, getOwnEnrollment } from '@/lib/formation/server';
 import { MarkdownArticle } from '@/components/formation/MarkdownArticle';
 
+const INSTITUTIONAL_AUTHOR = 'Miguel Hilario Olvera Aguilar';
+
+function isInstitutionalReading(markdown: string) {
+  const metadataAuthor = markdown.match(/^\*\*Autor:\*\*[ \t]*([^\r\n]+)$/im)?.[1]?.trim();
+  if (metadataAuthor === INSTITUTIONAL_AUTHOR) return true;
+
+  const headingAuthor = markdown.match(/^#\s+Lectura\s+\d+\s*·\s*(.+?)\s*$/im)?.[1]?.trim();
+  return headingAuthor === INSTITUTIONAL_AUTHOR;
+}
+
 function prepareAcademicMarkdown(markdown: string, kind: string) {
   let prepared = markdown
     .replace(/^\uFEFF?\s*#\s+Sesión\s+\d+\s*·[^\r\n]*(?:\r?\n)+/, '')
     .replace(/^(#{1,6})\s+Bloque\s+\d+\s*(?:·|:|-)\s*(.+?)\s*$/gim, '$1 $2');
 
   if (kind === 'reading') {
-    prepared = prepared
-      .replace(/^\s*#\s+Lectura\s+\d+\s*(?:·|:|-)?[^\r\n]*(?:\r?\n)+/i, '')
-      .replace(/^##\s+(.+?)\s*$/m, '# $1');
+    const institutional = isInstitutionalReading(markdown);
+    prepared = prepared.replace(
+      /^\s*#\s+Lectura\s+\d+\s*(?:·|:|-)?[^\r\n]*(?:\r?\n)+/i,
+      '',
+    );
+
+    prepared = institutional
+      ? prepared.replace(/^##\s+.*?\s+[—–-]\s+(.+?)\s*$/m, '# $1')
+      : prepared.replace(/^##\s+(.+?)\s*$/m, '# $1');
   }
 
   if (kind === 'activity') {
