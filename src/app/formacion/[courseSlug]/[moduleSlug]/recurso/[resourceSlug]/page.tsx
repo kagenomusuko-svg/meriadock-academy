@@ -6,10 +6,18 @@ import { discoverResources, readMarkdown } from '@/lib/content/github';
 import { getCourseBySlug, getOwnEnrollment } from '@/lib/formation/server';
 import { MarkdownArticle } from '@/components/formation/MarkdownArticle';
 
-function prepareAcademicMarkdown(markdown: string) {
-  return markdown
+function prepareAcademicMarkdown(markdown: string, kind: string) {
+  let prepared = markdown
     .replace(/^\uFEFF?\s*#\s+Sesión\s+\d+\s*·[^\r\n]*(?:\r?\n)+/, '')
     .replace(/^(#{1,6})\s+Bloque\s+\d+\s*(?:·|:|-)\s*(.+?)\s*$/gim, '$1 $2');
+
+  if (kind === 'reading') {
+    prepared = prepared
+      .replace(/^\s*#\s+Lectura\s+\d+\s*(?:·|:|-)?[^\r\n]*(?:\r?\n)+/i, '')
+      .replace(/^##\s+(.+?)\s*$/m, '# $1');
+  }
+
+  return prepared;
 }
 
 export default async function ResourcePage({ params }: { params: { courseSlug: string; moduleSlug: string; resourceSlug: string } }) {
@@ -40,7 +48,7 @@ export default async function ResourcePage({ params }: { params: { courseSlug: s
   const previousResource = resourceIndex > 0 ? navigableResources[resourceIndex - 1] : null;
   const nextResource = resourceIndex < navigableResources.length - 1 ? navigableResources[resourceIndex + 1] : null;
   const markdown = await readMarkdown(course.source_repository, resource.path);
-  const renderedMarkdown = prepareAcademicMarkdown(markdown);
+  const renderedMarkdown = prepareAcademicMarkdown(markdown, resource.kind);
 
   return (
     <main className="min-h-screen bg-[#F6F8F7] py-8">
