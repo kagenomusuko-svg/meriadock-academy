@@ -120,18 +120,53 @@ function extractActivityTitle(markdown: string) {
   return match?.[1] ? cleanHeadingText(match[1]) : null;
 }
 
-function extractReadingTitle(markdown: string) {
+function extractReadingDescriptor(markdown: string) {
   const headings = Array.from(markdown.matchAll(/^#{1,6}\s+(.+?)\s*$/gm));
 
   for (const match of headings) {
-    const title = cleanHeadingText(match[1]);
-    if (!title) continue;
-    if (/^Lectura\s+\d+\b/i.test(title)) continue;
-    if (/^Sesión\s+\d+\b/i.test(title)) continue;
-    return title;
+    const raw = match[1]?.trim();
+    if (!raw) continue;
+
+    const clean = cleanHeadingText(raw);
+    if (!clean) continue;
+    if (/^Lectura\s+\d+\b/i.test(clean)) continue;
+    if (/^Sesión\s+\d+\b/i.test(clean)) continue;
+    return raw;
   }
 
   return null;
+}
+
+function extractReadingTitle(markdown: string) {
+  const descriptor = extractReadingDescriptor(markdown);
+  return descriptor ? cleanHeadingText(descriptor) : null;
+}
+
+function extractMarkedWork(value: string) {
+  const italic = value.match(/\*([^*\r\n]+)\*/);
+  if (italic?.[1]) return cleanHeadingText(italic[1]);
+
+  const guillemets = value.match(/«([^»\r\n]+)»/);
+  if (guillemets?.[1]) return cleanHeadingText(guillemets[1]);
+
+  const curlyQuotes = value.match(/“([^”\r\n]+)”/);
+  if (curlyQuotes?.[1]) return cleanHeadingText(curlyQuotes[1]);
+
+  return null;
+}
+
+function stripAuthorPrefix(value: string, author: string | null) {
+  if (!author) return value;
+
+  const normalizedValue = value.toLocaleLowerCase('es-MX');
+  const normalizedAuthor = author.toLocaleLowerCase('es-MX');
+  if (!normalizedValue.startsWith(normalizedAuthor)) return value;
+
+  const rest = value
+    .slice(author.length)
+    .replace(/^\s*[,·:—–-]\s*/, '')
+    .trim();
+  return rest || value;
 }
 
 function extractReadingAuthor(markdown: string) {
@@ -139,16 +174,52 @@ function extractReadingAuthor(markdown: string) {
   if (metadata?.[1]) return cleanHeadingText(metadata[1]);
 
   const heading = markdown.match(/^#\s+Lectura\s+\d+\s*·\s*(.+?)\s*$/im);
-  return heading?.[1] ? cleanHeadingText(heading[1]) : null;
+  if (heading?.[1]) return cleanHeadingText(heading[1]);
+
+  const descriptor = extractReadingDescriptor(markdown);
+  if (!descriptor) return null;
+
+  const markerIndex = descriptor.search(/\*[^*\r\n]+\*|«[^»\r\n]+»|“[^”\r\n]+”/);
+  if (markerIndex > 0) {
+    const prefix = cleanHeadingText(descriptor.slice(0, markerIndex))
+      .replace(/[,\s·:—–-]+$/g, '')
+      .trim();
+    if (prefix) return prefix;
+  }
+
+  return null;
 }
 
-function extractReadingWork(markdown: string) {
-  const match = markdown.match(/^\*\*Obra:\*\*[ \t]*([^\r\n]+)$/im);
-  if (!match?.[1]) return null;
-
-  return cleanHeadingText(match[1])
+function simplifyWorkLabel(value: string, author: string | null) {
+  let work = stripAuthorPrefix(cleanHeadingText(value), author)
     .replace(/\s*\(\d{4}(?:\s*[–-]\s*\d{4})?\)\s*$/, '')
     .trim();
+
+  work = work.split(/\s+(?:·|—|–|-)\s+/)[0]?.trim() || work;
+  work = work
+    .replace(/,\s*(?:Cap(?:ítulo|\.)?|Libro|Canto|§|Secci[oó]n|Estudios?)\b.*$/i, '')
+    .trim();
+
+  return work || null;
+}
+
+function extractReadingWork(markdown: string, author: string | null) {
+  const descriptor = extractReadingDescriptor(markdown);
+  if (descriptor) {
+    const marked = extractMarkedWork(descriptor);
+    if (marked) return marked;
+
+    const simplified = simplifyWorkLabel(descriptor, author);
+    if (simplified) return simplified;
+  }
+
+  const metadata = markdown.match(/^\*\*Obra:\*\*[ \t]*([^\r\n]+)$/im);
+  if (!metadata?.[1]) return null;
+
+  const marked = extractMarkedWork(metadata[1]);
+  if (marked) return marked;
+
+  return simplifyWorkLabel(metadata[1], author);
 }
 
 function isInstitutionalAuthor(author: string | null) {
@@ -171,9 +242,11 @@ function extractInstitutionalReadingLabel(markdown: string) {
 
 function extractExternalReadingLabel(markdown: string) {
   const author = extractReadingAuthor(markdown);
-  const work = extractReadingWork(markdown);
-  if (!author || !work) return null;
-  if (isInstitutionalAuthor(author)) return null;
+  if (!author || isInstitutionalAuthor(author)) return null;
+
+  const work = extractReadingWork(markdown, author);
+  if (!work) return null;
+
   return `${work} · ${author}`;
 }
 
