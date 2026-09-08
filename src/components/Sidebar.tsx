@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   BarChart3,
+  BookOpen,
   Users,
   Lock,
   Database,
@@ -23,6 +24,11 @@ const adminItems: SidebarItem[] = [
     label: 'Panel de Admin',
     href: '/admin',
     icon: <BarChart3 size={20} />,
+  },
+  {
+    label: 'Formación',
+    href: '/formacion',
+    icon: <BookOpen size={20} />,
   },
   {
     label: 'Usuarios',
