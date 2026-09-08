@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { Award } from 'lucide-react';
+import { ArrowLeft, Award } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
-import { readMarkdown } from '@/lib/content/github';
+import { discoverResources, readMarkdown } from '@/lib/content/github';
 import { parseAssessmentMarkdown } from '@/lib/content/assessment';
 import { getCourseBySlug, getOwnEnrollment } from '@/lib/formation/server';
 import { AssessmentForm } from '@/components/formation/AssessmentForm';
@@ -20,11 +20,15 @@ export default async function AssessmentPage({ params }: { params: { courseSlug:
 
   const { data: module } = await supabase
     .from('course_modules')
-    .select('id,title,slug')
+    .select('id,title,slug,source_path')
     .eq('course_id', course.id)
     .eq('slug', params.moduleSlug)
     .maybeSingle();
-  if (!module) notFound();
+  if (!module?.source_path) notFound();
+
+  const resources = await discoverResources(course.source_repository, module.source_path);
+  const navigableResources = resources.filter((item) => item.kind !== 'assessment');
+  const previousResource = navigableResources.length ? navigableResources[navigableResources.length - 1] : null;
 
   const { data: assessment } = await supabase
     .from('assessments')
@@ -114,6 +118,21 @@ export default async function AssessmentPage({ params }: { params: { courseSlug:
           questions={parsed.questions}
           passingScore={Number(assessment.passing_score || 60)}
         />
+
+        {previousResource ? (
+          <nav aria-label="Navegación de la evaluación" className="mt-6 border-t border-slate-200 pt-6">
+            <Link
+              href={`/formacion/${course.slug}/${module.slug}/recurso/${previousResource.slug}`}
+              className="group inline-flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left shadow-sm transition hover:border-[#7BA69E] hover:bg-[#F8FBFA]"
+            >
+              <ArrowLeft size={20} className="shrink-0 text-[#1E6B60] transition group-hover:-translate-x-0.5" />
+              <span className="min-w-0">
+                <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Anterior</span>
+                <span className="block max-w-[220px] truncate text-sm font-semibold text-slate-800">{previousResource.title}</span>
+              </span>
+            </Link>
+          </nav>
+        ) : null}
       </div>
     </main>
   );
