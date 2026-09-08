@@ -151,11 +151,29 @@ function extractReadingWork(markdown: string) {
     .trim();
 }
 
+function isInstitutionalAuthor(author: string | null) {
+  return Boolean(
+    author &&
+    author.toLocaleLowerCase('es-MX') === INSTITUTIONAL_AUTHOR.toLocaleLowerCase('es-MX')
+  );
+}
+
+function extractInstitutionalReadingLabel(markdown: string) {
+  const author = extractReadingAuthor(markdown);
+  if (!isInstitutionalAuthor(author)) return null;
+
+  const title = extractReadingTitle(markdown);
+  if (!title) return null;
+
+  const chapterTitle = title.replace(/^.*?\s+[—–-]\s+/, '').trim();
+  return chapterTitle || title;
+}
+
 function extractExternalReadingLabel(markdown: string) {
   const author = extractReadingAuthor(markdown);
   const work = extractReadingWork(markdown);
   if (!author || !work) return null;
-  if (author.toLocaleLowerCase('es-MX') === INSTITUTIONAL_AUTHOR.toLocaleLowerCase('es-MX')) return null;
+  if (isInstitutionalAuthor(author)) return null;
   return `${work} · ${author}`;
 }
 
@@ -171,7 +189,7 @@ async function titleForResource(
 
   const markdown = await readMarkdown(repository, path);
   if (kind === 'reading') {
-    return extractExternalReadingLabel(markdown) || extractReadingTitle(markdown) || fallback;
+    return extractExternalReadingLabel(markdown) || extractInstitutionalReadingLabel(markdown) || extractReadingTitle(markdown) || fallback;
   }
   if (kind === 'activity') {
     return extractActivityTitle(markdown) || fallback;
