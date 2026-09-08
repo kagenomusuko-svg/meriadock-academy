@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { Award, CheckCircle2, Circle, Presentation } from 'lucide-react';
+import { CheckCircle2, Circle, Presentation } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { discoverResources } from '@/lib/content/github';
 import { getCourseBySlug, getCourseModules, getCourseProgress, getOwnEnrollment } from '@/lib/formation/server';
@@ -43,17 +43,6 @@ export default async function CoursePage({ params }: { params: { courseSlug: str
     completedModules = new Set(modules.filter((m)=>doneLessons.has(lessonByModule.get(m.id)) && doneAssessments.has(assessmentByModule.get(m.id))).map((m)=>m.id));
   }
 
-  let certificateId: string | null = null;
-  if (enrollment && progress.accredited) {
-    const { data: certificate } = await supabase
-      .from('certificates')
-      .select('id')
-      .eq('enrollment_id', enrollment.id)
-      .eq('user_id', user.id)
-      .maybeSingle();
-    certificateId = certificate?.id || null;
-  }
-
   return <main className="min-h-screen bg-[#F6F8F7] py-8">
     <div className="mx-auto max-w-6xl px-4">
       <Link href="/formacion" className="text-sm font-medium text-[#1E6B60] hover:underline">← Mis diplomados</Link>
@@ -65,8 +54,6 @@ export default async function CoursePage({ params }: { params: { courseSlug: str
       </section>
 
       {!enrollment && <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6"><h2 className="font-semibold text-slate-900">Tu recorrido aún no ha comenzado</h2><p className="mb-4 mt-1 text-sm text-slate-600">Al comenzar se crea tu inscripción y se habilitan las sesiones, el progreso y las evaluaciones.</p><StartCourseButton courseId={course.id} /></div>}
-
-      {certificateId && <Link href={`/certificados/${certificateId}`} className="mt-6 flex items-center gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-900 shadow-sm transition hover:border-emerald-300 hover:shadow-md"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white"><Award size={26} /></div><div><h2 className="font-semibold">Diplomado acreditado</h2><p className="mt-1 text-sm text-emerald-800">Consulta, imprime o guarda tu certificado con folio y código QR de verificación.</p></div></Link>}
 
       <section className="mt-8"><div className="mb-4 flex items-center gap-2"><Presentation size={22} className="text-[#1E4C45]"/><h2 className="text-xl font-semibold text-slate-900">Presentación</h2></div>
         {contentError ? <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{contentError}</div> : <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{presentation.map((resource)=> <ResourceTile key={resource.path} title={resource.title} kind="supplemental" href={`/formacion/${course.slug}/presentacion/recurso/${resource.slug}`} />)}</div>}
