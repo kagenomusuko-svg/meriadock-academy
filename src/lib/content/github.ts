@@ -101,6 +101,19 @@ function humanize(name: string) {
   return replacements[base] || base;
 }
 
+function extractBlockTitle(markdown: string) {
+  const match = markdown.match(/^#{1,6}\s+Bloque\s+\d+\s*(?:·|:|-)\s*(.+?)\s*$/im);
+  return match?.[1]?.trim() || null;
+}
+
+async function titleForResource(repository: string, path: string, name: string) {
+  const fallback = humanize(name);
+  if (!/^Bloque\s+\d+$/i.test(fallback)) return fallback;
+
+  const markdown = await readMarkdown(repository, path);
+  return extractBlockTitle(markdown) || fallback;
+}
+
 function slugify(value: string) {
   return value
     .normalize('NFD')
@@ -138,7 +151,7 @@ export async function discoverResources(repository: string, directory: string): 
       const kind = classify(entry.name);
       resources.push({
         slug: slugify(entry.name),
-        title: humanize(entry.name),
+        title: await titleForResource(repository, entry.path, entry.name),
         kind,
         path: entry.path,
         group: groupFor(kind),
@@ -154,7 +167,7 @@ export async function discoverResources(repository: string, directory: string): 
         const kind = classify(child.name, entry.name);
         resources.push({
           slug: slugify(`${entry.name}-${child.name}`),
-          title: humanize(child.name),
+          title: await titleForResource(repository, child.path, child.name),
           kind,
           path: child.path,
           group: groupFor(kind),
