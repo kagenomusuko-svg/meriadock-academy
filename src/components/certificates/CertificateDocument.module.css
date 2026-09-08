@@ -1,0 +1,250 @@
+.screen {
+  min-height: 100vh;
+  background: #ececec;
+  padding: 28px 16px 40px;
+}
+
+.sheet {
+  position: relative;
+  width: 8.5in;
+  height: 11in;
+  max-width: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #ffffff;
+  color: #111111;
+  box-shadow: 0 4px 22px rgba(0, 0, 0, 0.12);
+}
+
+.frameOuter {
+  position: absolute;
+  inset: 0.22in;
+  border: 2px solid #1f7a4f;
+  pointer-events: none;
+}
+
+.frameInner {
+  position: absolute;
+  inset: 0.30in;
+  border: 1px solid rgba(31, 122, 79, 0.55);
+  pointer-events: none;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  padding: 0.48in 0.55in;
+}
+
+.header {
+  text-align: center;
+}
+
+.seal {
+  display: block;
+  width: 90px;
+  height: auto;
+  margin: 0 auto 12px;
+  filter: drop-shadow(2px 3px 3px rgba(120, 120, 120, 0.30));
+}
+
+.institutionName,
+.institutionSub,
+.rfc,
+.motto {
+  font-family: "Times New Roman", Times, serif;
+}
+
+.institutionName {
+  margin-bottom: 3px;
+  color: #1f7a4f;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.plecas {
+  display: grid;
+  grid-template-columns: 1fr 20px 1fr;
+  align-items: center;
+  width: 100%;
+  margin: 2px 0 3px;
+}
+
+.plecaLine {
+  border-top: 1px solid #1f7a4f;
+}
+
+.institutionSub {
+  margin-top: 1px;
+  color: #444444;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.rfc {
+  color: #555555;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.motto {
+  margin-top: 7px;
+  color: #1f7a4f;
+  font-size: 10px;
+  font-style: italic;
+  line-height: 1.3;
+}
+
+.grant {
+  margin-top: 0.74in;
+  text-align: center;
+  font-size: 25px;
+  line-height: 1.3;
+}
+
+.title {
+  margin-top: 0.68in;
+  text-align: center;
+  font-size: 47px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.to {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 22px;
+}
+
+.holderName {
+  margin-top: 0.55in;
+  text-align: center;
+  font-size: 25px;
+}
+
+.reason {
+  width: 86%;
+  margin: 0.58in auto 0;
+  color: #555555;
+  text-align: center;
+  font-size: 17px;
+  font-style: normal;
+  line-height: 1.45;
+}
+
+.bottom {
+  position: absolute;
+  right: 0.60in;
+  bottom: 0.56in;
+  left: 0.60in;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  align-items: end;
+  gap: 18px;
+}
+
+.place {
+  padding-bottom: 8px;
+  text-align: left;
+  font-size: 18px;
+}
+
+.signature {
+  min-height: 86px;
+  text-align: center;
+}
+
+.signatureSpace {
+  height: 48px;
+}
+
+.signatureLine {
+  width: 88%;
+  margin: 0 auto 8px;
+  border-top: 1px solid #222222;
+}
+
+.signatureName {
+  font-size: 17px;
+}
+
+.signatureRole {
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+.verify {
+  text-align: center;
+}
+
+.qr {
+  display: block;
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 4px;
+  image-rendering: pixelated;
+}
+
+.qrLabel {
+  font-size: 12px;
+}
+
+.folio {
+  margin-top: 3px;
+  color: #666666;
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto 18px;
+}
+
+@media (max-width: 850px) {
+  .screen {
+    overflow-x: auto;
+  }
+
+  .sheet {
+    min-width: 8.5in;
+  }
+}
+
+@media print {
+  :global(@page) {
+    size: Letter portrait;
+    margin: 0;
+  }
+
+  :global(html),
+  :global(body) {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  :global(.site-header),
+  :global(.site-footer),
+  .toolbar {
+    display: none !important;
+  }
+
+  .screen {
+    min-height: 0;
+    padding: 0;
+    background: #ffffff;
+  }
+
+  .sheet {
+    width: 8.5in;
+    height: 11in;
+    margin: 0;
+    box-shadow: none;
+  }
+}
