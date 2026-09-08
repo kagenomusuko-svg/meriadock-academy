@@ -157,6 +157,21 @@ src/
 └── ...
 ```
 
+## Convenciones de presentación de cursos
+
+La experiencia de Formación sigue una regla central: **Academia debe mostrar al estudiante el curso, no el andamiaje con el que fue construido**.
+
+En particular:
+
+- los Markdown académicos se preservan como fuente y la limpieza visual se resuelve en la capa de presentación;
+- bloques y actividades muestran su título real, no etiquetas como `Bloque 1` o `Actividad 2`;
+- las lecturas externas se presentan como **obra o ensayo · autor**;
+- las lecturas del corpus propio muestran sólo el nombre conceptual de la selección cuando corresponde;
+- metadatos editoriales y nombres técnicos de archivo no se exponen al estudiante;
+- la navegación anterior/siguiente recorre los recursos de la sesión y continúa hasta la autoevaluación.
+
+La guía completa está en [`docs/CONVENCIONES_DE_PRESENTACION_DE_CURSOS.md`](docs/CONVENCIONES_DE_PRESENTACION_DE_CURSOS.md).
+
 ## Funcionalidades
 
 ### Autenticación
