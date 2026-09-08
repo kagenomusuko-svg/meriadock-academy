@@ -6,6 +6,10 @@ import { discoverResources, readMarkdown } from '@/lib/content/github';
 import { getCourseBySlug, getOwnEnrollment } from '@/lib/formation/server';
 import { MarkdownArticle } from '@/components/formation/MarkdownArticle';
 
+function stripSessionIdentityHeading(markdown: string) {
+  return markdown.replace(/^\uFEFF?\s*#\s+Sesión\s+\d+\s*·[^\r\n]*(?:\r?\n)+/, '');
+}
+
 export default async function ResourcePage({ params }: { params: { courseSlug: string; moduleSlug: string; resourceSlug: string } }) {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -34,6 +38,7 @@ export default async function ResourcePage({ params }: { params: { courseSlug: s
   const previousResource = resourceIndex > 0 ? navigableResources[resourceIndex - 1] : null;
   const nextResource = resourceIndex < navigableResources.length - 1 ? navigableResources[resourceIndex + 1] : null;
   const markdown = await readMarkdown(course.source_repository, resource.path);
+  const renderedMarkdown = stripSessionIdentityHeading(markdown);
 
   return (
     <main className="min-h-screen bg-[#F6F8F7] py-8">
@@ -49,7 +54,7 @@ export default async function ResourcePage({ params }: { params: { courseSlug: s
         )}
 
         <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:p-10">
-          <MarkdownArticle markdown={markdown} />
+          <MarkdownArticle markdown={renderedMarkdown} />
         </div>
 
         <nav aria-label="Navegación entre contenidos de la sesión" className="mt-6 grid grid-cols-2 gap-4">
