@@ -115,6 +115,11 @@ function extractBlockTitle(markdown: string) {
   return match?.[1] ? cleanHeadingText(match[1]) : null;
 }
 
+function extractActivityTitle(markdown: string) {
+  const match = markdown.match(/^#{1,6}\s+Actividad\s+\d+\s*(?:·|:|-)\s*(.+?)\s*$/im);
+  return match?.[1] ? cleanHeadingText(match[1]) : null;
+}
+
 function extractReadingTitle(markdown: string) {
   const headings = Array.from(markdown.matchAll(/^#{1,6}\s+(.+?)\s*$/gm));
 
@@ -162,11 +167,14 @@ async function titleForResource(
 ) {
   const fallback = humanize(name);
   const isBlock = /^Bloque\s+\d+$/i.test(fallback);
-  if (!isBlock && kind !== 'reading') return fallback;
+  if (!isBlock && kind !== 'reading' && kind !== 'activity') return fallback;
 
   const markdown = await readMarkdown(repository, path);
   if (kind === 'reading') {
     return extractExternalReadingLabel(markdown) || extractReadingTitle(markdown) || fallback;
+  }
+  if (kind === 'activity') {
+    return extractActivityTitle(markdown) || fallback;
   }
   return extractBlockTitle(markdown) || fallback;
 }
