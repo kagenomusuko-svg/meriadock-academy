@@ -2,6 +2,10 @@ import type { Metadata } from 'next';
 import { AuthModalProvider } from '@/components/AuthModalProvider';
 import { Footer } from '@/components/Footer';
 import { InstitutionalHeader } from '@/components/InstitutionalHeader';
+import '@fontsource/eb-garamond/400.css';
+import '@fontsource/eb-garamond/500.css';
+import '@fontsource/eb-garamond/600.css';
+import '@fontsource/eb-garamond/700.css';
 import './globals.css';
 
 export const metadata: Metadata = {
