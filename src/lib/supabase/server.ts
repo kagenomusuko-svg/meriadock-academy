@@ -1,12 +1,5 @@
-import { createServerClient } from '@supabase/ssr';
+import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
-import type { ResponseCookie } from 'next/dist/compiled/@edge-runtime/cookies';
-
-interface CookieToSet {
-  name: string;
-  value: string;
-  options?: Partial<ResponseCookie>;
-}
 
 export const createClient = () => {
   const cookieStore = cookies();
@@ -16,18 +9,23 @@ export const createClient = () => {
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
       cookies: {
-        getAll() {
-          return cookieStore.getAll();
+        get(name: string) {
+          return cookieStore.get(name)?.value;
         },
-        setAll(cookiesToSet: CookieToSet[]) {
+        set(name: string, value: string, options: CookieOptions) {
           try {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
-            );
+            cookieStore.set({ name, value, ...options });
           } catch {
-            // The `setAll` method was called from a Server Component.
-            // This can be ignored if you have middleware refreshing
-            // user sessions.
+            // Server Components cannot always write cookies.
+            // Middleware refreshes the session before rendering.
+          }
+        },
+        remove(name: string, options: CookieOptions) {
+          try {
+            cookieStore.set({ name, value: '', ...options });
+          } catch {
+            // Server Components cannot always write cookies.
+            // Middleware refreshes the session before rendering.
           }
         },
       },
