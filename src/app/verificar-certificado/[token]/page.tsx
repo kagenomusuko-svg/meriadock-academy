@@ -51,6 +51,12 @@ export default async function VerifyCertificatePage({ params }: { params: { toke
                 <dt className="text-sm font-medium text-slate-500">Programa</dt>
                 <dd className="text-slate-900">{certificate.course_title}</dd>
               </div>
+              {certificate.academic_hours && (
+                <div className="grid gap-1 py-4 sm:grid-cols-[180px_1fr]">
+                  <dt className="text-sm font-medium text-slate-500">Carga académica</dt>
+                  <dd className="text-slate-900">{certificate.academic_hours} horas</dd>
+                </div>
+              )}
               <div className="grid gap-1 py-4 sm:grid-cols-[180px_1fr]">
                 <dt className="text-sm font-medium text-slate-500">Fecha de emisión</dt>
                 <dd className="text-slate-900">
