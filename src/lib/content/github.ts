@@ -23,7 +23,7 @@ export interface ContentResource {
   order: number;
 }
 
-const DEFAULT_REF = process.env.DIPLOMAS_CONTENT_REF || 'main';
+const DEFAULT_REF = process.env.DIPLOMADOS_CONTENT_REF || 'main';
 
 function encodePath(path: string) {
   return path

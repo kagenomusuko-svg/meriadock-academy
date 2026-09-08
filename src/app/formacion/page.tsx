@@ -17,7 +17,12 @@ export default async function FormationPage() {
 
   const cards = await Promise.all((courses || []).map(async (course: any) => {
     const progress = await getCourseProgress(course.id);
-    const { data: enrollment } = await supabase.from('enrollments').select('status').eq('course_id', course.id).maybeSingle();
+    const { data: enrollment } = await supabase
+      .from('enrollments')
+      .select('status')
+      .eq('course_id', course.id)
+      .eq('user_id', user.id)
+      .maybeSingle();
     return { course, progress, enrollment };
   }));
 

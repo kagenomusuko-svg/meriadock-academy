@@ -33,8 +33,8 @@ export default async function CoursePage({ params }: { params: { courseSlug: str
       supabase.from('assessments').select('id,module_id').in('module_id', moduleIds).eq('slug','evaluacion'),
     ]);
     const [{ data: completions }, { data: attempts }] = await Promise.all([
-      lessons?.length ? supabase.from('lesson_completions').select('lesson_id').in('lesson_id', lessons.map((x:any)=>x.id)) : Promise.resolve({data:[]}),
-      assessments?.length ? supabase.from('assessment_attempts').select('assessment_id').eq('passed',true).in('assessment_id',assessments.map((x:any)=>x.id)) : Promise.resolve({data:[]}),
+      lessons?.length ? supabase.from('lesson_completions').select('lesson_id').eq('user_id', user.id).in('lesson_id', lessons.map((x:any)=>x.id)) : Promise.resolve({data:[]}),
+      assessments?.length ? supabase.from('assessment_attempts').select('assessment_id').eq('user_id', user.id).eq('passed',true).in('assessment_id',assessments.map((x:any)=>x.id)) : Promise.resolve({data:[]}),
     ]);
     const doneLessons = new Set((completions||[]).map((x:any)=>x.lesson_id));
     const doneAssessments = new Set((attempts||[]).map((x:any)=>x.assessment_id));

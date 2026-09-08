@@ -12,9 +12,9 @@ export default async function ModulePage({ params }: { params: { courseSlug: str
   const enrollment=await getOwnEnrollment(course.id); if(!enrollment) redirect(`/formacion/${course.slug}`);
   const {data:module}=await supabase.from('course_modules').select('*').eq('course_id',course.id).eq('slug',params.moduleSlug).eq('status','published').maybeSingle(); if(!module) notFound();
   const {data:lesson}=await supabase.from('lessons').select('id').eq('module_id',module.id).eq('slug','recorrido-completo').maybeSingle();
-  const {data:completion}=lesson ? await supabase.from('lesson_completions').select('id').eq('lesson_id',lesson.id).maybeSingle() : {data:null};
+  const {data:completion}=lesson ? await supabase.from('lesson_completions').select('id').eq('user_id',user.id).eq('lesson_id',lesson.id).maybeSingle() : {data:null};
   const {data:assessment}=await supabase.from('assessments').select('id,passing_score').eq('module_id',module.id).eq('slug','evaluacion').maybeSingle();
-  const {data:passed}=assessment ? await supabase.from('assessment_attempts').select('id').eq('assessment_id',assessment.id).eq('passed',true).limit(1).maybeSingle() : {data:null};
+  const {data:passed}=assessment ? await supabase.from('assessment_attempts').select('id').eq('user_id',user.id).eq('assessment_id',assessment.id).eq('passed',true).limit(1).maybeSingle() : {data:null};
 
   let resources:any[]=[]; let contentError='';
   if(course.source_repository&&module.source_path){try{resources=await discoverResources(course.source_repository,module.source_path);}catch(error){contentError=error instanceof Error?error.message:'No fue posible cargar los recursos.';}}

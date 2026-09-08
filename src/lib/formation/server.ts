@@ -32,19 +32,35 @@ export async function getCourseModules(courseId: string): Promise<FormationModul
 
 export async function getOwnEnrollment(courseId: string) {
   const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return null;
+
   const { data } = await supabase
     .from('enrollments')
     .select('id,status,started_at,completed_at,accredited_at')
     .eq('course_id', courseId)
+    .eq('user_id', user.id)
     .maybeSingle();
   return data;
 }
 
 export async function getCourseProgress(courseId: string): Promise<CourseProgress> {
   const supabase = createClient();
-  const enrollment = await getOwnEnrollment(courseId);
+  const { data: { user } } = await supabase.auth.getUser();
   const modules = await getCourseModules(courseId);
-  if (!enrollment || modules.length === 0) {
+
+  if (!user || modules.length === 0) {
+    return { completedModules: 0, totalModules: modules.length, percent: 0, accredited: false };
+  }
+
+  const { data: enrollment } = await supabase
+    .from('enrollments')
+    .select('id,status')
+    .eq('course_id', courseId)
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  if (!enrollment) {
     return { completedModules: 0, totalModules: modules.length, percent: 0, accredited: false };
   }
 
@@ -59,10 +75,10 @@ export async function getCourseProgress(courseId: string): Promise<CourseProgres
 
   const [{ data: completions }, { data: attempts }] = await Promise.all([
     lessonIds.length
-      ? supabase.from('lesson_completions').select('lesson_id').in('lesson_id', lessonIds)
+      ? supabase.from('lesson_completions').select('lesson_id').eq('user_id', user.id).in('lesson_id', lessonIds)
       : Promise.resolve({ data: [] as any[] }),
     assessmentIds.length
-      ? supabase.from('assessment_attempts').select('assessment_id').in('assessment_id', assessmentIds).eq('passed', true)
+      ? supabase.from('assessment_attempts').select('assessment_id').eq('user_id', user.id).in('assessment_id', assessmentIds).eq('passed', true)
       : Promise.resolve({ data: [] as any[] }),
   ]);
 
