@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
-import QRCode from 'qrcode';
 import { createClient } from '@/lib/supabase/server';
 import { getCertificateVerificationUrl } from '@/lib/certificates/config';
 import { CertificateDocument } from '@/components/certificates/CertificateDocument';
@@ -44,12 +43,7 @@ export default async function CertificatePage({
   }
 
   const verificationUrl = getCertificateVerificationUrl(certificate.verification_token);
-  const qrDataUrl = await QRCode.toDataURL(verificationUrl, {
-    errorCorrectionLevel: 'H',
-    margin: 4,
-    width: 320,
-    color: { dark: '#000000', light: '#FFFFFF' },
-  });
+  const qrDataUrl = `https://quickchart.io/qr?text=${encodeURIComponent(verificationUrl)}&size=320&margin=4&ecLevel=H`;
 
   return (
     <main>
