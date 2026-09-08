@@ -1,11 +1,5 @@
-import { EB_Garamond } from 'next/font/google';
 import { CERTIFICATE_INSTITUTION, getIssuedYear } from '@/lib/certificates/config';
 import styles from './CertificateDocument.module.css';
-
-const garamond = EB_Garamond({
-  subsets: ['latin'],
-  display: 'swap',
-});
 
 function getProgramName(courseTitle: string) {
   const name = courseTitle.replace(/^Diplomado\s+en\s+/i, '').trim();
@@ -39,7 +33,7 @@ export function CertificateDocument({
   const place = issuedPlace || CERTIFICATE_INSTITUTION.issuedPlace;
 
   return (
-    <div className={`${styles.screen} ${garamond.className}`}>
+    <div className={styles.screen}>
       <article className={styles.sheet} aria-label={`Certificado ${certificateNumber}`}>
         <div className={styles.frameOuter} aria-hidden="true" />
         <div className={styles.frameInner} aria-hidden="true" />
