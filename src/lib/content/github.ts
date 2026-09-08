@@ -101,16 +101,45 @@ function humanize(name: string) {
   return replacements[base] || base;
 }
 
-function extractBlockTitle(markdown: string) {
-  const match = markdown.match(/^#{1,6}\s+Bloque\s+\d+\s*(?:·|:|-)\s*(.+?)\s*$/im);
-  return match?.[1]?.trim() || null;
+function cleanHeadingText(value: string) {
+  return value
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[\*_`~]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
-async function titleForResource(repository: string, path: string, name: string) {
+function extractBlockTitle(markdown: string) {
+  const match = markdown.match(/^#{1,6}\s+Bloque\s+\d+\s*(?:·|:|-)\s*(.+?)\s*$/im);
+  return match?.[1] ? cleanHeadingText(match[1]) : null;
+}
+
+function extractReadingTitle(markdown: string) {
+  const headings = Array.from(markdown.matchAll(/^#{1,6}\s+(.+?)\s*$/gm));
+
+  for (const match of headings) {
+    const title = cleanHeadingText(match[1]);
+    if (!title) continue;
+    if (/^Lectura\s+\d+\b/i.test(title)) continue;
+    if (/^Sesión\s+\d+\b/i.test(title)) continue;
+    return title;
+  }
+
+  return null;
+}
+
+async function titleForResource(
+  repository: string,
+  path: string,
+  name: string,
+  kind: GitHubContentKind,
+) {
   const fallback = humanize(name);
-  if (!/^Bloque\s+\d+$/i.test(fallback)) return fallback;
+  const isBlock = /^Bloque\s+\d+$/i.test(fallback);
+  if (!isBlock && kind !== 'reading') return fallback;
 
   const markdown = await readMarkdown(repository, path);
+  if (kind === 'reading') return extractReadingTitle(markdown) || fallback;
   return extractBlockTitle(markdown) || fallback;
 }
 
@@ -151,7 +180,7 @@ export async function discoverResources(repository: string, directory: string): 
       const kind = classify(entry.name);
       resources.push({
         slug: slugify(entry.name),
-        title: await titleForResource(repository, entry.path, entry.name),
+        title: await titleForResource(repository, entry.path, entry.name, kind),
         kind,
         path: entry.path,
         group: groupFor(kind),
@@ -167,7 +196,7 @@ export async function discoverResources(repository: string, directory: string): 
         const kind = classify(child.name, entry.name);
         resources.push({
           slug: slugify(`${entry.name}-${child.name}`),
-          title: await titleForResource(repository, child.path, child.name),
+          title: await titleForResource(repository, child.path, child.name, kind),
           kind,
           path: child.path,
           group: groupFor(kind),
