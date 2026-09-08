@@ -206,6 +206,11 @@
   margin: 0 auto 18px;
 }
 
+@page {
+  size: Letter portrait;
+  margin: 0;
+}
+
 @media (max-width: 850px) {
   .screen {
     overflow-x: auto;
@@ -217,11 +222,6 @@
 }
 
 @media print {
-  :global(@page) {
-    size: Letter portrait;
-    margin: 0;
-  }
-
   :global(html),
   :global(body) {
     margin: 0 !important;
