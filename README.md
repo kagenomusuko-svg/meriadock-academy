@@ -45,6 +45,8 @@ Edita `.env.local`:
 NEXT_PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=tu-clave-publishable
 NEXT_PUBLIC_SITE_URL=http://localhost:3000/academia
+GITHUB_CONTENT_TOKEN=github_pat_de_solo_lectura
+DIPLOMADOS_CONTENT_REF=main
 ```
 
 **Variables de entorno:**
@@ -53,6 +55,8 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000/academia
 - `NEXT_PUBLIC_SITE_URL`: URL pública de Academia
   - **Desarrollo**: `http://localhost:3000/academia`
   - **Producción**: `https://www.meriadock.org.mx/academia`
+- `GITHUB_CONTENT_TOKEN`: token server-only con acceso de lectura al repositorio privado de contenido académico; nunca usar `NEXT_PUBLIC_*`
+- `DIPLOMADOS_CONTENT_REF`: rama o referencia del contenido académico, normalmente `main`
 
 ### 4. Ejecutar el servidor de desarrollo
 
@@ -130,6 +134,9 @@ src/
 │   ├── register/              # Página de registro
 │   ├── dashboard/             # Dashboard principal
 │   ├── profile/               # Perfil de usuario
+│   ├── formacion/             # Cursos, módulos, recursos y evaluaciones
+│   ├── certificado/           # Certificado dinámico
+│   ├── verificar-certificado/ # Verificación pública
 │   ├── admin/                 # Panel de administración
 │   │   ├── users/            # Gestión de usuarios
 │   │   ├── roles/            # Gestión de roles
@@ -142,12 +149,15 @@ src/
 │   ├── globals.css            # Estilos globales
 │   └── layout.tsx             # Layout raíz
 ├── components/
+│   ├── formation/             # UI de Formación
 │   ├── Header.tsx             # Encabezado
 │   ├── Sidebar.tsx            # Barra lateral
 │   ├── Loading.tsx            # Componente de carga
 │   ├── EmptyState.tsx         # Estado vacío
 │   └── ErrorAlert.tsx         # Alerta de error
 ├── lib/
+│   ├── content/               # Lectura y parsing de contenido GitHub
+│   ├── formation/             # Consultas y progreso de Formación
 │   ├── supabase/
 │   │   ├── client.ts          # Cliente para navegador
 │   │   └── server.ts          # Cliente para servidor
@@ -156,6 +166,18 @@ src/
 │   └── index.ts               # Tipos TypeScript
 └── ...
 ```
+
+## Formación: documentación operativa
+
+La implementación de Formación ya está activa. El contenido académico vive en GitHub y el estado operativo del LMS vive en Supabase.
+
+Para incorporar cursos nuevos sin depender del contexto de chats anteriores, leer:
+
+- [`AGENTS.md`](AGENTS.md) — instrucciones de traspaso para operadores y asistentes.
+- [`docs/ALTA_DE_NUEVOS_CURSOS.md`](docs/ALTA_DE_NUEVOS_CURSOS.md) — procedimiento completo de alta, Supabase, evaluación, acreditación, certificados y QA.
+- [`docs/CONVENCIONES_DE_PRESENTACION_DE_CURSOS.md`](docs/CONVENCIONES_DE_PRESENTACION_DE_CURSOS.md) — criterios visuales y de presentación.
+
+El `Diplomado en autodeterminación causal` es la implementación estructural de referencia, pero sus decisiones académicas no deben copiarse automáticamente a otros cursos.
 
 ## Convenciones de presentación de cursos
 
@@ -184,8 +206,17 @@ La guía completa está en [`docs/CONVENCIONES_DE_PRESENTACION_DE_CURSOS.md`](do
 ### Dashboard
 - ✅ Bienvenida personalizada
 - ✅ Visualización de roles y ámbitos
-- ✅ Acceso a módulos futuros
+- ✅ Acceso a módulos disponibles
 - ✅ Estado de cuenta
+
+### Formación
+- ✅ Catálogo de programas publicados
+- ✅ Inscripción e inicio de curso
+- ✅ Módulos/sesiones y recursos Markdown desde GitHub
+- ✅ Navegación secuencial entre recursos
+- ✅ Autoevaluaciones de opción múltiple con calificación server-side
+- ✅ Progreso y acreditación
+- ✅ Certificado dinámico y verificación pública
 
 ### Perfil
 - ✅ Ver información personal
@@ -261,13 +292,7 @@ npm run lint     # Ejecutar linter
 
 ### Variables de entorno
 
-Crea un archivo `.env.local`:
-
-```
-NEXT_PUBLIC_SUPABASE_URL=<tu-url>
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<tu-clave-publishable>
-NEXT_PUBLIC_SITE_URL=http://localhost:3000/academia
-```
+Crea un archivo `.env.local` a partir de `.env.example`. Para Formación, además de Supabase y `NEXT_PUBLIC_SITE_URL`, se requieren `GITHUB_CONTENT_TOKEN` y `DIPLOMADOS_CONTENT_REF`.
 
 ## Despliegue
 
@@ -288,9 +313,8 @@ Cualquier proveedor que soporte Next.js funcionará:
 
 ## Futuros módulos
 
-Estos módulos están preparados visualmente pero aún no implementados:
+Estos módulos están preparados visualmente pero aún no implementados por completo:
 
-- Formación (cursos, materias, evaluaciones)
 - Docencia (clases, material didáctico)
 - Tutoría (acompañamiento, expedientes)
 - Investigación (proyectos, publicaciones)
@@ -310,6 +334,12 @@ Estos módulos están preparados visualmente pero aún no implementados:
 ### "No puedo acceder al admin"
 - Verifica que tienes el rol `system_admin`
 - Ejecuta la consulta SQL para asignar el rol
+
+### "Un curso no carga su contenido"
+- Verifica `source_repository`, `source_root` y los `source_path` en Supabase
+- Confirma que `GITHUB_CONTENT_TOKEN` tiene lectura al repositorio privado
+- Confirma `DIPLOMADOS_CONTENT_REF`
+- Revisa `docs/ALTA_DE_NUEVOS_CURSOS.md`
 
 ## Soporte
 
