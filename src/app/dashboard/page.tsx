@@ -341,13 +341,12 @@ export default function DashboardPage() {
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {availableModules.map((module) => {
                           const Icon = module.icon;
+                          const href = module.id === 'formacion' ? '/formacion' : '#';
                           return (
-                            <div
+                            <Link
                               key={module.id}
-                              onClick={() => {
-                                if (module.id === 'formacion') router.push('/formacion');
-                              }}
-                              className="border-2 border-institutional-dark bg-institutional-dark/5 rounded-lg p-6 cursor-pointer hover:shadow-lg transition"
+                              href={href}
+                              className="block border-2 border-institutional-dark bg-institutional-dark/5 rounded-lg p-6 hover:shadow-lg transition"
                             >
                               <Icon
                                 size={32}
@@ -359,10 +358,10 @@ export default function DashboardPage() {
                               <p className="text-sm text-gray-600 mb-4">
                                 {module.description}
                               </p>
-                              <button className="text-sm font-medium text-institutional-dark hover:underline">
+                              <span className="text-sm font-medium text-institutional-dark hover:underline">
                                 Acceder →
-                              </button>
-                            </div>
+                              </span>
+                            </Link>
                           );
                         })}
                       </div>
