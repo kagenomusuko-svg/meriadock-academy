@@ -38,11 +38,11 @@ export function renderCertificateHtml(data: CertificateTemplateData) {
   @page { size: Letter portrait; margin: 0; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; background: #fff; }
-  body { font-family: 'EB Garamond', Garamond, serif; color: #111; }
+  body { font-family: 'EB Garamond', Garamond, 'Times New Roman', Times, serif; color: #111; }
   .sheet { width: 8.5in; height: 11in; position: relative; padding: .48in .55in; background: #fff; }
   .frame-outer { position:absolute; inset:.22in; border:2px solid #1f7a4f; pointer-events:none; }
   .frame-inner { position:absolute; inset:.30in; border:1px solid rgba(31,122,79,.55); pointer-events:none; }
-  .header { text-align:center; font-family:'Times New Roman', Times, serif; }
+  .header { text-align:center; font-family:inherit; }
   .seal { width:90px; height:auto; display:block; margin:0 auto 12px; filter:drop-shadow(2px 3px 3px rgba(120,120,120,.30)); }
   .org { font-size:16px; font-weight:bold; text-transform:uppercase; letter-spacing:1px; color:#1f7a4f; margin-bottom:3px; }
   .plecas { width:100%; margin:3px auto 4px; border-collapse:collapse; }
@@ -68,7 +68,7 @@ export function renderCertificateHtml(data: CertificateTemplateData) {
   .verify { text-align:center; }
   .qr { width:82px; height:82px; display:block; margin:0 auto 4px; }
   .qr-label { font-size:12px; }
-  .folio { margin-top:3px; font:9px Arial, sans-serif; color:#666; }
+  .folio { margin-top:3px; font:9px 'EB Garamond', Garamond, 'Times New Roman', Times, serif; color:#666; }
 </style>
 </head>
 <body>

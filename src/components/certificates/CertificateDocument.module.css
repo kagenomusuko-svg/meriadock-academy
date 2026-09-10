@@ -14,6 +14,7 @@
   background: #ffffff;
   color: #111111;
   box-shadow: 0 4px 22px rgba(0, 0, 0, 0.12);
+  font-family: "EB Garamond", Garamond, "Times New Roman", Times, serif;
 }
 
 .frameOuter {
@@ -53,7 +54,7 @@
 .institutionSub,
 .rfc,
 .motto {
-  font-family: "Times New Roman", Times, serif;
+  font-family: inherit;
 }
 
 .institutionName {
@@ -196,7 +197,7 @@
 .folio {
   margin-top: 3px;
   color: #666666;
-  font-family: Arial, sans-serif;
+  font-family: inherit;
   font-size: 9px;
 }
 
