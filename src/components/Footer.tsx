@@ -11,15 +11,13 @@ export function Footer() {
             className="shrink-0"
           >
             <img
-              src={`${SITE_URL}/logo.svg`}
-              alt="Logo AC"
+              src={`${SITE_URL}/ac_seal.png`}
+              alt="Sello del Centro Multidisciplinario Meriadock"
               style={{
                 width: 96,
                 height: 96,
                 objectFit: 'contain',
-                filter: 'grayscale(1) brightness(0.95) invert(0.95) saturate(0%)',
                 imageRendering: 'auto',
-                color: '#D9D9D9',
               }}
             />
           </a>
