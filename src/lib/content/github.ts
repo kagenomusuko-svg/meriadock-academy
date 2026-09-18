@@ -93,9 +93,11 @@ function humanize(name: string) {
     'Relaciones clave': 'Relaciones clave',
     'Lecturas de relectura': 'Lecturas de relectura',
     'Que es este diplomado': 'Qué es este diplomado',
+    'Que es y que no es': 'Qué es y qué no es',
     'Que no es': 'Qué no es',
     'Como esta organizado': 'Cómo está organizado',
     'Como se trabaja en cada sesion': 'Cómo se trabaja en cada sesión',
+    'Como se trabaja y acredita': 'Cómo se trabaja y acredita',
     'Como se acredita': 'Cómo se acredita',
     'Antes de comenzar': 'Antes de comenzar',
   };
