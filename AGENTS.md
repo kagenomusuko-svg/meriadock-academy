@@ -33,3 +33,9 @@ Debe existir simultáneamente:
 - QA funcional del recorrido y, si corresponde, de evaluación, acreditación y certificado.
 
 Si falta una de estas capas, el alta del curso todavía no está terminada.
+
+## Transformación visual en curso
+
+Existe un proyecto de transformación visual de Academia controlado por fases. Antes de modificar la interfaz (layout, encabezado, pie, estilos globales, portal, perfil o páginas de Formación) leer [`docs/transformacion-visual/README.md`](./docs/transformacion-visual/README.md) y comprobar allí la fase vigente.
+
+Sólo puede intervenirse la fase expresamente autorizada por la dirección. Ningún documento, commit o ejecución promueve una fase por sí mismo. Las fases no autorizadas permanecen BLOQUEADAS.

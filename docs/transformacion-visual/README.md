@@ -1,0 +1,39 @@
+# Transformación visual y experiencia académica de Academia Meriadock
+
+Expediente del proyecto de transformación visual de Academia Meriadock, perteneciente al Centro Multidisciplinario Meriadock Formación y Asesoría, A.C.
+
+Este directorio debe poder leerse sin el contexto de conversaciones previas. Es la fuente documental del proyecto; no sustituye a `AGENTS.md`, `README.md`, `docs/ALTA_DE_NUEVOS_CURSOS.md` ni `docs/CONVENCIONES_DE_PRESENTACION_DE_CURSOS.md`, que conservan su autoridad sobre Formación.
+
+## Estado vigente
+
+| Fase | Objeto | Estado |
+| --- | --- | --- |
+| 01 | Inventario técnico y especificación de correspondencia visual | **EN_REVISION** |
+| 02 | Sistema visual, componentes comunes y navegación | BLOQUEADA |
+| 03 | Portal público, autenticación y registro | BLOQUEADA |
+| 04 | Portal académico, resumen y perfil | BLOQUEADA |
+| 05 | Formación, cursos, sesiones, recursos y evaluaciones | BLOQUEADA |
+| 06 | Validación integral y control de regresiones | BLOQUEADA |
+| 07 | Ampliación funcional posterior | BLOQUEADA (requiere autorización específica) |
+
+Autoridad de transición: **la dirección del proyecto**, mediante autorización expresa. Ningún agente, operador, commit, documento o ejecución de CI promueve una fase por sí mismo (véase la regla transversal de fases de Ecosistema Meriadock).
+
+> **Advertencia de la fase 01.** Las capturas de pantalla de la plataforma de referencia **no se recibieron** en la sesión que produjo esta entrega. La matriz de correspondencia está construida sobre la descripción escrita de la dirección y queda **pendiente de contraste captura por captura**. Véase `02_CORRESPONDENCIA_VISUAL.md`, §1.
+
+## Documentos
+
+1. [`00_MAPA_RECTOR.md`](./00_MAPA_RECTOR.md) — fases, alcance, productos, criterios de revisión, dependencias, condiciones de cierre y archivos previstos por fase.
+2. [`01_INVENTARIO_TECNICO.md`](./01_INVENTARIO_TECNICO.md) — commit de partida, fuentes consultadas, rutas, componentes, estilos, contratos, funciones y defectos preexistentes.
+3. [`02_CORRESPONDENCIA_VISUAL.md`](./02_CORRESPONDENCIA_VISUAL.md) — registro de capturas, matriz de correspondencia, diferencias visuales y funcionales, especificación visual y criterios verificables de fidelidad.
+4. [`03_PROTOCOLO_DE_VALIDACION.md`](./03_PROTOCOLO_DE_VALIDACION.md) — comprobación en móvil, tableta y escritorio; pruebas de regresión de autenticación y de flujos académicos.
+5. [`04_RIESGOS_Y_DECISIONES.md`](./04_RIESGOS_Y_DECISIONES.md) — riesgos, decisiones pendientes de la dirección y registro de transiciones.
+
+## Reglas permanentes del proyecto
+
+- Trabajo exclusivamente sobre `main`, con commits identificables; sin ramas auxiliares, sin pull requests ordinarios, sin force push.
+- Identidad obligatoria: verde azulado `#1E4C45`, plata `#D9D9D9`, EB Garamond, sello `https://www.meriadock.org.mx/ac_seal.png` enlazado a `https://www.meriadock.org.mx/home`.
+- La referencia visual autoriza a reproducir composición, proporciones, jerarquías, organización de componentes, navegación y experiencia de usuario mediante implementación propia. **No** autoriza copiar código, logotipos, fotografías, contenidos políticos ni otros recursos gráficos de terceros, ni conservar guinda y dorado como identidad.
+- No se inventan datos académicos, matrículas, calendarios, convocatorias, certificados, porcentajes ni indicadores.
+- Una función de la referencia que no exista en Academia se registra como diferencia funcional y queda fuera de la intervención visual.
+- Sin migraciones de Supabase durante la transformación visual salvo autorización expresa.
+- La fuente académica en Markdown no se reescribe para resolver problemas de presentación.

@@ -1,0 +1,156 @@
+# Mapa rector de intervención
+
+Estado del documento: producto de la fase 01, **EN_REVISION**. No tiene autoridad de especificación aprobada hasta que la dirección lo autorice.
+
+Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normaliza títulos de presentación del nuevo diplomado»).
+
+## 1. Principios de secuencia
+
+1. Cada fase se ejecuta sólo tras autorización expresa de la dirección. Concluir el trabajo de una fase **no** la cierra: la deja EN_REVISION.
+2. Las fases 03, 04 y 05 dependen del sistema visual de la fase 02. Ninguna pantalla se rediseña con estilos locales que después deban reconciliarse.
+3. Toda fase de implementación (02–05) entrega, además del código, la evidencia de su propio protocolo de validación (`03_PROTOCOLO_DE_VALIDACION.md`) para las pantallas tocadas. La fase 06 es la validación integral, no la primera validación.
+4. Ninguna fase de implementación modifica: esquema o datos de Supabase, RPC, políticas RLS, contenido académico de `kagenomusuko-svg/diplomados`, `next.config.js` (`basePath`), `src/middleware.ts`, `src/lib/supabase/*`, el descubrimiento/parseo de contenido (`src/lib/content/*`) ni la lógica de acreditación, salvo autorización expresa y registrada.
+5. Si durante una fase aparece una necesidad funcional, se registra en `04_RIESGOS_Y_DECISIONES.md` y se difiere; no se implementa por arrastre.
+
+## 2. Fases
+
+### Fase 01 — Inventario técnico y especificación de correspondencia visual
+
+- **Estado:** EN_REVISION.
+- **Alcance:** lectura de repositorios y documentos; inventario de rutas, componentes, estilos, contratos y funciones; registro de capturas; matriz de correspondencia; separación de diferencias visuales y funcionales; archivos por fase; criterios de fidelidad; protocolo de validación; riesgos y decisiones.
+- **Productos:** `README.md` y los documentos `00` a `04` de este directorio, y el enlace desde `AGENTS.md`.
+- **Prohibido:** modificar interfaz operativa, componentes de producción, base de datos o contenidos académicos.
+- **Criterios de revisión:**
+  - el commit de partida coincide con `origin/main` en la fecha de la entrega;
+  - toda ruta de `src/app` y todo componente de `src/components` aparece en el inventario;
+  - cada elemento de referencia descrito por la dirección tiene correspondencia, diferencia y fase asignadas;
+  - cada diferencia funcional está identificada como tal y excluida de la intervención visual;
+  - los criterios de fidelidad son comprobables por un tercero;
+  - el protocolo de regresión cubre autenticación, Formación, acreditación y certificados.
+- **Dependencias:** recepción de las capturas de referencia (D-00, pendiente).
+- **Condición de cierre:** autorización expresa de la dirección **y** contraste de la matriz con cada captura (suplemento documental de la fase 01, véase §1 de `02_CORRESPONDENCIA_VISUAL.md`), o decisión expresa de la dirección de cerrar sin él.
+
+### Fase 02 — Sistema visual, componentes comunes y navegación
+
+- **Estado:** BLOQUEADA.
+- **Alcance:** fichas de diseño (color, tipografía, espaciado, radios, sombras, retícula); utilidades y componentes comunes; encabezado público flotante; encabezado del portal autenticado con menú hamburguesa, identidad y avatar; navegación lateral/cajón; pie de página; estados de carga, vacío y error.
+- **Productos:** sistema visual en Tailwind/CSS; componentes comunes reutilizables; encabezados y pie conformes; hoja de especificación actualizada con valores definitivos.
+- **Prohibido:** rediseñar todavía el contenido interno de las pantallas de las fases 03–05 más allá de lo necesario para que el nuevo marco no las rompa.
+- **Criterios de revisión:** criterios F-ID, F-NAV, F-SYS y F-A11Y de `02_CORRESPONDENCIA_VISUAL.md`; protocolo de dispositivos para encabezado, menú y pie; regresiones R-AUTH-01 a R-AUTH-04 y R-CERT-03 (impresión del certificado sin encabezado ni pie).
+- **Dependencias:** fase 01 cerrada; decisiones D-01, D-02, D-05, D-06 y D-14 resueltas.
+- **Condición de cierre:** autorización expresa de la dirección.
+
+### Fase 03 — Portal público, autenticación y registro
+
+- **Estado:** BLOQUEADA.
+- **Alcance:** portada pública; diálogos y rutas de acceso y registro; recuperación y restablecimiento de contraseña; avisos de cuenta suspendida o inactiva; páginas públicas de verificación de certificados.
+- **Productos:** pantallas públicas conformes a la referencia; formularios espaciosos; botones primarios sólidos y secundarios delineados.
+- **Prohibido:** cambiar las llamadas a Supabase Auth, los metadatos de registro (`first_name`, `last_name`), la actualización de `user_profiles` tras el registro, la lógica de redirección por estado de cuenta o el contrato de `verify_certificate`.
+- **Criterios de revisión:** F-ID, F-VIS, F-FRM, F-NAV-02 y F-A11Y; regresiones R-AUTH completas y R-CERT-04/05.
+- **Dependencias:** fase 02 cerrada; decisiones D-04 (modal frente a página completa), D-12 y D-15 resueltas.
+- **Condición de cierre:** autorización expresa de la dirección.
+
+### Fase 04 — Portal académico, resumen y perfil
+
+- **Estado:** BLOQUEADA.
+- **Alcance:** pantalla de resumen académico (actual `dashboard`) con gran tarjeta institucional, cuadrícula de indicadores y tarjetas informativas; perfil con tarjeta de identificación institucional y formulario; aplicación del sistema visual a administración.
+- **Productos:** resumen y perfil conformes; indicadores calculados exclusivamente con datos existentes (véase §6 de `02_CORRESPONDENCIA_VISUAL.md`).
+- **Prohibido:** indicadores, matrículas, calendarios o avisos sin fuente de datos real; cambios de permisos, roles o ámbitos.
+- **Criterios de revisión:** F-VIS, F-DATA, F-FRM y F-A11Y; regresiones R-PORT y R-ADM.
+- **Dependencias:** fase 02 cerrada; decisiones D-07, D-08 y D-09 resueltas.
+- **Condición de cierre:** autorización expresa de la dirección.
+
+### Fase 05 — Formación, cursos, sesiones, recursos y evaluaciones
+
+- **Estado:** BLOQUEADA.
+- **Alcance:** catálogo, página de curso, página de sesión y organización visual de recursos, lectura de recursos con jerarquía editorial y anchura de lectura adecuada, evaluación, barra de acciones del certificado.
+- **Productos:** pantallas de Formación conformes; experiencia de lectura editorial.
+- **Prohibido:** reescribir los Markdown fuente; alterar `src/lib/content/github.ts`, `src/lib/content/assessment.ts`, los slugs operativos `recorrido-completo` y `evaluacion`, el cálculo de progreso o la calificación del lado servidor; modificar el documento del certificado salvo D-10.
+- **Criterios de revisión:** F-VIS, F-READ, F-ACA y F-DATA; convenciones de `docs/CONVENCIONES_DE_PRESENTACION_DE_CURSOS.md` §10; regresiones R-FORM y R-CERT.
+- **Dependencias:** fase 02 cerrada; decisiones D-07, D-10 y D-15 resueltas.
+- **Condición de cierre:** autorización expresa de la dirección.
+
+### Fase 06 — Validación integral y control de regresiones
+
+- **Estado:** BLOQUEADA.
+- **Alcance:** ejecución completa del protocolo sobre todas las pantallas; comparación final con capturas; verificación bajo `https://www.meriadock.org.mx/academia` (rewrite de `meriadock-site`); informe de desviaciones residuales.
+- **Productos:** informe de validación con evidencia (capturas por viewport, resultados de pruebas, desviaciones aceptadas o pendientes).
+- **Prohibido:** corregir en esta fase defectos de diseño mayores sin reabrir la fase de origen con autorización.
+- **Criterios de revisión:** todos los criterios F-* y R-* aplicables.
+- **Dependencias:** fases 02–05 cerradas; decisión D-11 (entorno de QA) resuelta.
+- **Condición de cierre:** autorización expresa de la dirección.
+
+### Fase 07 — Ampliación funcional posterior
+
+- **Estado:** BLOQUEADA; requiere autorización específica por cada funcionalidad.
+- **Horizonte registrado (no autorizado):** biblioteca integrada; lectores de libros y publicaciones; cursos gratuitos y de pago; accesos institucionales; laboratorios de simulación; Prometeo académico con ejecución protegida del lado servidor (sin descarga del motor ni ejecución fuera de la infraestructura autorizada); proyectos de investigación individuales y colectivos; herramientas profesionales sujetas a autorización y licencia; diferencias funcionales identificadas en la fase 01.
+- **Regla:** cada funcionalidad exigirá su propio inventario, diseño de datos, autorización de migraciones y protocolo de validación.
+
+## 3. Archivos previstos por fase
+
+Leyenda: **M** = modificación prevista; **N** = archivo nuevo previsto; **L** = sólo lectura/reutilización, no debe modificarse; **R** = retiro o sustitución sujeta a decisión.
+
+### Fase 02
+
+| Archivo | Acción | Motivo |
+| --- | --- | --- |
+| `tailwind.config.js` | M | Fichas de color (variantes tonales de `#1E4C45`, plata, grises), escala tipográfica, radios, sombras. |
+| `src/app/globals.css` | M | Variables CSS, capas de componentes (`btn-*`, `input-field`, `label-field`, tarjetas), fondo claro operativo. Conservar las clases `.site-header` y `.site-footer` (dependencia del certificado). |
+| `src/app/layout.tsx` | M | Separar marco público y marco autenticado sin romper `AuthModalProvider`. |
+| `src/components/InstitutionalHeader.tsx` | M | Encabezado público flotante y encabezado autenticado con hamburguesa y avatar. |
+| `src/components/Footer.tsx` | M | Composición del pie conforme a la referencia; sello circular enlazado a `/home`. |
+| `src/components/Sidebar.tsx` | M | Cajón/menú lateral para todos los usuarios autenticados, con secciones según rol. |
+| `src/components/Header.tsx` | R | Hoy devuelve `null` pero lo importan siete páginas. Decisión D-06. |
+| `src/components/Loading.tsx`, `EmptyState.tsx`, `ErrorAlert.tsx` | M | Estados comunes conformes al sistema. |
+| `src/components/ui/*` | N | Componentes comunes (tarjeta institucional, tarjeta informativa, indicador, encabezado de página, botón, campo). Nombre del directorio sujeto a D-05. |
+| `src/components/navigation/*` | N | Menú móvil, avatar por iniciales, enlaces de navegación. |
+
+### Fase 03
+
+| Archivo | Acción | Motivo |
+| --- | --- | --- |
+| `src/app/page.tsx` | M | Portada pública. Retirar acentos azul, verde y morado fuera de paleta. |
+| `src/components/AuthModalProvider.tsx` | M (sólo presentación) | Formularios de acceso y registro. Conservar `signInWithPassword`, `signUp`, actualización de `user_profiles`, cierre con Escape y regreso a `/`. |
+| `src/app/login/page.tsx`, `src/app/register/page.tsx` | L o M según D-04 | Hoy devuelven `null` y el proveedor abre el modal por `pathname`. |
+| `src/app/forgot-password/page.tsx`, `src/app/reset-password/page.tsx` | M | Eliminar el encabezado propio con emoji 🎓 duplicado bajo el encabezado institucional. |
+| `src/app/account-suspended/page.tsx`, `src/app/account-inactive/page.tsx` | M | Mismo caso. |
+| `src/app/verificar/[token]/page.tsx`, `src/app/verificar-certificado/[token]/page.tsx` | M (sólo presentación) | Páginas públicas de verificación. Decisión D-12 sobre la duplicidad de rutas. |
+
+### Fase 04
+
+| Archivo | Acción | Motivo |
+| --- | --- | --- |
+| `src/app/dashboard/page.tsx` | M | Resumen académico: tarjeta institucional, indicadores reales, tarjetas informativas. |
+| `src/app/profile/page.tsx` | M | Tarjeta de identificación institucional y formulario espacioso. |
+| `src/app/admin/page.tsx`, `src/app/admin/{users,roles,scopes,audit}/page.tsx` | M (sistema visual) | Aplicación del sistema; sin cambio de permisos. Alcance según D-09. |
+| `src/lib/formation/server.ts` | L (o M acotada con autorización) | Fuente de progreso; una eventual función de lectura agregada para el resumen requiere autorización (D-08). |
+| `src/lib/authorization.ts`, `src/types/index.ts` | L | Roles, estado de cuenta y perfil. |
+
+### Fase 05
+
+| Archivo | Acción | Motivo |
+| --- | --- | --- |
+| `src/app/formacion/page.tsx` | M | Catálogo/mis programas. |
+| `src/app/formacion/[courseSlug]/page.tsx` | M | Página de curso: tarjeta institucional, avance, presentación, sesiones. |
+| `src/app/formacion/[courseSlug]/[moduleSlug]/page.tsx` | M | Organización visual de recursos de sesión. Retirar el subtítulo fijo «5 reactivos · mínimo 3 correctos» (defecto P-03) sólo con autorización. |
+| `src/app/formacion/[courseSlug]/[moduleSlug]/recurso/[resourceSlug]/page.tsx` | M (sólo marcado) | Lectura editorial. Conservar `prepareAcademicMarkdown` y la navegación anterior/siguiente hasta la autoevaluación. |
+| `src/app/formacion/[courseSlug]/presentacion/recurso/[resourceSlug]/page.tsx` | M (sólo marcado) | Igual criterio. |
+| `src/app/formacion/[courseSlug]/[moduleSlug]/evaluacion/page.tsx` | M (sólo marcado) | Evaluación. |
+| `src/components/formation/ResourceTile.tsx` | M | Iconografía y colores dentro de paleta (hoy cielo, ámbar, rosa, violeta). |
+| `src/components/formation/MarkdownArticle.tsx` | M (sólo clases) | Jerarquía editorial, medida de línea, interlineado. Sin cambiar el parseo. |
+| `src/components/formation/AssessmentForm.tsx` | M (sólo presentación) | Conservar el `fetch` a `/academia/api/formation/assessment` y el contrato de respuesta. |
+| `src/components/formation/StartCourseButton.tsx`, `CompleteSessionButton.tsx`, `PrintCertificateButton.tsx` | M (sólo presentación) | Conservar las RPC `start_course` y `mark_lesson_complete`. |
+| `src/app/certificado/[token]/page.tsx` | M acotada | Sólo la barra de acciones, salvo D-10. |
+| `src/lib/content/*`, `src/app/api/formation/assessment/route.ts` | L | Contratos de contenido y calificación. |
+
+### Fase 06
+
+| Archivo | Acción | Motivo |
+| --- | --- | --- |
+| `e2e/*` o equivalente | N (sujeto a D-13) | Pruebas automatizadas de humo y de viewport con Playwright. |
+| `package.json`, `package-lock.json` | M (sujeto a D-13 y D-14) | Script de pruebas; resincronización del lockfile. |
+| `docs/transformacion-visual/*` | M | Informe de validación y actualización de estado. |
+
+### Archivos que ninguna fase visual debe modificar sin autorización expresa
+
+`next.config.js`, `src/middleware.ts`, `src/lib/supabase/client.ts`, `src/lib/supabase/server.ts`, `src/lib/content/github.ts`, `src/lib/content/assessment.ts`, `src/app/api/formation/assessment/route.ts`, `src/lib/certificates/*`, `src/components/certificates/*`, `public/firma.svg`, `.env.example`, y cualquier objeto de Supabase.
