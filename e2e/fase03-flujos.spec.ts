@@ -5,6 +5,7 @@ import {
   enviarAcceso,
   registroSimulado,
   correoUnico,
+  solicitarEnlace,
   CUENTAS,
 } from './fixtures';
 
@@ -82,6 +83,10 @@ test.describe('Acceso (F-AUTH)', () => {
 });
 
 test.describe('Registro (F-REG)', () => {
+  // Ampliación correctiva 01: el simulador responde como Supabase con
+  // «Confirm email» activo (usuario sin sesión); el acceso ya no afirma
+  // «Cuenta creada» en ese caso. Los demás escenarios del alta están en
+  // ampliacion-correctiva-01.spec.ts.
   test('alta con metadatos y perfil; aviso en el acceso', async ({ page }) => {
     const email = correoUnico('alta');
     await page.goto('register');
@@ -92,8 +97,8 @@ test.describe('Registro (F-REG)', () => {
     await page.getByLabel('Confirmar contraseña').fill('clave-segura');
     await page.getByRole('button', { name: 'Crear cuenta' }).click();
 
-    await page.waitForURL(/\/academia\/login\?registro=1$/);
-    await expect(page.getByText('Cuenta creada')).toBeVisible();
+    await page.waitForURL(/\/academia\/login\?registro=confirmar$/);
+    await expect(page.getByText('Solicitud de registro recibida')).toBeVisible();
 
     const registro = await registroSimulado(page);
     const alta = registro.find((r) => r.tipo === 'alta' && r.email === email);
@@ -177,9 +182,13 @@ test.describe('Recuperación y restablecimiento (F-REC)', () => {
     await page.waitForURL(/\/academia\/forgot-password$/);
   });
 
-  test('cambio de contraseña con sesión válida', async ({ page }) => {
-    await login(page, CUENTAS.estudiante);
-    await page.goto('reset-password');
+  // Ampliación correctiva 01: el formulario exige una sesión obtenida con
+  // el enlace de recuperación (canje PKCE simulado), no una sesión
+  // ordinaria; ese caso está en ampliacion-correctiva-01.spec.ts.
+  test('cambio de contraseña con sesión de recuperación válida', async ({ page }) => {
+    const { enlace } = await solicitarEnlace(page, CUENTAS.estudiante.email);
+    await page.goto(enlace);
+    await expect(page).toHaveURL(/\/academia\/reset-password$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Restablecer contraseña' })).toBeVisible();
 
     await page.getByLabel('Nueva contraseña').fill('nueva-clave');

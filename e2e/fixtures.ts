@@ -1,5 +1,6 @@
 import { test as base, expect, type Page } from '@playwright/test';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 
 export const SELLO_URL = 'https://www.meriadock.org.mx/ac_seal.png';
 export const INICIO_URL = 'https://www.meriadock.org.mx/home';
@@ -17,6 +18,29 @@ export const MOCK_URL = 'http://127.0.0.1:54329';
 export async function registroSimulado(page: Page): Promise<Array<Record<string, any>>> {
   const response = await page.request.get(`${MOCK_URL}/__registro`);
   return response.json();
+}
+
+/**
+ * Ampliación correctiva 01: solicita un enlace de recuperación (flujo PKCE)
+ * y devuelve la dirección que llevaría el correo. La solicitud se
+ * identifica por el reto PKCE derivado del verificador que este navegador
+ * guardó, no por el correo: los proyectos se ejecutan en paralelo.
+ */
+export async function solicitarEnlace(page: Page, email: string) {
+  await page.goto('forgot-password');
+  await page.getByLabel('Correo electrónico').fill(email);
+  await page.getByRole('button', { name: 'Enviar enlace de recuperación' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Revisa tu correo' })).toBeVisible();
+  const cookie = (await page.context().cookies()).find((c) => /^sb-.+-auth-token-code-verifier$/.test(c.name));
+  expect(cookie, 'verificador PKCE guardado').toBeTruthy();
+  const verificador = String(JSON.parse(decodeURIComponent(cookie!.value))).split('/')[0];
+  const reto = createHash('sha256').update(verificador).digest('base64url');
+  const solicitud = (await registroSimulado(page)).find((r) => r.tipo === 'recuperacion' && r.reto === reto);
+  expect(solicitud?.email).toBe(email);
+  expect(solicitud?.codigo).toBeTruthy();
+  const enlace = new URL(solicitud!.redirect_to);
+  enlace.searchParams.set('code', solicitud!.codigo);
+  return { enlace: enlace.toString(), codigo: solicitud!.codigo as string };
 }
 
 /** Correo único por prueba: los proyectos se ejecutan en paralelo. */

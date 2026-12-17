@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { test, expect, login, expectNoHorizontalOverflow, paginaEstable, CUENTAS } from './fixtures';
+import { test, expect, login, expectNoHorizontalOverflow, paginaEstable, solicitarEnlace, CUENTAS } from './fixtures';
 
 /**
  * Fase 03: correspondencia visual con CAP-06 (acceso), CAP-03 (registro)
@@ -209,8 +209,8 @@ test.describe('Recuperación, avisos y verificación', () => {
     await expectCamposLinea(page);
     await expectNoHorizontalOverflow(page);
 
-    await login(page, CUENTAS.estudiante);
-    await page.goto('reset-password');
+    // Ampliación correctiva 01: el formulario requiere el enlace de recuperación.
+    await page.goto((await solicitarEnlace(page, CUENTAS.estudiante.email)).enlace);
     await expect(page.getByRole('heading', { level: 1, name: 'Restablecer contraseña' })).toBeVisible();
     await expectTarjetaCentrada(page, 480);
     await expectCamposLinea(page);
@@ -240,9 +240,13 @@ test.describe('Accesibilidad de página completa — fase 03 (F-A11Y)', () => {
     '',
     'login',
     'login?registro=1',
+    'login?registro=1&perfil=pendiente',
+    'login?registro=confirmar',
+    'login?sesion=cierre-sin-confirmar',
     'register',
     'forgot-password',
     'reset-password',
+    'reset-password?error=access_denied&error_code=otp_expired',
     'account-suspended',
     'account-inactive',
     'verificar/0123456789abcdef0123456789abcdef',
@@ -286,10 +290,30 @@ test.describe('Accesibilidad de página completa — fase 03 (F-A11Y)', () => {
     await expectAxe(page);
   });
 
-  test('restablecimiento con sesión sin infracciones', async ({ page }) => {
+  test('restablecimiento con sesión de recuperación sin infracciones', async ({ page }) => {
+    await page.goto((await solicitarEnlace(page, CUENTAS.estudiante.email)).enlace);
+    await expect(page.getByRole('heading', { level: 1, name: 'Restablecer contraseña' })).toBeVisible();
+    await expectAxe(page);
+
+    // Ampliación correctiva 01: fallo transitorio con reintento.
+    await page.route(/127\.0\.0\.1:54329\/auth\/v1\/user/, (route) => route.abort());
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1, name: 'No se pudo verificar el enlace' })).toBeVisible();
+    await listo(page);
+    await expectAxe(page);
+  });
+
+  test('estados del enlace de recuperación sin infracciones (ampliación correctiva 01)', async ({ page }) => {
+    await page.route(/127\.0\.0\.1:54329\/auth\/v1\/token\?grant_type=pkce/, (route) => route.abort());
+    await page.goto((await solicitarEnlace(page, CUENTAS.estudiante.email)).enlace);
+    await expect(page.getByRole('heading', { level: 1, name: 'No se pudo validar el enlace' })).toBeVisible();
+    await listo(page);
+    await expectAxe(page);
+
     await login(page, CUENTAS.estudiante);
     await page.goto('reset-password');
-    await expect(page.getByRole('heading', { level: 1, name: 'Restablecer contraseña' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Esta página requiere un enlace de recuperación' })).toBeVisible();
+    await listo(page);
     await expectAxe(page);
   });
 

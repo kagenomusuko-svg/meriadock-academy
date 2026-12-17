@@ -3,6 +3,7 @@
 // (D-11). Sólo atiende 127.0.0.1. Las cuentas y valores son ficticios y
 // están marcados como de prueba; no representan personas ni registros.
 import http from 'node:http';
+import { createHash } from 'node:crypto';
 
 const PORT = Number(process.env.MOCK_SUPABASE_PORT || 54329);
 
@@ -79,12 +80,46 @@ const CERTIFICADOS_VERIFICACION = {
 
 const b64url = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
 
-function tokenFor(email) {
+// Ampliación correctiva 01: cada sesión lleva `session_id` y el método de
+// autenticación en `amr` (password o recovery), como los tokens de
+// Supabase. El token de actualización conserva ambos datos.
+let SESIONES = 0;
+function nuevaSesion() {
+  SESIONES += 1;
+  return `20000000-0000-4000-8000-${String(SESIONES).padStart(12, '0')}`;
+}
+
+function tokenFor(email, sesion = nuevaSesion(), metodo = 'password') {
   const user = USERS[email];
   const now = Math.floor(Date.now() / 1000);
-  const payload = { sub: user.id, email, role: 'authenticated', aud: 'authenticated', iat: now, exp: now + 3600 };
+  const payload = {
+    sub: user.id,
+    email,
+    role: 'authenticated',
+    aud: 'authenticated',
+    iat: now,
+    exp: now + 3600,
+    session_id: sesion,
+    amr: [{ method: metodo, timestamp: now }],
+  };
   return `${b64url({ alg: 'HS256', typ: 'JWT' })}.${b64url(payload)}.firma-de-prueba`;
 }
+
+function sesionPara(email, sesion = nuevaSesion(), metodo = 'password') {
+  const user = USERS[email];
+  return {
+    access_token: tokenFor(email, sesion, metodo),
+    token_type: 'bearer',
+    expires_in: 3600,
+    expires_at: Math.floor(Date.now() / 1000) + 3600,
+    refresh_token: `refresh-${user.id}.${sesion}.${metodo}`,
+    user: authUser(email, user),
+  };
+}
+
+// Códigos de recuperación (flujo PKCE): se emiten al solicitar el enlace y
+// se canjean una sola vez con el verificador correspondiente.
+const CODIGOS = new Map();
 
 function userFromAuth(req) {
   const header = req.headers.authorization || '';
@@ -156,12 +191,32 @@ const server = http.createServer(async (req, res) => {
 
   if (path === '/__salud') return send(req, res, 200, { ok: true });
   if (path === '/__registro') return send(req, res, 200, REGISTRO);
+  if (path === '/__vencer-codigo') {
+    const entrada = CODIGOS.get(url.searchParams.get('codigo'));
+    if (entrada) entrada.vencido = true;
+    return send(req, res, 200, { ok: Boolean(entrada) });
+  }
 
   if (path === '/auth/v1/signup' && req.method === 'POST') {
     const body = await readBody(req);
     registrar('alta', { email: body.email, data: body.data ?? null });
     if (USERS[body.email]) {
       return send(req, res, 422, { code: 422, error_code: 'user_already_exists', msg: 'User already registered' });
+    }
+    // Escenario «sin confirmación por correo»: Supabase devuelve usuario y
+    // sesión. Se activa con correos de prueba que contienen «sesion». El
+    // perfil existe salvo que el correo contenga «sin-fila» (mecanismo de
+    // la base de datos no simulado: dependencia del servicio real).
+    if (String(body.email).includes('sesion')) {
+      USERS[body.email] = {
+        id: `10000000-0000-4000-8000-${String(REGISTRO.length).padStart(12, '0')}`,
+        password: body.password,
+        profile: { first_name: null, last_name: null, display_name: null },
+        admin: false,
+        sinPerfil: String(body.email).includes('sin-fila'),
+        errorPerfil: String(body.email).includes('perfil-error'),
+      };
+      return send(req, res, 200, sesionPara(body.email));
     }
     // Confirmación por correo pendiente: Supabase devuelve el usuario sin sesión.
     return send(req, res, 200, {
@@ -180,7 +235,24 @@ const server = http.createServer(async (req, res) => {
 
   if (path === '/auth/v1/recover' && req.method === 'POST') {
     const body = await readBody(req);
-    registrar('recuperacion', { email: body.email, redirect_to: url.searchParams.get('redirect_to') });
+    const codigo = `codigo-${CODIGOS.size + 1}-${Date.now()}`;
+    if (USERS[body.email] && body.code_challenge) {
+      CODIGOS.set(codigo, {
+        email: body.email,
+        reto: body.code_challenge,
+        metodoReto: body.code_challenge_method,
+        usado: false,
+        vencido: false,
+      });
+    }
+    registrar('recuperacion', {
+      email: body.email,
+      redirect_to: url.searchParams.get('redirect_to'),
+      pkce: Boolean(body.code_challenge),
+      reto: body.code_challenge ?? null,
+      // Sólo para las pruebas: el código que el correo llevaría en el enlace.
+      codigo: CODIGOS.has(codigo) ? codigo : null,
+    });
     return send(req, res, 200, {});
   }
 
@@ -195,29 +267,37 @@ const server = http.createServer(async (req, res) => {
         msg: 'Invalid login credentials',
       });
     }
-    return send(req, res, 200, {
-      access_token: tokenFor(body.email),
-      token_type: 'bearer',
-      expires_in: 3600,
-      expires_at: Math.floor(Date.now() / 1000) + 3600,
-      refresh_token: `refresh-${user.id}`,
-      user: authUser(body.email, user),
-    });
+    return send(req, res, 200, sesionPara(body.email));
+  }
+
+  if (path === '/auth/v1/token' && url.searchParams.get('grant_type') === 'pkce') {
+    const body = await readBody(req);
+    const entrada = CODIGOS.get(body.auth_code);
+    if (!entrada || entrada.usado) {
+      return send(req, res, 404, { code: 404, error_code: 'flow_state_not_found', msg: 'invalid flow state, no valid flow state found' });
+    }
+    if (entrada.vencido) {
+      return send(req, res, 403, { code: 403, error_code: 'flow_state_expired', msg: 'invalid flow state, flow state has expired' });
+    }
+    const reto = entrada.metodoReto === 's256'
+      ? createHash('sha256').update(String(body.code_verifier ?? '')).digest('base64url')
+      : String(body.code_verifier ?? '');
+    if (reto !== entrada.reto) {
+      return send(req, res, 403, { code: 403, error_code: 'bad_code_verifier', msg: 'code challenge does not match previously saved code verifier' });
+    }
+    entrada.usado = true;
+    registrar('canje-de-recuperacion', { email: entrada.email });
+    return send(req, res, 200, sesionPara(entrada.email, nuevaSesion(), 'recovery'));
   }
 
   if (path === '/auth/v1/token' && url.searchParams.get('grant_type') === 'refresh_token') {
     const body = await readBody(req);
-    const entry = Object.entries(USERS).find(([, u]) => `refresh-${u.id}` === body.refresh_token);
-    if (!entry) return send(req, res, 400, { code: 400, error_code: 'refresh_token_not_found', msg: 'Invalid Refresh Token' });
-    const [email, user] = entry;
-    return send(req, res, 200, {
-      access_token: tokenFor(email),
-      token_type: 'bearer',
-      expires_in: 3600,
-      expires_at: Math.floor(Date.now() / 1000) + 3600,
-      refresh_token: `refresh-${user.id}`,
-      user: authUser(email, user),
-    });
+    const [idUsuario, sesion, metodo] = String(body.refresh_token ?? '').replace(/^refresh-/, '').split('.');
+    const entry = Object.entries(USERS).find(([, u]) => u.id === idUsuario);
+    if (!entry || !sesion) {
+      return send(req, res, 400, { code: 400, error_code: 'refresh_token_not_found', msg: 'Invalid Refresh Token' });
+    }
+    return send(req, res, 200, sesionPara(entry[0], sesion, metodo || 'password'));
   }
 
   if (path === '/auth/v1/user') {
@@ -230,7 +310,18 @@ const server = http.createServer(async (req, res) => {
     return send(req, res, 200, authUser(user.email, user));
   }
 
-  if (path === '/auth/v1/logout') return send(req, res, 204);
+  if (path === '/auth/v1/logout') {
+    const user = userFromAuth(req);
+    let sesion = null;
+    try {
+      const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+      sesion = JSON.parse(Buffer.from(token.split('.')[1] ?? '', 'base64url').toString()).session_id ?? null;
+    } catch {
+      sesion = null;
+    }
+    registrar('cierre', { email: user?.email ?? null, sesion, alcance: url.searchParams.get('scope') });
+    return send(req, res, 204);
+  }
 
   // ---- RPC ----
   if (path.startsWith('/rest/v1/rpc/')) {
@@ -262,7 +353,7 @@ const server = http.createServer(async (req, res) => {
     const table = path.slice('/rest/v1/'.length);
     const user = userFromAuth(req);
     let rows = [];
-    if (table === 'user_profiles' && user) {
+    if (table === 'user_profiles' && user && !user.sinPerfil) {
       rows = [{
         id: `perfil-${user.id}`,
         user_id: user.id,
@@ -283,7 +374,19 @@ const server = http.createServer(async (req, res) => {
         cuerpo: body,
         autenticado: Boolean(user),
       });
-      return send(req, res, req.method === 'PATCH' ? 204 : 201, req.method === 'PATCH' ? undefined : rows);
+      if (req.method === 'PATCH' && user?.errorPerfil) {
+        return send(req, res, 403, {
+          code: '42501',
+          details: null,
+          hint: null,
+          message: 'permission denied for table user_profiles (simulado)',
+        });
+      }
+      // Filas afectadas: sólo la propia fila del perfil y sólo con sesión
+      // (emulación de RLS; las políticas reales no están en el repositorio).
+      const propias = rows.filter((row) => url.searchParams.get('user_id') === `eq.${row.user_id}`).length;
+      const conteo = String(req.headers.prefer || '').includes('count=exact') ? { 'Content-Range': `*/${propias}` } : {};
+      return send(req, res, req.method === 'PATCH' ? 204 : 201, req.method === 'PATCH' ? undefined : rows, conteo);
     }
     const range = `0-${Math.max(rows.length - 1, 0)}/${rows.length}`;
     const wantsObject = String(req.headers.accept || '').includes('vnd.pgrst.object');

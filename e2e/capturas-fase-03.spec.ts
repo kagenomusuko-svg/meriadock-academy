@@ -1,6 +1,6 @@
 import path from 'node:path';
 import type { Page } from '@playwright/test';
-import { test, expect, login, paginaEstable, CUENTAS } from './fixtures';
+import { test, expect, paginaEstable, solicitarEnlace, CUENTAS } from './fixtures';
 
 /**
  * Capturas de validación de la fase 03 (portada, acceso, registro,
@@ -71,8 +71,8 @@ test.describe('Capturas de validación — fase 03', () => {
     await page.goto('reset-password');
     await expect(page.getByRole('heading', { level: 1, name: 'Enlace no válido' })).toBeVisible();
     await capturar(page, '09-restablecer-enlace-no-valido', info.project.name);
-    await login(page, CUENTAS.estudiante);
-    await page.goto('reset-password');
+    // Ampliación correctiva 01: el formulario requiere el enlace de recuperación.
+    await page.goto((await solicitarEnlace(page, CUENTAS.estudiante.email)).enlace);
     await expect(page.getByRole('heading', { level: 1, name: 'Restablecer contraseña' })).toBeVisible();
     await capturar(page, '10-restablecer', info.project.name);
   });
