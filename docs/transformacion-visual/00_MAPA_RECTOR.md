@@ -56,7 +56,7 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 
 ### Fase 03 — Portal público, autenticación y registro
 
-- **Estado:** **EN_REVISION** (2026-12-17). Entrega publicada en `main` con el informe [`06_INFORME_FASE_03.md`](./06_INFORME_FASE_03.md); la entrega no promueve la fase.
+- **Estado:** **EN_REVISION — Ampliación correctiva 01** (2026-12-17). Entrega publicada en `main` con el informe [`06_INFORME_FASE_03.md`](./06_INFORME_FASE_03.md). La revisión de la dirección sobre `7237600` fue favorable en lo visual y autorizó sólo correcciones de cierre de sesión, alta y perfil, recuperación de contraseña, contacto y documentación; su informe es [`07_AMPLIACION_CORRECTIVA_01_FASE_03.md`](./07_AMPLIACION_CORRECTIVA_01_FASE_03.md). La entrega no promueve la fase.
 - **Alcance autorizado:**
   1. portada pública;
   2. página completa de inicio de sesión;
@@ -86,6 +86,7 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 - **Alcance:** pantalla de resumen académico (actual `dashboard`) con gran tarjeta institucional, cuadrícula de indicadores y tarjetas informativas; perfil con tarjeta de identificación institucional y formulario; aplicación del sistema visual a administración.
 - **Productos:** resumen y perfil conformes; indicadores calculados exclusivamente con datos existentes (véase §6 de `02_CORRESPONDENCIA_VISUAL.md`).
 - **Prohibido:** indicadores, matrículas, calendarios o avisos sin fuente de datos real; cambios de permisos, roles o ámbitos.
+- **Requisito obligatorio (O-03-04, ampliación correctiva 01 de la fase 03):** corregir en el resumen académico, el perfil y las páginas de administración el tratamiento de un `getUser` fallido o cancelado como «sin sesión» (`router.push('/login')`). Deben distinguirse la ausencia de sesión, el fallo de red y la cancelación de la solicitud al abandonar la página, con pruebas que lo demuestren (incluido WebKit).
 - **Criterios de revisión:** F-VIS, F-DATA, F-FRM y F-A11Y; regresiones R-PORT y R-ADM.
 - **Dependencias:** fase 02 cerrada; decisiones D-07, D-08, D-09 y D-22 (resueltas el 2026-12-17).
 - **Condición de cierre:** autorización expresa de la dirección.
@@ -96,6 +97,7 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 - **Alcance:** catálogo, página de curso, página de sesión y organización visual de recursos, lectura de recursos con jerarquía editorial y anchura de lectura adecuada, evaluación, barra de acciones del certificado.
 - **Productos:** pantallas de Formación conformes; experiencia de lectura editorial.
 - **Prohibido:** reescribir los Markdown fuente; alterar `src/lib/content/github.ts`, `src/lib/content/assessment.ts`, los slugs operativos `recorrido-completo` y `evaluacion`, el cálculo de progreso o la calificación del lado servidor; modificar el documento del certificado salvo D-10.
+- **Requisito obligatorio (O-03-04, ampliación correctiva 01 de la fase 03):** verificar y, en su caso, corregir en las pantallas de Formación el mismo defecto: distinguir la ausencia de sesión, el fallo de red y la cancelación de la solicitud al abandonar la página, sin redirigir al acceso por un fallo de red o una cancelación.
 - **Criterios de revisión:** F-VIS, F-READ, F-ACA y F-DATA; convenciones de `docs/CONVENCIONES_DE_PRESENTACION_DE_CURSOS.md` §10; regresiones R-FORM y R-CERT.
 - **Dependencias:** fase 02 cerrada; decisiones D-07, D-10, D-15 y D-20 (resueltas el 2026-12-17).
 - **Condición de cierre:** autorización expresa de la dirección.
@@ -108,7 +110,8 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 - **Prohibido:** corregir en esta fase defectos de diseño mayores sin reabrir la fase de origen con autorización.
 - **Criterios de revisión:** todos los criterios F-* y R-* aplicables.
 - **Dependencias:** fases 02–05 cerradas; decisión D-11 (resuelta el 2026-12-17: preferencia por entorno aislado; sin contaminar producción).
-- **Condición de cierre:** autorización expresa de la dirección.
+- **Pendientes de validación con el servicio real (ampliación correctiva 01 de la fase 03, §5 de su informe):** autenticación real, confirmación por correo, recuperación de contraseña (enlace real, evento `PASSWORD_RECOVERY`, reclamación `amr`), políticas RLS de `user_profiles` y conteo de filas de PostgREST en la actualización del perfil.
+- **Condición de cierre:** autorización expresa de la dirección. **No podrá cerrarse positivamente** sin resolver o comprobar expresamente la autenticación real, la confirmación por correo, la recuperación de contraseña y las políticas RLS.
 
 ### Fase 07 — Ampliación funcional posterior
 

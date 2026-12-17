@@ -1,6 +1,6 @@
 # Informe de entrega — Fase 03: Portal público, autenticación y registro
 
-- **Estado de la fase:** **EN_REVISION** desde el 2026-12-17. La entrega del operador no promueve la fase; el cierre corresponde a la dirección.
+- **Estado de la fase:** **EN_REVISION — Ampliación correctiva 01** (revisión de la dirección sobre `7237600`). Las correcciones, pruebas y dependencias de esa ampliación están en [`07_AMPLIACION_CORRECTIVA_01_FASE_03.md`](./07_AMPLIACION_CORRECTIVA_01_FASE_03.md). Este informe conserva los resultados históricos de la entrega; sólo se precisaron las observaciones de la §6. La entrega del operador no promueve la fase; el cierre corresponde a la dirección.
 - **Autorización:** instrucción de la dirección del 2026-12-17 («Cierre de la fase 02 y autorización de la fase 03»).
 - **Rama:** `main`, sin ramas auxiliares ni pull requests. `main` coincidía con `origin/main` (`1bded0b`) antes de publicar.
 - **Fases 04 a 07:** BLOQUEADAS. No se inició ningún trabajo de la fase 04.
@@ -59,7 +59,7 @@ Ejecución final (`npx playwright test --trace off`, 11 proyectos, 4 trabajadore
 - 51 en cada uno de los 4 proyectos nuevos (WebKit iPhone 390, WebKit iPad 768 y 1024, Firefox 1280);
 - `tsc --noEmit` y `next build`: sin errores.
 
-Una ejecución anterior tuvo un fallo intermitente de WebKit; véase O-03-03.
+En una ejecución anterior, WebKit devolvió un error interno en una prueba; véase O-03-03.
 
 | Archivo | Pruebas por proyecto | Proyectos | Contenido |
 | --- | --- | --- | --- |
@@ -158,17 +158,20 @@ Una ejecución anterior tuvo un fallo intermitente de WebKit; véase O-03-03.
 
 ## 6. Limitaciones y validación pendiente
 
-- **Supabase real o aislado: no ejecutado.** La validación contra el servidor simulado no equivale a una validación contra Supabase real. Quedan sin comprobar:
+- **Supabase real o aislado: no ejecutado.** La validación contra el servidor simulado no equivale a una validación contra Supabase real. Quedan **pendientes de validación** (precisados en la §5 del informe de la ampliación correctiva 01):
+  - la autenticación real;
   - la confirmación por correo;
   - el enlace real de recuperación (sesión de recuperación por URL);
   - los límites de frecuencia;
   - los mensajes reales de error;
   - las políticas RLS sobre `user_profiles` durante el alta.
+
+  **La fase 06 no podrá cerrarse positivamente** sin resolver o comprobar expresamente la autenticación real, la confirmación por correo, la recuperación de contraseña y las políticas RLS.
 - **WebKit y Firefox son los navegadores de Playwright 1.63 en Linux**, no Safari de iOS ni dispositivos reales. Tampoco se probó en dispositivos físicos.
-- **O-03-01.** Los avisos de cuenta conservan el contacto preexistente `admin@meriadock.org.mx`. No se verificó que el buzón exista; el pie usa `contacto@meriadock.org.mx`.
+- **O-03-01 (resuelta en la ampliación correctiva 01).** En la entrega, los avisos de cuenta conservaban el contacto preexistente `admin@meriadock.org.mx`, sin verificar. Ahora usan `contacto@meriadock.org.mx` desde `CORREO_CONTACTO` (`src/lib/institucional.ts`), el mismo valor del pie.
 - **O-03-02.** Siguen dos rutas de verificación (D-12). Sólo se unificó su presentación.
-- **O-03-03.** En una de las ejecuciones completas, WebKit (iPad 768) devolvió «WebKit encountered an internal error» en un `page.goto`. La misma prueba, repetida 24 veces en los tres proyectos WebKit, pasó siempre. Se considera intermitente del navegador; no se añadieron reintentos ni se omitió la prueba.
-- **O-03-04 (fuera del alcance de la fase 03).** El panel, el perfil y las páginas de administración tratan un `getUser` fallido o cancelado como «sin sesión» y hacen `router.push('/login')`. En WebKit, al salir de una de esas páginas mientras carga, la solicitud se cancela y esa redirección puede secuestrar la navegación del usuario. Se reprodujo 2 veces en 24 intentos con cuatro contextos en paralelo. Corresponde a archivos de las fases 04 y 05: distinguir el error de red o la cancelación de la ausencia de sesión.
+- **O-03-03.** Incidente inicial: en una de las ejecuciones completas, WebKit (iPad 768) devolvió «WebKit encountered an internal error» en un `page.goto`. Repeticiones posteriores: la misma prueba se repitió 24 veces en los tres proyectos WebKit y pasó las 24. No se determinó la causa del incidente inicial. No se añadieron reintentos ni se omitió la prueba.
+- **O-03-04 (fuera del alcance de la fase 03; requisito obligatorio de las fases 04 y 05).** El panel, el perfil y las páginas de administración tratan un `getUser` fallido o cancelado como «sin sesión» y hacen `router.push('/login')`. En WebKit, al salir de una de esas páginas mientras carga, la solicitud se cancela y esa redirección puede secuestrar la navegación del usuario. Se reprodujo 2 veces en 24 intentos con cuatro contextos en paralelo. Por instrucción de la dirección (ampliación correctiva 01) es requisito obligatorio: la fase 04 debe corregirlo en el resumen académico, el perfil y la administración; la fase 05 debe verificarlo y corregirlo en Formación. Ambas deben distinguir la ausencia de sesión, el fallo de red y la cancelación de la solicitud al abandonar la página. Esas pantallas no se modifican en la fase 03.
 - **RG-20, Código de Conducta.** Sin cambios: es una intervención institucional independiente y `meriadock-site` no se modificó.
 - **Repositorios de consulta.** No se modificaron (ecosistema-meriadock, meriadock-site, diplomados).
 - **Supabase.** Sin migraciones.

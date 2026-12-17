@@ -10,7 +10,7 @@ Este directorio debe poder leerse sin el contexto de conversaciones previas. Es 
 | --- | --- | --- |
 | 01 | Inventario técnico y especificación de correspondencia visual | **CERRADA_POSITIVA** (2026-12-17) |
 | 02 | Sistema visual, componentes comunes y navegación | **CERRADA_POSITIVA** (2026-12-17) |
-| 03 | Portal público, autenticación y registro | **EN_REVISION** (2026-12-17): entrega publicada; pendiente de la decisión de la dirección |
+| 03 | Portal público, autenticación y registro | **EN_REVISION — Ampliación correctiva 01** (2026-12-17): revisión visual favorable; correcciones autorizadas entregadas; pendiente de la decisión de la dirección |
 | 04 | Portal académico, resumen y perfil | BLOQUEADA |
 | 05 | Formación, cursos, sesiones, recursos y evaluaciones | BLOQUEADA |
 | 06 | Validación integral y control de regresiones | BLOQUEADA |
@@ -29,6 +29,7 @@ Autoridad de transición: **la dirección del proyecto**, mediante autorización
 5. [`04_RIESGOS_Y_DECISIONES.md`](./04_RIESGOS_Y_DECISIONES.md) — riesgos, decisiones de la dirección (resueltas el 2026-12-17) y registro de transiciones.
 6. [`05_INFORME_FASE_02.md`](./05_INFORME_FASE_02.md) — informe de entrega de la fase 02: commits, resultados de verificación, capturas propias ([`capturas-fase-02/`](./capturas-fase-02/)) y pendientes.
 7. [`06_INFORME_FASE_03.md`](./06_INFORME_FASE_03.md) — informe de entrega de la fase 03: pantallas, contratos conservados, pruebas en Chromium, WebKit y Firefox, defectos corregidos, desviaciones, limitaciones y capturas ([`capturas-fase-03/`](./capturas-fase-03/)).
+8. [`07_AMPLIACION_CORRECTIVA_01_FASE_03.md`](./07_AMPLIACION_CORRECTIVA_01_FASE_03.md) — ampliación correctiva 01 de la fase 03: hallazgos, correcciones, pruebas, resultados, dependencias del servicio real, pendientes trasladados a las fases 04, 05 y 06, y capturas de las pantallas modificadas ([`capturas-fase-03-ac01/`](./capturas-fase-03-ac01/)).
 
 ## Reglas permanentes del proyecto
 

@@ -75,5 +75,8 @@ Todas las decisiones quedaron resueltas por la dirección el **2026-12-17** (ins
 | 2026-12-17 | 04–07 | BLOQUEADA | BLOQUEADA (sin cambio) | — | — | — | — |
 | 2026-12-17 | 03 | AUTORIZADA | **EN_REVISION** | Entrega del operador (no promueve la fase) | Implementación publicada en `main` e informe `06_INFORME_FASE_03.md` con capturas | — | Revisión y decisión de la dirección sobre el cierre; desviaciones (§5) y validación pendiente (§6) del informe |
 | 2026-12-17 | 04–07 | BLOQUEADA | BLOQUEADA (sin cambio) | — | — | — | — |
+| 2026-12-17 | 03 | EN_REVISION | **EN_REVISION — Ampliación correctiva 01** | Revisión de la dirección sobre `7237600` («Revisión de la fase 03 — Ampliación correctiva 01») | Revisión visual favorable; desviaciones de la §5 aceptadas; correcciones autorizadas, sólo las enumeradas | — (la fase no cambia de estatus) | Correcciones de cierre de sesión, alta y perfil, recuperación de contraseña y contacto; O-03-04 trasladada como requisito obligatorio a las fases 04 y 05; validación con el servicio real como condición de cierre de la fase 06 |
+| 2026-12-17 | 03 | EN_REVISION — Ampliación correctiva 01 | EN_REVISION — Ampliación correctiva 01 (sin cambio) | Entrega del operador (no promueve la fase) | Correcciones publicadas en `main` e informe `07_AMPLIACION_CORRECTIVA_01_FASE_03.md` | — | Revisión y decisión de la dirección sobre el cierre; dependencias del servicio real (§5 del informe 07) |
+| 2026-12-17 | 04–07 | BLOQUEADA | BLOQUEADA (sin cambio) | — | — | — | — |
 
-Siguiente autorizado: ninguno. La fase 03 está EN_REVISION; las fases 04 a 07 requieren autorización expresa.
+Siguiente autorizado: ninguno. La fase 03 está EN_REVISION — Ampliación correctiva 01; las fases 04 a 07 requieren autorización expresa.
