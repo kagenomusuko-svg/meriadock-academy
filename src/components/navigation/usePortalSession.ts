@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
 import { getMyRoles } from '@/lib/authorization';
+import { cerrarSesion, type ResultadoCierre } from '@/lib/cerrar-sesion';
 
 export interface PortalSession {
   /** `false` mientras no se ha consultado la sesión. */
@@ -48,6 +49,7 @@ function initialsFrom(name: string | null, email: string | null): string {
  *   llamada de onAuthStateChange, para no bloquear el candado de auth-js;
  * - un fallo de red conserva el estado previo; un fallo al leer los roles
  *   deja el acceso de administración oculto (falla cerrado).
+ * - signOut devuelve el resultado comprobado del cierre (cerrar-sesion.ts).
  */
 export function usePortalSession() {
   const [session, setSession] = useState<PortalSession>(EMPTY);
@@ -140,14 +142,22 @@ export function usePortalSession() {
     };
   }, [clear, load]);
 
-  const signOut = useCallback(async () => {
-    // Se invalida antes de la llamada: ninguna consulta en curso puede
-    // restablecer el estado autenticado después del cierre.
-    clear();
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    clear();
-  }, [clear]);
+  const signOut = useCallback(async (): Promise<ResultadoCierre> => {
+    // Se invalidan las consultas en curso antes de la llamada: ninguna puede
+    // restablecer el estado autenticado después del cierre. El estado
+    // mostrado no se limpia hasta conocer el resultado (ampliación
+    // correctiva 01): un cierre fallido no se presenta como efectuado.
+    generation.current += 1;
+    const { resultado } = await cerrarSesion(createClient());
+    if (resultado === 'vigente') {
+      // La sesión sigue guardada: se vuelve a leer el estado real sin
+      // retrasar el aviso (sin conexión, auth-js reintenta varios segundos).
+      void load();
+    } else {
+      clear();
+    }
+    return resultado;
+  }, [clear, load]);
 
   return { session, signOut };
 }

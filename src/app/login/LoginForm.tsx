@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { CheckCircle2, KeyRound, Lock, Mail, UserPlus } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useHidratado } from '@/lib/useHidratado';
+import { PARAMETRO_CIERRE_SIN_CONFIRMAR } from '@/lib/cerrar-sesion';
 import { mensajeAuth } from '@/lib/auth-mensajes';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Callout, Field } from '@/components/ui/Controls';
@@ -19,6 +20,7 @@ export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const registered = searchParams?.get('registro') === '1';
+  const cierreSinConfirmar = searchParams?.get('sesion') === PARAMETRO_CIERRE_SIN_CONFIRMAR;
   const hidratado = useHidratado();
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -57,6 +59,15 @@ export function LoginForm() {
       title="Acceso al portal"
       description="Ingresa con tu correo electrónico y tu contraseña para consultar tus programas, sesiones y avance."
     >
+      {cierreSinConfirmar ? (
+        <div className="mb-6" role="status">
+          <Callout eyebrow="Sesión cerrada en este dispositivo" tone="warning">
+            El servidor no confirmó el cierre de la sesión. Si usas un equipo compartido, inicia sesión de nuevo y
+            ciérrala cuando tengas conexión.
+          </Callout>
+        </div>
+      ) : null}
+
       {registered ? (
         <div className="mb-6">
           <Callout eyebrow="Cuenta creada" icon={<CheckCircle2 size={16} />}>

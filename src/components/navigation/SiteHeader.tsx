@@ -6,6 +6,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Menu } from 'lucide-react';
 import { IconButton } from '@/components/ui/Button';
 import { InstitutionalLockup } from '@/components/ui/Identity';
+import { ErrorAlert } from '@/components/ui/States';
+import { MENSAJE_CIERRE_VIGENTE, PARAMETRO_CIERRE_SIN_CONFIRMAR } from '@/lib/cerrar-sesion';
 import { AccountMenu } from './AccountMenu';
 import { NavDrawer } from './NavDrawer';
 import { isPortalRoute } from './items';
@@ -23,19 +25,37 @@ export function SiteHeader() {
   const router = useRouter();
   const { session, signOut } = usePortalSession();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [cierreFallido, setCierreFallido] = useState(false);
 
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
   useEffect(() => {
     setDrawerOpen(false);
+    setCierreFallido(false);
   }, [pathname]);
 
   const handleSignOut = useCallback(async () => {
     setDrawerOpen(false);
-    await signOut();
-    router.push('/');
+    setCierreFallido(false);
+    const resultado = await signOut();
+    if (resultado === 'vigente') {
+      // La sesión sigue abierta: se informa y no se navega.
+      setCierreFallido(true);
+      return;
+    }
+    router.push(resultado === 'cerrada' ? '/' : `/login?sesion=${PARAMETRO_CIERRE_SIN_CONFIRMAR}`);
     router.refresh();
   }, [router, signOut]);
+
+  const avisoCierre = cierreFallido ? (
+    <div className="pointer-events-auto mx-auto mt-3 w-full max-w-[1120px] px-3 sm:px-0">
+      <ErrorAlert
+        title="No se pudo cerrar la sesión"
+        message={MENSAJE_CIERRE_VIGENTE}
+        onClose={() => setCierreFallido(false)}
+      />
+    </div>
+  ) : null;
 
   const portal = isPortalRoute(pathname);
 
@@ -71,6 +91,7 @@ export function SiteHeader() {
           </div>
           <AccountMenu session={session} onSignOut={handleSignOut} />
         </div>
+        {avisoCierre}
         {drawer}
       </header>
     );
@@ -104,6 +125,7 @@ export function SiteHeader() {
           {hamburger}
         </div>
       </div>
+      {avisoCierre}
       <div className="pointer-events-auto">{drawer}</div>
     </header>
   );
