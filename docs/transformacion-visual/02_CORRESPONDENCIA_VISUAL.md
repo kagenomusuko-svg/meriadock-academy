@@ -1,8 +1,8 @@
 # Fase 01 — Correspondencia visual y especificación
 
-Estado: **EN_REVISION**. Este documento no constituye especificación aprobada.
+Estado: **APROBADO** con el cierre de la fase 01 (2026-12-17). Las resoluciones D-00 a D-22 prevalecen sobre cualquier texto de este documento que las contradiga (`04_RIESGOS_Y_DECISIONES.md`, §2).
 
-Revisión 2 (2026-12-17): incorpora el examen individual de las 13 capturas entregadas por la dirección. La revisión 1 (2026-12-16) se redactó sin capturas.
+Revisión 3 (2026-12-17): incorpora las resoluciones de la dirección (terminología D-07, indicadores D-08, decisiones D-01 a D-22). Revisión 2 (2026-12-17): incorpora el examen individual de las 13 capturas entregadas por la dirección. La revisión 1 (2026-12-16) se redactó sin capturas.
 
 ## 1. Registro de capturas de referencia
 
@@ -136,7 +136,7 @@ Tipo: **V** = diferencia estrictamente visual; **F** = diferencia funcional (fue
 | --- | --- | --- | --- | --- | --- |
 | R-01 | Encabezado público flotante (CAP-06, CAP-13) | Rutas públicas · `InstitutionalHeader` | Tarjeta blanca flotante con margen, radio y sombra; a la izquierda, sello circular enlazado a `/home` y nombre institucional; a la derecha, hamburguesa en móvil y acciones «Iniciar sesión»/«Registrarse» en tableta y escritorio | V (D-01) | 02 |
 | R-02 | Encabezado autenticado (CAP-02, 04, 07, 09–12) | Rutas autenticadas · `InstitutionalHeader` | Barra blanca a todo el ancho con filete inferior; hamburguesa cuadrada; sello y nombre; avatar circular con iniciales | V+F (fotografía: FD-01) | 02 |
-| R-03 | Cajón de navegación (CAP-05) | `Sidebar` | Panel izquierdo con velo; entradas Inicio (resumen), Mi perfil, Formación; administración sólo con `system_admin`; entrada activa sólida verde; «Cerrar sesión» al pie | V+F (Calendario, Agenda diaria y Convocatorias: FD-04, FD-05) | 02 |
+| R-03 | Cajón de navegación (CAP-05) | `Sidebar` (se retira) → cajón | Panel izquierdo con velo, en todos los tamaños (D-02); entradas Resumen académico, Mi perfil, Formación (D-07); administración sólo con `system_admin`; entrada activa sólida verde; «Cerrar sesión» al pie | V+F (Calendario, Agenda diaria y Convocatorias: FD-04, FD-05) | 02 |
 | R-04 | Separación público/autenticado (CAP-06 y CAP-13 frente a CAP-02) | `layout.tsx` | Dos marcos: público (encabezado flotante, fondo con identidad) y autenticado (barra blanca, fondo claro) | V | 02 |
 | R-05 | Pie de página (CAP-13) | `Footer` | Pie verde sólido con filete plata. Contenido: sello enlazado; párrafo institucional real; columna «Accesos rápidos» con los enlaces reales de `meriadock-site` (Inicio, Transparencia, Aviso de Privacidad, Código de Conducta, Queremos escucharte); columna «Contacto» con `contacto@meriadock.org.mx` y el canal YouTube `@CentroMeriadock`, tomados del pie de la matriz; copyright | V (D-19) | 02 |
 | R-06 | Fondo claro de áreas operativas (CAP-02, 04, 09, 11) | Rutas autenticadas | Fondo claro neutro con matiz verde | V | 02 |
@@ -146,15 +146,15 @@ Tipo: **V** = diferencia estrictamente visual; **F** = diferencia funcional (fue
 | R-10 | Botones (CAP-02, 03, 04, 06, 09) | `globals.css`, botones locales | Primario sólido; primario claro sobre superficie de identidad; secundario delineado; enlace con flecha; botón-pestaña delineado translúcido; botón de ícono cuadrado y circular | V | 02 |
 | R-11 | Recuperación de contraseña (sin captura) | `/forgot-password`, `/reset-password` | Composición de R-08 | V (derivada) | 03 |
 | R-12 | Avisos de estado de cuenta (sin captura) | `/account-suspended`, `/account-inactive` | Composición de R-08 con aviso semántico | V (derivada) | 03 |
-| R-13 | Resumen académico (CAP-02) | `/dashboard` | Antetítulo institucional («ACADEMIA MERIADOCK»); fecha actual; gran tarjeta con antetítulo, «Resumen académico.», nombre del participante, descripción, primario claro «Mis programas» y enlace secundario «Mi perfil»; cuadrícula de indicadores (§6) | V+F | 04 |
+| R-13 | Resumen académico (CAP-02) | `/dashboard` (denominación visible «Resumen académico», D-07) | Antetítulo institucional («ACADEMIA MERIADOCK»); fecha actual; gran tarjeta con antetítulo, «Resumen académico.», nombre del participante, descripción, primario claro «Mis programas» y enlace secundario «Mi perfil»; cuadrícula de indicadores (§6) | V+F | 04 |
 | R-14 | Gran tarjeta institucional (CAP-02, 04, 07, 09) | `dashboard`, `profile`, `formacion/[courseSlug]`, `[moduleSlug]` | Degradado diagonal de verde institucional, radio grande, geometría propia (arco o círculos concéntricos tenues), antetítulo plata, título blanco con punto de acento | V | 02 (componente) → 04, 05 |
 | R-15 | Cuadrícula de indicadores 2 × 2 (CAP-02) | `dashboard` | Cuatro indicadores con fuente real (§6) | V+F (sesiones por venir, postulaciones: FD-04, FD-02) | 04 |
-| R-16 | Agenda de sesiones (CAP-02) | — | No se reproduce. Alternativa sujeta a D-08: tarjeta «Continuar recorrido» con la siguiente sesión no acreditada de un programa en curso (dato real) | F (FD-04) | 04 |
-| R-17 | Credencial institucional (CAP-04) | `/profile` | Tarjeta de identidad verde con sello circular (no logotipo de terceros), avatar con iniciales, «NOMBRE COMPLETO» y nombre, caja interior con un dato real (correo de acceso o «Cuenta desde [fecha de registro]»), fila final «Centro Multidisciplinario Meriadock · Academia Meriadock» | V+F (matrícula y botón de copiar: FD-02) (D-22) | 04 |
+| R-16 | Agenda de sesiones (CAP-02) | — | No se reproduce. Alternativa admisible en la fase 04 con las lecturas autorizadas por D-08: tarjeta «Continuar recorrido» con la siguiente sesión no completada de un programa en curso (dato real) | F (FD-04) | 04 |
+| R-17 | Credencial institucional (CAP-04) | `/profile` | Tarjeta de identidad verde con sello circular (no logotipo de terceros), avatar con iniciales, «NOMBRE COMPLETO» y nombre, caja interior con el **correo de acceso** (D-22), visible sólo para su titular o para quien tenga autorización efectiva; sin matrícula ni identificador académico inexistente, fila final «Centro Multidisciplinario Meriadock · Academia Meriadock» | V+F (matrícula y botón de copiar: FD-02) (D-22) | 04 |
 | R-18 | Ficha «Datos registrados» (CAP-01, CAP-08) | `/profile` | Ficha con banda sólida verde, antetítulo y título; pares etiqueta/valor con filete, con los datos reales de `user_profiles` y de la cuenta; edición mediante el formulario vigente | V+F (CURP, fecha de nacimiento, sexo, domicilio y postulación: FD-02, FD-16) (D-22) | 04 |
 | R-19 | Código QR de identificación (CAP-04, CAP-10) | — | No se reproduce | F (FD-03) | — |
 | R-20 | Jerarquía de antetítulo, título con punto de acento, descripción y fecha (todas) | Todas | Patrón común de encabezado de página | V | 02 → 03–05 |
-| R-21 | «Mis cursos» (fragmento en CAP-05) | `/formacion` | Tarjetas de programa con barra de avance real; sin búsqueda de sesiones | V (derivada parcial) | 05 |
+| R-21 | «Mis cursos» (fragmento en CAP-05) | `/formacion` | «Mis programas» (inscritos) y «Catálogo académico» (oferta publicada) separados con registros existentes (D-07); tarjetas con barra de avance real; sin búsqueda de sesiones | V (derivada parcial) | 05 |
 | R-22 | Seguimiento académico del curso (CAP-09) | `/formacion/[courseSlug]` | Tarjeta de identidad con «← Mis programas», antetítulo, título del curso, «Inscripción: [`enrollments.started_at`]», píldora de estado de la inscripción, botones-pestaña Resumen · Presentación · Sesiones · Certificado; estado vacío con borde discontinuo cuando no hay certificado | V (D-20) | 05 |
 | R-23 | Avance y requisitos (CAP-11) | `/formacion/[courseSlug]` | Tarjetas de requisito reales: recorrido de sesiones (X de N completadas), autoevaluaciones aprobadas (X de N) y acreditación (pendiente o acreditado, con certificado) | V+F (asistencia, trabajo final y avance en plataforma como requisitos distintos: FD-07) | 05 |
 | R-24 | Recursos de sesión: cabecera y mosaicos de dato (CAP-07, CAP-12) | `/formacion/[courseSlug]/[moduleSlug]` | Tarjeta de identidad con «← Volver al programa», antetítulo «SESIÓN N», título de la sesión; mosaicos con datos reales: programa, sesión N de M, recorrido (completado o pendiente), autoevaluación (aprobada o pendiente, con criterio real) | V+F (fechas de inicio y fin, estatus de agenda: FD-04) | 05 |
@@ -163,7 +163,7 @@ Tipo: **V** = diferencia estrictamente visual; **F** = diferencia funcional (fue
 | R-27 | Organización de recursos de sesión (sin captura con recursos) | `[moduleSlug]` · `ResourceTile` | Grupos vigentes (Contenido, Lecturas, Actividades, Trabajo privado, Evaluación) con tarjetas derivadas de los mosaicos de dato y del indicador | V (derivada) | 05 |
 | R-28 | Lectura de recurso (sin captura) | `.../recurso/...`, `.../presentacion/recurso/...` · `MarkdownArticle` | Composición editorial (§5.4) dentro del marco autenticado | V (derivada) | 05 |
 | R-29 | Evaluación (sin captura) | `.../evaluacion` · `AssessmentForm` | Opciones como tarjetas delineadas seleccionables (patrón de CAP-03), resultado con aviso semántico | V (derivada) | 05 |
-| R-30 | Certificado y verificación (sin captura) | `/certificado/[token]`, `/verificar*/[token]` | Verificación: tarjeta pública derivada de R-08. Certificado: según D-10 | V (D-10, D-12) | 03, 05 |
+| R-30 | Certificado y verificación (sin captura) | `/certificado/[token]`, `/verificar*/[token]` | Verificación: tarjeta pública derivada de R-08; se conservan ambas rutas (D-12). Certificado: se conserva el documento vigente (diseño, emisión, QR y verificación); sólo se armoniza la interfaz que lo rodea (D-10) | V (D-10, D-12) | 03, 05 |
 | R-31 | Adaptación a dispositivos (todas) | Todas | Valores de §5 a 411 px; tableta y escritorio con la regla «similares, más grandes» de §5.4 | V | 02 → 06 |
 | R-32 | Administración (sin captura) | `/admin/*` | Sistema visual sobre las tablas existentes | V (D-09) | 04 |
 
@@ -214,11 +214,11 @@ Regla: cuando un bloque de la referencia depende de estas funciones, la fase de 
 
 ## 5. Especificación visual
 
-Los valores *medidos* son estimaciones extraídas de las capturas (± 2 px CSS; colores muestreados de JPEG, ± 6 por canal). Los valores *Meriadock* son la propuesta de sustitución y quedan sujetos a aprobación (D-18).
+Los valores *medidos* son estimaciones extraídas de las capturas (± 2 px CSS; colores muestreados de JPEG, ± 6 por canal). Los valores *Meriadock* fueron aprobados por la dirección (D-18).
 
 ### 5.1 Correspondencia cromática
 
-| Función en la referencia | Medido | Meriadock (propuesta) |
+| Función en la referencia | Medido | Meriadock (aprobado, D-18) |
 | --- | --- | --- |
 | Superficie de identidad sólida (bandas, botón primario, entrada activa del cajón, pie) | `#53181E` | `verde-900` `#1E4C45` |
 | Degradado de la gran tarjeta (abajo-izquierda → arriba-derecha) | `#591E20` → `#73323A` | `#173C37` → `#2A5E55` (nuevo `verde-800`, provisional) |
@@ -241,7 +241,7 @@ Contrastes verificados (WCAG 2.x): plata sobre `#1E4C45` 6,84:1; blanco sobre `#
 
 ### 5.2 Tipografía
 
-La referencia usa una sans geométrica con pesos muy altos (≈ 800) en los títulos. Se sustituye por **EB Garamond** conservando la jerarquía: mismo orden de pesos, mismas proporciones relativas y tamaños compensados para su altura de x menor. EB Garamond dispone de peso 800; su carga (`@fontsource/eb-garamond/800.css`) es la decisión D-17.
+La referencia usa una sans geométrica con pesos muy altos (≈ 800) en los títulos. Se sustituye por **EB Garamond** conservando la jerarquía: mismo orden de pesos, mismas proporciones relativas y tamaños compensados para su altura de x menor. EB Garamond dispone de peso 800; su carga (`@fontsource/eb-garamond/800.css`) fue aprobada por D-17 para los títulos principales, previa comprobación de su disponibilidad en la dependencia instalada.
 
 | Nivel | Medido en la referencia (móvil) | EB Garamond móvil | EB Garamond escritorio (derivado, D-16) |
 | --- | --- | --- | --- |
@@ -331,7 +331,7 @@ Correspondencia de los cuatro indicadores de CAP-02:
 | Posición en CAP-02 | Indicador de la referencia | Sustituto en Academia | Fuente |
 | --- | --- | --- | --- |
 | 1 | Cursos vinculados · inscripciones registradas | **Programas inscritos** | `enrollments` del usuario |
-| 2 | Sesiones por venir (FD-04) | **Sesiones acreditadas** (en todos los programas) | `getCourseProgress` por inscripción |
+| 2 | Sesiones por venir (FD-04) | **Sesiones completadas** (recorrido registrado y autoevaluación aprobada; en todos los programas). No se denominan «acreditadas»: la acreditación es por inscripción (D-08) | Agregación de `lesson_completions` y `assessment_attempts` por módulo |
 | 3 | Postulaciones (FD-02) | **Autoevaluaciones aprobadas** | `assessment_attempts.passed = true` (distintas por evaluación) |
 | 4 | Documentos disponibles | **Certificados emitidos** | `certificates` del usuario con `status = 'issued'` |
 
@@ -339,7 +339,7 @@ Otros datos reales admisibles: programas acreditados (`enrollments.accredited_at
 
 Sin fuente, y por tanto prohibidos: fechas de próximas sesiones, horas cursadas, calificación promedio, asistencia, matrícula, postulaciones.
 
-Las consultas de los indicadores 1 a 4 en el resumen son lecturas nuevas en el tablero, con tablas que la interfaz ya consulta (D-08).
+Las consultas de los indicadores 1 a 4 son lecturas o agregaciones en `src/lib/formation/server.ts`, autorizadas en la fase 04 (D-08), evitando consultas redundantes por programa.
 
 ## 7. Criterios verificables de fidelidad
 
@@ -347,7 +347,7 @@ Las consultas de los indicadores 1 a 4 en el resumen son lecturas nuevas en el t
 
 ### Identidad (F-ID)
 
-- **F-ID-01** — Todo elemento con texto visible tiene `font-family` computada que comienza por `"EB Garamond"`. *Verificación:* recorrido del DOM con Playwright en cada ruta, con 0 excepciones (salvo el documento del certificado si D-10 lo excluye).
+- **F-ID-01** — Todo elemento con texto visible tiene `font-family` computada que comienza por `"EB Garamond"`. *Verificación:* recorrido del DOM con Playwright en cada ruta, con 0 excepciones (el documento del certificado conserva su diseño vigente, D-10).
 - **F-ID-02** — El sello del encabezado y del pie cumple todo lo siguiente. *Verificación:* script DOM, 100 %.
   - es exactamente `https://www.meriadock.org.mx/ac_seal.png`;
   - tiene `border-radius: 50%`, `filter: none` y `opacity: 1`;

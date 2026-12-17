@@ -1,6 +1,6 @@
 # Fase 01 — Inventario técnico
 
-Estado: **EN_REVISION**. Fecha de levantamiento: 2026-12-16.
+Estado: **APROBADO** con el cierre de la fase 01 (2026-12-17). Fecha de levantamiento: 2026-12-16. Inventario del commit de partida; los cambios posteriores constan en los informes de cada fase.
 
 ## 1. Punto de partida
 

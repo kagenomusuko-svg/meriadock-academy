@@ -1,6 +1,6 @@
 # Mapa rector de intervención
 
-Estado del documento: producto de la fase 01, **EN_REVISION**. No tiene autoridad de especificación aprobada hasta que la dirección lo autorice.
+Estado del documento: **APROBADO** con el cierre de la fase 01 (autorización de la dirección del 2026-12-17). Las decisiones D-00 a D-22 están incorporadas (`04_RIESGOS_Y_DECISIONES.md`, §2).
 
 Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normaliza títulos de presentación del nuevo diplomado»).
 
@@ -16,7 +16,7 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 
 ### Fase 01 — Inventario técnico y especificación de correspondencia visual
 
-- **Estado:** EN_REVISION.
+- **Estado:** **CERRADA_POSITIVA** (2026-12-17, autorización expresa de la dirección).
 - **Alcance:** lectura de repositorios y documentos; inventario de rutas, componentes, estilos, contratos y funciones; registro de capturas; matriz de correspondencia; separación de diferencias visuales y funcionales; archivos por fase; criterios de fidelidad; protocolo de validación; riesgos y decisiones.
 - **Productos:** `README.md` y los documentos `00` a `04` de este directorio, y el enlace desde `AGENTS.md`.
 - **Prohibido:** modificar interfaz operativa, componentes de producción, base de datos o contenidos académicos.
@@ -32,22 +32,35 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 
 ### Fase 02 — Sistema visual, componentes comunes y navegación
 
-- **Estado:** BLOQUEADA.
-- **Alcance:** fichas de diseño (color, tipografía, espaciado, radios, sombras, retícula); utilidades y componentes comunes; encabezado público flotante; encabezado del portal autenticado con menú hamburguesa, identidad y avatar; navegación lateral/cajón; pie de página; estados de carga, vacío y error.
+- **Estado:** **AUTORIZADA** (2026-12-17); en ejecución.
+- **Alcance autorizado:**
+  1. resincronización independiente del lockfile;
+  2. fichas cromáticas y tipográficas;
+  3. espaciados, radios, sombras y retículas;
+  4. componentes visuales reutilizables;
+  5. encabezado público flotante;
+  6. encabezado autenticado;
+  7. menú hamburguesa y cajón de navegación (también en escritorio, D-02);
+  8. avatar y navegación de cuenta;
+  9. pie de página institucional;
+  10. estados comunes de carga, vacío y error;
+  11. adaptación a móvil, tableta y escritorio;
+  12. sistema de pruebas visuales y funcionales (Playwright, `e2e/`).
 - **Productos:** sistema visual en Tailwind/CSS; componentes comunes reutilizables; encabezados y pie conformes; hoja de especificación actualizada con valores definitivos.
 - **Prohibido:** rediseñar todavía el contenido interno de las pantallas de las fases 03–05 más allá de lo necesario para que el nuevo marco no las rompa.
-- **Criterios de revisión:** criterios F-ID, F-NAV, F-SYS y F-A11Y de `02_CORRESPONDENCIA_VISUAL.md`; protocolo de dispositivos para encabezado, menú y pie; regresiones R-AUTH-01 a R-AUTH-04 y R-CERT-03 (impresión del certificado sin encabezado ni pie).
-- **Dependencias:** fase 01 cerrada; decisiones D-01, D-02, D-03, D-05, D-06, D-14, D-16, D-17, D-18, D-19 y D-21 resueltas.
+- **Criterios de revisión:** criterios F-ID, F-VIS, F-NAV, F-SYS y F-A11Y de `02_CORRESPONDENCIA_VISUAL.md`; protocolo de dispositivos para encabezado, menú y pie; regresiones R-AUTH-01 a R-AUTH-04, R-INT-01 a R-INT-03, R-INT-05 a R-INT-07 y R-CERT-03 (impresión del certificado sin encabezado ni pie).
+- **Verificación exigida por la dirección:** compilación; TypeScript; instalación reproducible (`npm ci`); navegación pública y autenticada; menú y cierre de sesión; accesibilidad; ausencia de desbordamiento horizontal; enlaces institucionales; impresión de certificados sin marco del portal; comparación visual en los viewports establecidos; capturas propias de la implementación real en móvil, tableta y escritorio.
+- **Dependencias:** satisfechas el 2026-12-17 (fase 01 cerrada; decisiones resueltas).
 - **Condición de cierre:** autorización expresa de la dirección.
 
 ### Fase 03 — Portal público, autenticación y registro
 
 - **Estado:** BLOQUEADA.
-- **Alcance:** portada pública; diálogos y rutas de acceso y registro; recuperación y restablecimiento de contraseña; avisos de cuenta suspendida o inactiva; páginas públicas de verificación de certificados.
+- **Alcance:** portada pública; páginas completas de acceso y registro (D-04, opción B); recuperación y restablecimiento de contraseña; avisos de cuenta suspendida o inactiva; páginas públicas de verificación de certificados.
 - **Productos:** pantallas públicas conformes a la referencia; formularios espaciosos; botones primarios sólidos y secundarios delineados.
 - **Prohibido:** cambiar las llamadas a Supabase Auth, los metadatos de registro (`first_name`, `last_name`), la actualización de `user_profiles` tras el registro, la lógica de redirección por estado de cuenta o el contrato de `verify_certificate`.
 - **Criterios de revisión:** F-ID, F-VIS, F-FRM, F-NAV-02 y F-A11Y; regresiones R-AUTH completas y R-CERT-04/05.
-- **Dependencias:** fase 02 cerrada; decisiones D-04 (modal frente a página completa), D-12 y D-15 resueltas.
+- **Dependencias:** fase 02 cerrada; decisiones D-04 (modal frente a página completa), D-12 y D-15 (resueltas el 2026-12-17).
 - **Condición de cierre:** autorización expresa de la dirección.
 
 ### Fase 04 — Portal académico, resumen y perfil
@@ -57,7 +70,7 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 - **Productos:** resumen y perfil conformes; indicadores calculados exclusivamente con datos existentes (véase §6 de `02_CORRESPONDENCIA_VISUAL.md`).
 - **Prohibido:** indicadores, matrículas, calendarios o avisos sin fuente de datos real; cambios de permisos, roles o ámbitos.
 - **Criterios de revisión:** F-VIS, F-DATA, F-FRM y F-A11Y; regresiones R-PORT y R-ADM.
-- **Dependencias:** fase 02 cerrada; decisiones D-07, D-08, D-09 y D-22 resueltas.
+- **Dependencias:** fase 02 cerrada; decisiones D-07, D-08, D-09 y D-22 (resueltas el 2026-12-17).
 - **Condición de cierre:** autorización expresa de la dirección.
 
 ### Fase 05 — Formación, cursos, sesiones, recursos y evaluaciones
@@ -67,7 +80,7 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 - **Productos:** pantallas de Formación conformes; experiencia de lectura editorial.
 - **Prohibido:** reescribir los Markdown fuente; alterar `src/lib/content/github.ts`, `src/lib/content/assessment.ts`, los slugs operativos `recorrido-completo` y `evaluacion`, el cálculo de progreso o la calificación del lado servidor; modificar el documento del certificado salvo D-10.
 - **Criterios de revisión:** F-VIS, F-READ, F-ACA y F-DATA; convenciones de `docs/CONVENCIONES_DE_PRESENTACION_DE_CURSOS.md` §10; regresiones R-FORM y R-CERT.
-- **Dependencias:** fase 02 cerrada; decisiones D-07, D-10, D-15 y D-20 resueltas.
+- **Dependencias:** fase 02 cerrada; decisiones D-07, D-10, D-15 y D-20 (resueltas el 2026-12-17).
 - **Condición de cierre:** autorización expresa de la dirección.
 
 ### Fase 06 — Validación integral y control de regresiones
@@ -77,7 +90,7 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 - **Productos:** informe de validación con evidencia (capturas por viewport, resultados de pruebas, desviaciones aceptadas o pendientes).
 - **Prohibido:** corregir en esta fase defectos de diseño mayores sin reabrir la fase de origen con autorización.
 - **Criterios de revisión:** todos los criterios F-* y R-* aplicables.
-- **Dependencias:** fases 02–05 cerradas; decisión D-11 (entorno de QA) resuelta.
+- **Dependencias:** fases 02–05 cerradas; decisión D-11 (resuelta el 2026-12-17: preferencia por entorno aislado; sin contaminar producción).
 - **Condición de cierre:** autorización expresa de la dirección.
 
 ### Fase 07 — Ampliación funcional posterior
@@ -88,7 +101,7 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 
 ## 3. Archivos previstos por fase
 
-Leyenda: **M** = modificación prevista; **N** = archivo nuevo previsto; **L** = sólo lectura/reutilización, no debe modificarse; **R** = retiro o sustitución sujeta a decisión.
+Leyenda: **M** = modificación prevista; **N** = archivo nuevo previsto; **L** = sólo lectura/reutilización, no debe modificarse; **R** = retiro o sustitución aprobada.
 
 ### Fase 02
 
@@ -99,10 +112,14 @@ Leyenda: **M** = modificación prevista; **N** = archivo nuevo previsto; **L** =
 | `src/app/layout.tsx` | M | Separar marco público y marco autenticado sin romper `AuthModalProvider`. |
 | `src/components/InstitutionalHeader.tsx` | M | Encabezado público flotante y encabezado autenticado con hamburguesa y avatar. |
 | `src/components/Footer.tsx` | M | Composición del pie conforme a la referencia; sello circular enlazado a `/home`. |
-| `src/components/Sidebar.tsx` | M | Cajón/menú lateral para todos los usuarios autenticados, con secciones según rol. |
-| `src/components/Header.tsx` | R | Hoy devuelve `null` pero lo importan siete páginas. Decisión D-06. |
+| `src/components/Sidebar.tsx` | R | Sustituido por el cajón de navegación (D-02: patrón de la referencia también en escritorio). Sus entradas de administración pasan al cajón con el mismo criterio de rol. |
+| `src/components/Header.tsx` | R | Componente residual que devuelve `null`; retiro aprobado (D-06). |
+| `src/app/dashboard/page.tsx`, `src/app/profile/page.tsx`, `src/app/admin/**/page.tsx` | M mínima | Sólo retirar las importaciones y usos de `Header` y `Sidebar` (ajuste imprescindible); su contenido es de la fase 04. |
+| `package-lock.json` | M | Resincronización en commit separado (D-14). |
+| `package.json`, `package-lock.json` | M | Playwright para pruebas (D-13). |
+| `playwright.config.ts`, `e2e/*` | N | Pruebas funcionales y visuales (D-13). |
 | `src/components/Loading.tsx`, `EmptyState.tsx`, `ErrorAlert.tsx` | M | Estados comunes conformes al sistema. |
-| `src/components/ui/*` | N | Componentes comunes (tarjeta institucional, tarjeta informativa, indicador, encabezado de página, botón, campo). Nombre del directorio sujeto a D-05. |
+| `src/components/ui/*` | N | Componentes comunes de §5.5 de la especificación (D-05). |
 | `src/components/navigation/*` | N | Menú móvil, avatar por iniciales, enlaces de navegación. |
 
 ### Fase 03
@@ -111,7 +128,7 @@ Leyenda: **M** = modificación prevista; **N** = archivo nuevo previsto; **L** =
 | --- | --- | --- |
 | `src/app/page.tsx` | M | Portada pública. Retirar acentos azul, verde y morado fuera de paleta. |
 | `src/components/AuthModalProvider.tsx` | M (sólo presentación) | Formularios de acceso y registro. Conservar `signInWithPassword`, `signUp`, actualización de `user_profiles`, cierre con Escape y regreso a `/`. |
-| `src/app/login/page.tsx`, `src/app/register/page.tsx` | L o M según D-04 | Hoy devuelven `null` y el proveedor abre el modal por `pathname`. |
+| `src/app/login/page.tsx`, `src/app/register/page.tsx` | M | Páginas completas (D-04, opción B). Hoy devuelven `null` y el proveedor abre el modal por `pathname`. |
 | `src/app/forgot-password/page.tsx`, `src/app/reset-password/page.tsx` | M | Eliminar el encabezado propio con emoji 🎓 duplicado bajo el encabezado institucional. |
 | `src/app/account-suspended/page.tsx`, `src/app/account-inactive/page.tsx` | M | Mismo caso. |
 | `src/app/verificar/[token]/page.tsx`, `src/app/verificar-certificado/[token]/page.tsx` | M (sólo presentación) | Páginas públicas de verificación. Decisión D-12 sobre la duplicidad de rutas. |
@@ -123,7 +140,7 @@ Leyenda: **M** = modificación prevista; **N** = archivo nuevo previsto; **L** =
 | `src/app/dashboard/page.tsx` | M | Resumen académico: tarjeta institucional, indicadores reales, tarjetas informativas. |
 | `src/app/profile/page.tsx` | M | Tarjeta de identificación institucional y formulario espacioso. |
 | `src/app/admin/page.tsx`, `src/app/admin/{users,roles,scopes,audit}/page.tsx` | M (sistema visual) | Aplicación del sistema; sin cambio de permisos. Alcance según D-09. |
-| `src/lib/formation/server.ts` | L (o M acotada con autorización) | Fuente de progreso; una eventual función de lectura agregada para el resumen requiere autorización (D-08). |
+| `src/lib/formation/server.ts` | M acotada | Consultas de lectura y agregación para los indicadores (D-08); sin tocar progreso ni acreditación. |
 | `src/lib/authorization.ts`, `src/types/index.ts` | L | Roles, estado de cuenta y perfil. |
 
 ### Fase 05
@@ -147,8 +164,7 @@ Leyenda: **M** = modificación prevista; **N** = archivo nuevo previsto; **L** =
 
 | Archivo | Acción | Motivo |
 | --- | --- | --- |
-| `e2e/*` o equivalente | N (sujeto a D-13) | Pruebas automatizadas de humo y de viewport con Playwright. |
-| `package.json`, `package-lock.json` | M (sujeto a D-13 y D-14) | Script de pruebas; resincronización del lockfile. |
+| `e2e/*` | M | Ampliación de las pruebas creadas desde la fase 02 (D-13). |
 | `docs/transformacion-visual/*` | M | Informe de validación y actualización de estado. |
 
 ### Archivos que ninguna fase visual debe modificar sin autorización expresa

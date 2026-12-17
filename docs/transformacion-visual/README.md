@@ -8,8 +8,8 @@ Este directorio debe poder leerse sin el contexto de conversaciones previas. Es 
 
 | Fase | Objeto | Estado |
 | --- | --- | --- |
-| 01 | Inventario técnico y especificación de correspondencia visual | **EN_REVISION** |
-| 02 | Sistema visual, componentes comunes y navegación | BLOQUEADA |
+| 01 | Inventario técnico y especificación de correspondencia visual | **CERRADA_POSITIVA** (2026-12-17) |
+| 02 | Sistema visual, componentes comunes y navegación | **AUTORIZADA** (2026-12-17), en ejecución |
 | 03 | Portal público, autenticación y registro | BLOQUEADA |
 | 04 | Portal académico, resumen y perfil | BLOQUEADA |
 | 05 | Formación, cursos, sesiones, recursos y evaluaciones | BLOQUEADA |
@@ -26,7 +26,7 @@ Autoridad de transición: **la dirección del proyecto**, mediante autorización
 2. [`01_INVENTARIO_TECNICO.md`](./01_INVENTARIO_TECNICO.md) — commit de partida, fuentes consultadas, rutas, componentes, estilos, contratos, funciones y defectos preexistentes.
 3. [`02_CORRESPONDENCIA_VISUAL.md`](./02_CORRESPONDENCIA_VISUAL.md) — registro de capturas, matriz de correspondencia, diferencias visuales y funcionales, especificación visual y criterios verificables de fidelidad.
 4. [`03_PROTOCOLO_DE_VALIDACION.md`](./03_PROTOCOLO_DE_VALIDACION.md) — comprobación en móvil, tableta y escritorio; pruebas de regresión de autenticación y de flujos académicos.
-5. [`04_RIESGOS_Y_DECISIONES.md`](./04_RIESGOS_Y_DECISIONES.md) — riesgos, decisiones pendientes de la dirección y registro de transiciones.
+5. [`04_RIESGOS_Y_DECISIONES.md`](./04_RIESGOS_Y_DECISIONES.md) — riesgos, decisiones de la dirección (resueltas el 2026-12-17) y registro de transiciones.
 
 ## Reglas permanentes del proyecto
 

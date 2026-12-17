@@ -1,6 +1,6 @@
 # Protocolo de validación
 
-Estado: **EN_REVISION**. Aplica a cada fase de implementación (02–05) para las pantallas que toque, y completo en la fase 06.
+Estado: **APROBADO** con el cierre de la fase 01 (2026-12-17). Aplica a cada fase de implementación (02–05) para las pantallas que toque, y completo en la fase 06. Las pruebas se automatizan con Playwright desde la fase 02 (D-13).
 
 Ninguna ejecución de este protocolo promueve una fase: produce evidencia para la revisión de la dirección.
 
@@ -14,7 +14,9 @@ Ninguna ejecución de este protocolo promueve una fase: produce evidencia para l
 | Previsualización del despliegue de Academia | Revisión de la dirección | Mismo `basePath` |
 | Institucional (`https://www.meriadock.org.mx/academia`) | Fase 06 | A través del rewrite de `meriadock-site` |
 
-### Cuentas de prueba (sujeto a D-11)
+### Cuentas de prueba (D-11)
+
+D-11 (2026-12-17): se prefiere un entorno aislado de pruebas. No se contamina el proyecto Supabase de producción. Mientras no exista, se documentan sus requerimientos y se usan pruebas locales (servidor simulado de Supabase en `e2e/`) o cuentas autorizadas para comprobaciones no destructivas.
 
 | Cuenta | Propósito |
 | --- | --- |
@@ -29,7 +31,7 @@ Regla: **no crear acreditaciones ni certificados reales en producción para prob
 
 ### Herramienta
 
-Chromium y Playwright están disponibles en el entorno de trabajo. Las pruebas visuales y de DOM se automatizan con Playwright (decisión D-13 sobre su incorporación permanente al repositorio). Las comprobaciones que dependen de juicio visual las firma la dirección.
+Chromium y Playwright están disponibles en el entorno de trabajo. Las pruebas visuales y de DOM se automatizan con Playwright en `e2e/` (D-13). Las comprobaciones que dependen de juicio visual las firma la dirección.
 
 ## 2. Protocolo de dispositivos
 
@@ -124,7 +126,7 @@ Cada prueba indica su resultado esperado con el comportamiento vigente en el com
 | R-FORM-10 | Evaluación: envío | `POST /academia/api/formation/assessment`; resultado y retroalimentación; explicación sólo en respuestas correctas; clave nunca presente en el HTML (inspección del código fuente servido) |
 | R-FORM-11 | Evaluación: intentos | Lista de intentos recientes con puntaje y aprobado |
 | R-FORM-12 | Cierre de sesión académica | RPC `mark_lesson_complete`; estado «Recorrido completado» |
-| R-FORM-13 | Progreso | Sesión acreditada sólo con recorrido completado y evaluación aprobada; porcentaje = sesiones acreditadas / total |
+| R-FORM-13 | Progreso | Sesión completada sólo con recorrido registrado y evaluación aprobada; porcentaje = sesiones completadas / total |
 | R-FORM-14 | Error de contenido (token o ruta inválidos en QA) | Mensaje de error del contenido, sin caída de la página |
 | R-FORM-15 | Fuente académica | `git diff` vacío en `kagenomusuko-svg/diplomados` atribuible a la transformación |
 

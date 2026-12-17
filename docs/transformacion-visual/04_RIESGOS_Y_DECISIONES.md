@@ -1,6 +1,6 @@
 # Riesgos, decisiones pendientes y registro de transiciones
 
-Estado: **EN_REVISION**.
+Estado: **APROBADO** por la dirección el 2026-12-17 (cierre de la fase 01). Se actualiza en cada fase.
 
 ## 1. Riesgos
 
@@ -12,7 +12,7 @@ Estado: **EN_REVISION**.
 | RG-04 | Reestructurar `layout.tsx` y el proveedor de autenticación | Pérdida del diálogo por `pathname`, del cierre con Escape o de la conmutación anónimo/autenticado | Cambios sólo de presentación; R-AUTH completas |
 | RG-05 | Presión por llenar composiciones de la referencia con indicadores, calendarios o avisos | Datos inventados, contrario a la instrucción | §4 y §6 de la especificación; F-DATA |
 | RG-06 | EB Garamond tiene altura de x reducida | Legibilidad deficiente en móvil e interfaz densa | Escala con cuerpo ≥ 17–18 px; validar en dispositivo real |
-| RG-07 | Sin pruebas automatizadas ni ESLint | Regresiones silenciosas | D-13; protocolo manual mientras tanto |
+| RG-07 | Sin pruebas automatizadas ni ESLint | Regresiones silenciosas | D-13: Playwright desde la fase 02 |
 | RG-08 | Lockfile desincronizado (P-01) | Despliegues no reproducibles; versiones distintas entre entornos | D-14 |
 | RG-09 | QA sobre Supabase de producción | Contaminación del registro académico (inscripciones, intentos, certificados) | D-11 |
 | RG-10 | Modificación inadvertida de la presentación académica (`prepareAcademicMarkdown`, descubridor) | Reaparición de andamiaje técnico ante el estudiante | Archivos protegidos; R-FORM-06 a R-FORM-09 |
@@ -26,33 +26,35 @@ Estado: **EN_REVISION**.
 | RG-18 | Trasladar el vocabulario de la referencia («matrícula», «postulación», «convocatoria», «participante») | Sugerir funciones inexistentes o una filiación ajena | F-ID-05; terminología propia (D-07) |
 | RG-19 | Usar el verde semántico de logro junto al verde institucional | Estados confundibles con la identidad | D-21 |
 
-## 2. Decisiones pendientes de la dirección
+## 2. Decisiones de la dirección
 
-| Id | Decisión | Opciones | Propuesta del operador (no vinculante) | Bloquea |
-| --- | --- | --- | --- | --- |
-| D-00 | Entrega de las capturas de referencia | — | **Atendida el 2026-12-17**: 13 capturas de móvil registradas como CAP-01 a CAP-13 | — |
-| D-01 | Color del encabezado público flotante | (a) blanco con identidad verde; (b) verde flotante redondeado | (a): CAP-06 y CAP-13 muestran una tarjeta blanca. Hay que confirmar que es compatible con la norma de Ecosistema; la filiación se conserva con el sello, el nombre en `#1E4C45` y el pie verde | 02 |
-| D-02 | Color del encabezado autenticado | Blanco o verde institucional | Blanco a todo el ancho con filete inferior (CAP-02) | 02 |
-| D-03 | Custodia de las capturas de referencia y de las tomas de validación | (a) `docs/transformacion-visual/referencias/` en este repositorio privado; (b) fuera del repositorio | (b) para las capturas, porque contienen datos personales y material de terceros; en el repositorio sólo constan sus huellas. (a) sólo para tomas propias sin datos personales | 02 |
-| D-04 | Acceso y registro | (a) conservar el diálogo modal; (b) páginas completas en `/login` y `/register` | (b): CAP-06 muestra una página completa con fondo de identidad. Los botones del encabezado navegarían a esas rutas, que conservan las mismas llamadas a Supabase Auth y el regreso a `/` | 03 |
-| D-05 | Ubicación de los componentes comunes | `src/components/ui/` y `src/components/navigation/` u otra | La indicada | 02 |
-| D-06 | `Header.tsx` | (a) retirar e importar el nuevo encabezado desde el layout; (b) reutilizar el nombre | (a) | 02 |
-| D-07 | Terminología visible | «Dashboard» → «Resumen académico»; «Mis diplomados» → «Mis programas»; tratamiento de cursos no inscritos en el catálogo | Según dirección | 04, 05 |
-| D-08 | Indicadores del resumen | Lista de §6 de la especificación; permiso para añadir funciones de **lectura** en `src/lib/formation/server.ts` | Autorizar lecturas sin cambios de esquema | 04 |
-| D-09 | Alcance sobre administración | (a) sólo marco y sistema visual; (b) rediseño completo | (a) | 04 |
-| D-10 | Certificado | (a) excluir el documento de la transformación; (b) armonizar paleta, tipografía y sello sin filtro | (a) en esta etapa; (b) como decisión documental separada | 05 |
-| D-11 | Entorno de QA | Proyecto Supabase de pruebas o cuentas de prueba controladas | Proyecto de pruebas | 06 (y QA de 03–05) |
-| D-12 | Rutas de verificación duplicadas | Mantener ambas; consolidar | Mantener ambas durante la transformación (los QR emitidos dependen de `/verificar-certificado`) | 03 |
-| D-13 | Pruebas automatizadas | Incorporar Playwright y un directorio `e2e/` | Incorporar en la fase 06 o antes como herramienta de la fase 02 | 06 |
-| D-14 | Lockfile | Resincronizar `package-lock.json` | Resincronizar en un commit separado, previo a la fase 02 | 02 |
-| D-15 | Corrección de defectos preexistentes P-02 y P-03 | Corregir en su fase o diferir | Corregir en 03 y 05 respectivamente, con commit separado | 03, 05 |
-| D-16 | Tableta y escritorio sin captura | (a) entregar capturas de escritorio y tableta; (b) composiciones derivadas | **Resuelta por la dirección el 2026-12-17:** no hay capturas; las versiones de tableta y escritorio serán *similares a las de móvil, sólo que más grandes*. Regla concreta en §5.4 de la especificación. El apartado 3 (tarjetas lado a lado en escritorio) fue aprobado por la dirección el mismo día | — |
-| D-17 | Peso 800 de EB Garamond para reproducir los títulos de peso muy alto | Cargar `@fontsource/eb-garamond/800.css` o limitar a 700 | Cargar 800 sólo para títulos | 02 |
-| D-18 | Correspondencia cromática de §5.1 | Aprobar o ajustar, incluidos los tonos nuevos `verde-800` `#2A5E55` y `verde-975` `#0F2A26` | Aprobar | 02 |
-| D-19 | Contenido del pie | Enlaces y contacto reales tomados del pie de `meriadock-site` (Inicio, Transparencia, Aviso de Privacidad, Código de Conducta, Queremos escucharte, `contacto@meriadock.org.mx`, YouTube `@CentroMeriadock`) y párrafo institucional; sin ubicación ni otras redes salvo confirmación | Aprobar | 02 |
-| D-20 | Pestañas del seguimiento del curso (CAP-09) | (a) secciones de la misma página con anclas o estado de cliente; (b) rutas nuevas | (a): sin rutas nuevas | 05 |
-| D-21 | Estados (activo, en curso, acreditado) | (a) píldora neutra con ícono y esmeralda sólo para logro; (b) esmeralda para todo estado positivo | (a) | 02 |
-| D-22 | Composición del perfil | Credencial (CAP-04), ficha de sólo lectura (CAP-01) y formulario de edición vigente; dato de la caja interior de la credencial (correo de acceso o fecha de alta) | Credencial, ficha y botón «Editar datos» que muestra el formulario vigente; caja interior con el correo de acceso | 04 |
+Todas las decisiones quedaron resueltas por la dirección el **2026-12-17** (instrucción «Resolución de decisiones, cierre de la fase 01 y autorización de la fase 02»). Criterio rector ratificado: **máxima fidelidad a las capturas, con la identidad institucional de Meriadock y las funcionalidades reales de Academia.**
+
+| Id | Decisión | Resolución | Fase de aplicación |
+| --- | --- | --- | --- |
+| D-00 | Capturas de referencia | Ratificadas como autoridad visual primaria (CAP-01 a CAP-13) | — |
+| D-01 | Encabezado público | **Opción A.** Blanco, flotante, redondeado, sombra discreta, con el sello oficial, la denominación institucional en verde y EB Garamond. Es una autorización expresa para esta composición; no modifica otras islas ni las normas generales del Ecosistema | 02 |
+| D-02 | Encabezado autenticado | Blanco a todo el ancho, filete inferior, hamburguesa, identidad institucional y avatar. **El patrón de navegación de la referencia (hamburguesa y cajón) se conserva también en escritorio** | 02 |
+| D-03 | Custodia de capturas | Referencias fuera del repositorio. No se versionan capturas con datos personales ni material gráfico de terceros. Las capturas propias de validación se pueden incorporar si están libres de datos personales, credenciales, secretos y datos académicos reales | 02 en adelante |
+| D-04 | Acceso y registro | **Opción B: páginas completas** con fondo oscuro de geometría tonal, tarjeta blanca y formularios espaciosos. Se conservan el acceso por correo y contraseña y los contratos de autenticación. Sin matrícula, sin reconocimiento de INE y sin CAPTCHA | 03 |
+| D-05 | Componentes comunes | `src/components/ui/` y `src/components/navigation/`, sin duplicaciones ni abstracciones innecesarias | 02 |
+| D-06 | `Header.tsx` | Retirar el componente residual y sus importaciones, tras comprobar que no cumple ninguna función. Consolidar la navegación en el componente que usa el layout | 02 |
+| D-07 | Terminología | «Resumen académico» (antes Dashboard), «Formación» (área académica), «Mis programas» (programas inscritos), «Catálogo académico» (oferta disponible), «Mi perfil». Distinguir cursos, diplomados y otras figuras según la información real; no llamar diplomado a todo programa. Separar catálogo y programas inscritos con los registros y permisos existentes, sin cambios de esquema. Sin «matrícula» ni «convocatoria» mientras no exista esa funcionalidad | 02 (navegación), 04, 05 |
+| D-08 | Indicadores del resumen | 1. Programas inscritos · 2. **Sesiones completadas** · 3. Autoevaluaciones aprobadas · 4. Certificados emitidos. «Sesiones acreditadas» sólo si existe una distinción operativa que lo justifique (hoy no existe: la acreditación es por inscripción). Se autorizan, en su fase, consultas de lectura y funciones de agregación en `src/lib/formation/server.ts`, evitando consultas redundantes por programa. Sin cambios de esquema, de RLS ni de funciones de acreditación | 04 |
+| D-09 | Administración | **Opción A.** Marco institucional, navegación y sistema visual común, sin transformación funcional ni rediseño integral | 04 |
+| D-10 | Certificados | Se conserva el documento vigente. Se puede armonizar la interfaz que lo rodea, pero no el diseño documental, la emisión, el QR ni la verificación. Su rediseño requiere una autorización independiente | 05 |
+| D-11 | Entorno de QA | Preferencia por un entorno aislado. No contaminar Supabase de producción. Si no hay entorno de pruebas, documentar sus requerimientos y usar pruebas locales o cuentas autorizadas para comprobaciones no destructivas. Sin infraestructura de pago ni cambios en proyectos de producción sin autorización | 02 en adelante |
+| D-12 | Rutas de verificación | Se conservan ambas; no romper enlaces ni QR de certificados emitidos | 03 |
+| D-13 | Pruebas automatizadas | Playwright y el directorio `e2e/` **desde la fase 02**, con ampliación progresiva en cada fase. La fase 06 es la validación integral, no la primera comprobación | 02 en adelante |
+| D-14 | Lockfile | Resincronización en un commit separado, previo a las modificaciones visuales. Sin actualizar deliberadamente el stack ni añadir dependencias ajenas. Documentar los cambios de versiones resueltas y comprobar `npm ci` | 02 |
+| D-15 | Defectos P-02 y P-03 | Corregirlos en las fases 03 y 05, respectivamente, en commits diferenciados, previa comprobación de que existen. Sin cambiar contratos de autenticación, evaluación ni acreditación | 03, 05 |
+| D-16 | Tableta y escritorio | Ratificado: la composición móvil es la autoridad; se amplían tamaños y espacios; los cuatro indicadores van en una fila en escritorio; datos y requisitos en dos columnas cuando corresponda; columnas del pie lado a lado. **No sustituir por un dashboard convencional de escritorio** | 02–05 |
+| D-17 | Tipografía | Peso 800 de EB Garamond para los títulos principales, previa comprobación de su disponibilidad en la dependencia instalada. El resto de pesos, según la especificación | 02 |
+| D-18 | Correspondencia cromática | Aprobada la tabla de §5.1 de `02_CORRESPONDENCIA_VISUAL.md`, con sus variantes tonales. Plata en lugar de dorado sobre fondos oscuros; verdes de acento con contraste suficiente sobre blanco; ni plata ni verde decorativo claro como texto ilegible | 02 |
+| D-19 | Pie de página | Aprobado. Sólo enlaces, canales y datos reales de Meriadock, con el destino de cada enlace verificado. Sin ubicaciones, redes ni contactos ficticios. Composición de la referencia en verde y plata | 02 |
+| D-20 | Pestañas del seguimiento académico | **Opción A.** Secciones de una misma página con anclas o estado de cliente; sin rutas innecesarias | 05 |
+| D-21 | Estados | **Opción A.** Estados operativos neutros; el verde semántico de éxito se reserva para logros alcanzados; los estados se distinguen por texto e ícono, no sólo por color | 02 en adelante |
+| D-22 | Perfil institucional | Credencial visual, ficha de datos registrados, botón «Editar datos», formulario de edición existente y correo de acceso dentro de la credencial. El correo y los datos personales sólo se muestran a su titular y a quien tenga autorización efectiva. Sello oficial. Sin matrícula ni identificador académico inexistente | 04 |
 
 ## 3. Registro de transiciones
 
@@ -63,5 +65,8 @@ Estado: **EN_REVISION**.
 | 2026-12-17 | 01 | EN_REVISION | EN_REVISION (sin cambio) | — | Suplemento documental: recepción y examen de las capturas CAP-01 a CAP-13 | Matriz y especificación revisadas, **todavía como propuesta en revisión** | Decisiones D-01 a D-22 (salvo D-00); capturas de tableta y escritorio (D-16) |
 | 2026-12-17 | 01 | EN_REVISION | EN_REVISION (sin cambio) | Decisión de la dirección | D-16 resuelta: tableta y escritorio «similares, sólo que más grandes» | §5.4 de la especificación pasa a recoger la regla decidida | Decisiones D-01 a D-15 y D-17 a D-22 |
 | 2026-12-17 | 01 | EN_REVISION | EN_REVISION (sin cambio) | Decisión de la dirección | Aprobado el apartado 3 de la regla de §5.4: tarjetas lado a lado en escritorio (indicadores en una fila; datos del perfil y requisitos en dos columnas; pie en columnas) | Regla de ampliación de tableta y escritorio completa | Decisiones D-01 a D-15 y D-17 a D-22 |
+| 2026-12-17 | 01 | EN_REVISION | **CERRADA_POSITIVA** | Autorización expresa de la dirección (instrucción del 2026-12-17, sobre el commit `288ee78`) | Entrega y suplemento revisados; decisiones D-00 a D-22 resueltas e incorporadas a los documentos | Mapa rector, inventario, correspondencia y especificación visual, protocolo y registro de decisiones pasan a **especificación aprobada** | Ninguno de la fase 01 |
+| 2026-12-17 | 02 | BLOQUEADA | **AUTORIZADA** (en ejecución) | Autorización expresa de la dirección (misma instrucción) | Fase 01 cerrada | — | Alcance de la fase 02 (`00_MAPA_RECTOR.md`) |
+| 2026-12-17 | 03–07 | BLOQUEADA | BLOQUEADA (sin cambio) | — | — | — | — |
 
-Siguiente autorizado: ninguno. La dirección revisará la fase 01 y decidirá expresamente sobre su cierre y sobre cualquier transición.
+Siguiente autorizado: ninguno más allá de la fase 02. Las fases 03 a 07 requieren autorización expresa.
