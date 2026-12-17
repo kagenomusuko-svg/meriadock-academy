@@ -85,7 +85,7 @@ export default function ForgotPasswordPage() {
       >
         {error ? <ErrorAlert title="No se pudo enviar el enlace" message={error} /> : null}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form method="post" onSubmit={handleSubmit} className="space-y-6">
           <Field
             variant="underline"
             label="Correo electrónico"

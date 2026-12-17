@@ -110,7 +110,7 @@ export function RegisterForm() {
     <>
       {error ? <ErrorAlert title="No se pudo crear la cuenta" message={error} /> : null}
 
-      <form onSubmit={handleRegister} className="space-y-6">
+      <form method="post" onSubmit={handleRegister} className="space-y-6">
         <div className="grid gap-6 sm:grid-cols-2">
           <Field
             variant="underline"

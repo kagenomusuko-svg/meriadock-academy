@@ -93,7 +93,7 @@ export function LoginForm() {
 
       {error ? <ErrorAlert title="No se pudo iniciar sesión" message={error} /> : null}
 
-      <form onSubmit={handleLogin} className="space-y-6">
+      <form method="post" onSubmit={handleLogin} className="space-y-6">
         <Field
           variant="underline"
           label="Correo electrónico"
