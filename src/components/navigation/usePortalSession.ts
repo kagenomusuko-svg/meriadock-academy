@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
 import { getMyRoles } from '@/lib/authorization';
 
@@ -37,62 +38,116 @@ function initialsFrom(name: string | null, email: string | null): string {
  * Sesión del portal para el marco de navegación: identidad de la cuenta
  * (sólo para su titular) y rol de administración del sistema. Sólo lee;
  * no altera la autenticación ni la autorización existentes.
+ *
+ * Fase 03 (revisión de concurrencia):
+ * - cada consulta lleva un número de generación; una respuesta que llega
+ *   después de otra más reciente, o después de cerrar sesión, se descarta;
+ * - al cerrar sesión (o al recibir SIGNED_OUT) el estado se limpia de
+ *   inmediato y se invalidan las consultas en curso;
+ * - los eventos de Supabase Auth se atienden fuera de la devolución de
+ *   llamada de onAuthStateChange, para no bloquear el candado de auth-js;
+ * - un fallo de red conserva el estado previo; un fallo al leer los roles
+ *   deja el acceso de administración oculto (falla cerrado).
  */
 export function usePortalSession() {
   const [session, setSession] = useState<PortalSession>(EMPTY);
+  const generation = useRef(0);
+  const mounted = useRef(true);
+
+  const clear = useCallback(() => {
+    generation.current += 1;
+    if (mounted.current) setSession({ ...EMPTY, checked: true });
+  }, []);
 
   const load = useCallback(async () => {
-    const supabase = createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const current = ++generation.current;
+    const stale = () => !mounted.current || current !== generation.current;
 
-    if (!user) {
-      setSession({ ...EMPTY, checked: true });
-      return;
+    try {
+      const supabase = createClient();
+      const {
+        data: { user },
+        error,
+      } = await supabase.auth.getUser();
+      if (stale()) return;
+
+      if (!user) {
+        if (error && isAuthRetryableFetchError(error)) {
+          // Sin conexión con Auth: no se infiere un cierre de sesión.
+          setSession((previous) => ({ ...previous, checked: true }));
+          return;
+        }
+        setSession({ ...EMPTY, checked: true });
+        return;
+      }
+
+      const [{ data: profile }, roles] = await Promise.all([
+        supabase
+          .from('user_profiles')
+          .select('display_name, first_name, last_name')
+          .eq('user_id', user.id)
+          .maybeSingle(),
+        getMyRoles(),
+      ]);
+      if (stale()) return;
+
+      const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ').trim();
+      const displayName = profile?.display_name || fullName || null;
+      const email = user.email ?? null;
+
+      setSession({
+        checked: true,
+        authenticated: true,
+        displayName,
+        email,
+        initials: initialsFrom(fullName || displayName, email),
+        isAdmin: roles.some((role) => role.role_name === 'system_admin'),
+      });
+    } catch {
+      if (stale()) return;
+      setSession((previous) => ({ ...previous, checked: true }));
     }
-
-    const [{ data: profile }, roles] = await Promise.all([
-      supabase
-        .from('user_profiles')
-        .select('display_name, first_name, last_name')
-        .eq('user_id', user.id)
-        .maybeSingle(),
-      getMyRoles(),
-    ]);
-
-    const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ').trim();
-    const displayName = profile?.display_name || fullName || null;
-    const email = user.email ?? null;
-
-    setSession({
-      checked: true,
-      authenticated: true,
-      displayName,
-      email,
-      initials: initialsFrom(fullName || displayName, email),
-      isAdmin: roles.some((role) => role.role_name === 'system_admin'),
-    });
   }, []);
 
   useEffect(() => {
+    mounted.current = true;
     load();
     const supabase = createClient();
+    const timers = new Set<ReturnType<typeof setTimeout>>();
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
-        load();
+      if (event === 'SIGNED_OUT') {
+        clear();
+        return;
       }
+      if (event === 'SIGNED_IN' || event === 'USER_UPDATED') {
+        // Fuera de la devolución de llamada: auth-js mantiene su candado
+        // mientras la ejecuta y getUser() lo necesita.
+        const timer = setTimeout(() => {
+          timers.delete(timer);
+          load();
+        }, 0);
+        timers.add(timer);
+      }
+      // INITIAL_SESSION y TOKEN_REFRESHED no cambian la identidad mostrada.
     });
-    return () => subscription.unsubscribe();
-  }, [load]);
+    return () => {
+      mounted.current = false;
+      generation.current += 1;
+      timers.forEach(clearTimeout);
+      subscription.unsubscribe();
+    };
+  }, [clear, load]);
 
   const signOut = useCallback(async () => {
+    // Se invalida antes de la llamada: ninguna consulta en curso puede
+    // restablecer el estado autenticado después del cierre.
+    clear();
     const supabase = createClient();
     await supabase.auth.signOut();
-    setSession({ ...EMPTY, checked: true });
-  }, []);
+    clear();
+  }, [clear]);
 
   return { session, signOut };
 }
