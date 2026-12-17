@@ -338,8 +338,9 @@ export default function AdminUsersPage() {
 
                     {/* Cambiar estado */}
                     <div className="border-t border-gray-200 pt-6">
-                      <label className="label-field">Cambiar estado</label>
+                      <label htmlFor="usuario-estado" className="label-field">Cambiar estado</label>
                       <select
+                        id="usuario-estado"
                         value={newStatus || selectedUser.status}
                         onChange={(e) => setNewStatus(e.target.value)}
                         className="input-field mb-3"
@@ -419,8 +420,9 @@ export default function AdminUsersPage() {
                           (r) => (r.roles as any)?.name === 'system_admin'
                         ) && (
                           <div>
-                            <label className="label-field">Asignar rol</label>
+                            <label htmlFor="usuario-rol" className="label-field">Asignar rol</label>
                             <select
+                              id="usuario-rol"
                               value={selectedRoleToAssign}
                               onChange={(e) =>
                                 setSelectedRoleToAssign(e.target.value)

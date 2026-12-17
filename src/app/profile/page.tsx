@@ -167,11 +167,12 @@ export default function ProfilePage() {
                   <form onSubmit={handleSave} className="space-y-6">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                       <div>
-                        <label className="label-field">
+                        <label htmlFor="perfil-nombre" className="label-field">
                           <User className="inline mr-2" size={16} />
                           Nombre
                         </label>
                         <input
+                          id="perfil-nombre"
                           type="text"
                           value={firstName}
                           onChange={(e) => setFirstName(e.target.value)}
@@ -180,8 +181,9 @@ export default function ProfilePage() {
                         />
                       </div>
                       <div>
-                        <label className="label-field">Apellido</label>
+                        <label htmlFor="perfil-apellido" className="label-field">Apellido</label>
                         <input
+                          id="perfil-apellido"
                           type="text"
                           value={lastName}
                           onChange={(e) => setLastName(e.target.value)}
@@ -192,10 +194,11 @@ export default function ProfilePage() {
                     </div>
 
                     <div>
-                      <label className="label-field">
+                      <label htmlFor="perfil-nombre-mostrado" className="label-field">
                         Nombre mostrado
                       </label>
                       <input
+                          id="perfil-nombre-mostrado"
                         type="text"
                         value={displayName}
                         onChange={(e) => setDisplayName(e.target.value)}
@@ -206,11 +209,12 @@ export default function ProfilePage() {
                     </div>
 
                     <div>
-                      <label className="label-field">
+                      <label htmlFor="perfil-telefono" className="label-field">
                         <Phone className="inline mr-2" size={16} />
                         Teléfono
                       </label>
                       <input
+                          id="perfil-telefono"
                         type="tel"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
@@ -220,11 +224,12 @@ export default function ProfilePage() {
                     </div>
 
                     <div>
-                      <label className="label-field">
+                      <label htmlFor="perfil-cargo" className="label-field">
                         <Briefcase className="inline mr-2" size={16} />
                         Puesto o cargo
                       </label>
                       <input
+                          id="perfil-cargo"
                         type="text"
                         value={position}
                         onChange={(e) => setPosition(e.target.value)}
