@@ -291,7 +291,7 @@ Patrón de título con acento: el punto final del título se dibuja en el color 
      | Tableta (640–1023 px) | Máximo 720 px, centrado | 32 px | 20 px | 32 px |
      | Escritorio (≥ 1024 px) | Máximo 1120 px, centrado | 40 px | 24 px | 40 px |
 
-  3. **Interpretación del operador (sujeta a revisión):** sólo donde una tarjeta de una columna quedaría demasiado ancha en escritorio, las tarjetas existentes se colocan lado a lado, sin añadir ni quitar ninguna:
+  3. **Tarjetas lado a lado (aprobado por la dirección el 2026-12-17):** sólo donde una tarjeta de una columna quedaría demasiado ancha en escritorio, las tarjetas existentes se colocan lado a lado, sin añadir ni quitar ninguna:
      - indicadores: 2 × 2 en móvil y tableta; 4 en una fila en escritorio;
      - mosaicos de dato, pares de la ficha de datos y tarjetas de requisito: 2 columnas en escritorio;
      - columnas del pie: lado a lado desde tableta.
