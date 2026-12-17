@@ -19,7 +19,10 @@ import { AuthCard } from '@/components/ui/PublicShell';
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const registered = searchParams?.get('registro') === '1';
+  const registro = searchParams?.get('registro');
+  const registered = registro === '1';
+  const registroPorConfirmar = registro === 'confirmar';
+  const perfilPendiente = searchParams?.get('perfil') === 'pendiente';
   const cierreSinConfirmar = searchParams?.get('sesion') === PARAMETRO_CIERRE_SIN_CONFIRMAR;
   const hidratado = useHidratado();
   const [error, setError] = useState('');
@@ -71,7 +74,19 @@ export function LoginForm() {
       {registered ? (
         <div className="mb-6">
           <Callout eyebrow="Cuenta creada" icon={<CheckCircle2 size={16} />}>
-            Si tu correo requiere verificación, confírmalo antes de iniciar sesión.
+            Tu cuenta quedó registrada y la sesión se inició.
+            {perfilPendiente
+              ? ' No fue posible confirmar que tu nombre se guardara en el perfil; revísalo en «Mi perfil».'
+              : null}
+          </Callout>
+        </div>
+      ) : null}
+
+      {registroPorConfirmar ? (
+        <div className="mb-6" role="status">
+          <Callout eyebrow="Solicitud de registro recibida">
+            Si el correo no estaba registrado, recibirás un mensaje para confirmar tu cuenta. Confírmala antes de
+            iniciar sesión.
           </Callout>
         </div>
       ) : null}

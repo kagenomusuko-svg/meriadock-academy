@@ -67,17 +67,39 @@ export function RegisterForm() {
         return;
       }
 
+      // Resultado comprobado del alta (ampliación correctiva 01). Según
+      // auth-js 2.112.3 (documentación de signUp):
+      // - con «Confirm email» activo se devuelve el usuario sin sesión;
+      // - sin confirmación se devuelven usuario y sesión;
+      // - si el correo ya existe y la confirmación está activa, puede
+      //   devolverse un usuario ofuscado sin error.
+      // Por eso «Cuenta creada» sólo se afirma cuando hay sesión.
+      let perfil: 'guardado' | 'sin-confirmar' = 'sin-confirmar';
       if (data.user) {
-        await supabase
+        // Contrato vigente: actualizar user_profiles por user_id. Se pide el
+        // número de filas afectadas para no suponer que se guardó.
+        const { error: perfilError, count } = await supabase
           .from('user_profiles')
-          .update({
-            first_name: firstName,
-            last_name: lastName,
-          })
+          .update(
+            {
+              first_name: firstName,
+              last_name: lastName,
+            },
+            { count: 'exact' },
+          )
           .eq('user_id', data.user.id);
+        if (!perfilError && (count ?? 0) > 0) perfil = 'guardado';
       }
 
-      router.push('/login?registro=1');
+      if (data.session) {
+        // Cuenta activa con sesión iniciada. Si no se comprobó la
+        // actualización del perfil, el acceso lo indica.
+        router.push(perfil === 'guardado' ? '/login?registro=1' : '/login?registro=1&perfil=pendiente');
+      } else {
+        // Sin sesión: no se afirma que la cuenta exista ni que el perfil se
+        // haya guardado; depende de la confirmación por correo.
+        router.push('/login?registro=confirmar');
+      }
     } catch {
       setError('Ocurrió un error inesperado. Inténtalo de nuevo.');
       setLoading(false);
