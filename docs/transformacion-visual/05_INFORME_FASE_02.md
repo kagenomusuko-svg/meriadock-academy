@@ -103,7 +103,7 @@ MERIADOCK_SEAL_PATH=/ruta/a/meriadock-site/public/ac_seal.png npm run test:e2e
 | Menú y cierre de sesión | **Aprobado.** Cierre desde el cajón y desde el menú de cuenta; regreso al marco público; `/dashboard` vuelve a pedir acceso |
 | Accesibilidad | **Aprobado.** axe (WCAG 2.0/2.1 A y AA) sin infracciones en encabezados, cajones, menú de cuenta, pie y catálogo; objetivos táctiles del marco ≥ 44 px; foco visible |
 | Sin desbordamiento horizontal | **Aprobado** en los siete viewports, incluido 320 px |
-| Enlaces institucionales | **Aprobado en código.** Sello enlazado a `/home` en el encabezado y el pie; destinos del pie idénticos a los de `meriadock-site`. **No verificado por red**: el entorno no alcanza `www.meriadock.org.mx`, `drive.google.com` ni `www.youtube.com` (§7) |
+| Enlaces institucionales | **Aprobado.** Sello enlazado a `/home` en el encabezado y el pie; destinos del pie idénticos a los de `meriadock-site`, y cada destino verificado por red el 2026-12-17 (§7) |
 | Impresión del certificado sin marco | **Aprobado.** `.site-header` y `.site-footer` ocultos en pantalla y en `print`; acciones ocultas al imprimir |
 | Comparación visual en los viewports establecidos | **Aprobado** con mediciones automáticas (§5.3) e inspección manual de las capturas frente a CAP-02, CAP-05, CAP-06 y CAP-13 |
 
@@ -125,7 +125,7 @@ Resultado: **133 aprobadas, 0 fallidas.** Con `CAPTURAS=1` se añaden 9 pruebas 
 | R-INT-01, R-INT-02 | Aprobado |
 | R-INT-03 (recursos bajo `/academia`) | Aprobado: fuentes, incluido el peso 800, y estilos cargados bajo `basePath` |
 | R-INT-04 (dominio institucional) | No ejecutado (fase 06; requiere el dominio) |
-| R-INT-05 (sello → `/home`) | Aprobado en código (atributo `href`); sin navegación real (§7) |
+| R-INT-05 (sello → `/home`) | Aprobado: atributo `href` comprobado por las pruebas; `https://www.meriadock.org.mx/home` responde 200 (§7) |
 | R-INT-06 (archivos protegidos sin cambios) | Aprobado |
 | R-INT-07 (sin migraciones) | Aprobado |
 | R-CERT-03 (impresión sin encabezado ni pie) | Aprobado (emulación de `print`; no se generó un PDF físico) |
@@ -173,14 +173,25 @@ Sólo contienen cuentas ficticias del servidor simulado: no hay datos personales
 
 ## 7. Pendientes y limitaciones declaradas
 
-1. **Verificación por red de los destinos de los enlaces.**
-   - Los destinos se tomaron literalmente del pie vigente de `meriadock-site` (commit `12815be`), y las páginas `/transparencia`, `/aviso-de-privacidad` y `/queremos-escucharte` existen en su código.
-   - La red del entorno rechaza `www.meriadock.org.mx`, `drive.google.com` y `www.youtube.com`, así que no se pudo comprobar la respuesta real de esos destinos.
-2. **Código de Conducta: dos destinos distintos en `meriadock-site`.**
-   - El pie enlaza al archivo de Drive `1iE31g4Y…`.
-   - La redirección `/codigo-conducta` de `next.config.js` apunta a otro archivo, `1Y5Rs_k7…`.
-   - Academia usa el del pie, que es el visible en el sitio principal.
-   - Corresponde a la dirección confirmar cuál es el vigente. `meriadock-site` no se modificó.
+1. **Verificación por red de los destinos de los enlaces** (2026-12-17, tras habilitar los dominios en la red del entorno):
+
+   | Destino | Respuesta |
+   | --- | --- |
+   | `https://www.meriadock.org.mx/home` | 200, HTML |
+   | `https://www.meriadock.org.mx/ac_seal.png` (sello) | 200, `image/png` |
+   | `https://www.meriadock.org.mx/transparencia` | 200, HTML |
+   | `https://www.meriadock.org.mx/aviso-de-privacidad` | 200, HTML |
+   | `https://www.meriadock.org.mx/queremos-escucharte` | 200, HTML |
+   | Código de Conducta, Drive `1iE31g4Y…` (el que usa Academia) | 200, HTML |
+   | `https://www.youtube.com/@CentroMeriadock` | 200, HTML |
+   | `mailto:contacto@meriadock.org.mx` | No verificable por HTTP; es el dato publicado en el pie de `meriadock-site` |
+
+2. **Código de Conducta: el destino alternativo de `meriadock-site` está roto.**
+   - La redirección `https://www.meriadock.org.mx/codigo-conducta` devuelve 308 hacia el archivo de Drive `1Y5Rs_k7…`.
+   - Ese archivo responde **404**.
+   - Academia usa el destino del pie del sitio principal (`1iE31g4Y…`), que sí responde.
+   - El defecto pertenece a `meriadock-site`, que es de consulta y no se modificó. Se informa a la dirección para su atención por separado.
+
 3. **Navegadores.** Firefox y WebKit no se ejecutaron (§5.2).
 4. **Entorno aislado de Supabase (D-11).** No existe. Las pruebas usan el servidor simulado. Un entorno de QA requeriría:
    - un proyecto Supabase independiente con el esquema y las funciones vigentes;
