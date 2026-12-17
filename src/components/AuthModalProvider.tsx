@@ -1,6 +1,7 @@
 'use client';
 
 import { createClient } from '@/lib/supabase/client';
+import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   AlertCircle,
@@ -303,12 +304,12 @@ function LoginForm({
         </p>
         <p className="mt-2">
           ¿Olvidaste tu contraseña?{' '}
-          <a
+          <Link
             href="/forgot-password"
             className="font-medium text-institutional-dark hover:underline"
           >
             Recupérala aquí
-          </a>
+          </Link>
         </p>
       </div>
     </>
