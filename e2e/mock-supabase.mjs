@@ -1,5 +1,5 @@
 // Servidor local que simula las respuestas de Supabase necesarias para
-// probar el marco del portal (fase 02) sin tocar ningún proyecto real
+// probar el marco del portal (fases 02 y 03) sin tocar ningún proyecto real
 // (D-11). Sólo atiende 127.0.0.1. Las cuentas y valores son ficticios y
 // están marcados como de prueba; no representan personas ni registros.
 import http from 'node:http';
@@ -19,7 +19,29 @@ const USERS = {
     profile: { first_name: 'Administración', last_name: 'Prueba', display_name: null },
     admin: true,
   },
+  'suspendida@prueba.test': {
+    id: '00000000-0000-4000-8000-000000000003',
+    password: 'clave-de-prueba',
+    profile: { first_name: 'Suspendida', last_name: 'Prueba', display_name: null },
+    admin: false,
+    status: 'suspended',
+  },
+  'inactiva@prueba.test': {
+    id: '00000000-0000-4000-8000-000000000004',
+    password: 'clave-de-prueba',
+    profile: { first_name: 'Inactiva', last_name: 'Prueba', display_name: null },
+    admin: false,
+    status: 'inactive',
+  },
 };
+
+// Registro de solicitudes de escritura (fase 03): permite comprobar que
+// las páginas conservan los contratos de alta, recuperación y cambio de
+// contraseña. Nada se persiste: las contraseñas de prueba no cambian.
+const REGISTRO = [];
+function registrar(tipo, datos) {
+  REGISTRO.push({ tipo, ...datos, en: Date.now() });
+}
 
 // Certificado de prueba: sólo para comprobar la impresión sin marco.
 const CERT_TOKEN = 'token-de-prueba';
@@ -29,6 +51,30 @@ const CERTIFICATE = {
   course_title: 'PROGRAMA DE PRUEBA',
   academic_hours: 0,
   issued_at: '2026-01-01T12:00:00Z',
+  status: 'issued',
+};
+
+// Verificación pública (fase 03): códigos de 32 caracteres hexadecimales
+// como los de la ruta /verificar. Registros ficticios, sólo de prueba.
+const CERTIFICADOS_VERIFICACION = {
+  '0123456789abcdef0123456789abcdef': {
+    certificate_number: 'PRUEBA-0001',
+    holder_name: 'CUENTA DE PRUEBA',
+    course_title: 'PROGRAMA DE PRUEBA',
+    academic_hours: 12,
+    issued_place: null,
+    issued_at: '2026-01-01T18:00:00Z',
+    status: 'issued',
+  },
+  'fedcba9876543210fedcba9876543210': {
+    certificate_number: 'PRUEBA-0002',
+    holder_name: 'CUENTA DE PRUEBA',
+    course_title: 'PROGRAMA DE PRUEBA',
+    academic_hours: 12,
+    issued_place: null,
+    issued_at: '2026-01-01T18:00:00Z',
+    status: 'revoked',
+  },
 };
 
 const b64url = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -109,6 +155,34 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (path === '/__salud') return send(req, res, 200, { ok: true });
+  if (path === '/__registro') return send(req, res, 200, REGISTRO);
+
+  if (path === '/auth/v1/signup' && req.method === 'POST') {
+    const body = await readBody(req);
+    registrar('alta', { email: body.email, data: body.data ?? null });
+    if (USERS[body.email]) {
+      return send(req, res, 422, { code: 422, error_code: 'user_already_exists', msg: 'User already registered' });
+    }
+    // Confirmación por correo pendiente: Supabase devuelve el usuario sin sesión.
+    return send(req, res, 200, {
+      id: `10000000-0000-4000-8000-${String(REGISTRO.length).padStart(12, '0')}`,
+      aud: 'authenticated',
+      role: 'authenticated',
+      email: body.email,
+      confirmation_sent_at: new Date().toISOString(),
+      app_metadata: { provider: 'email', providers: ['email'] },
+      user_metadata: body.data ?? {},
+      identities: [{ id: 'identidad-de-prueba', provider: 'email' }],
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    });
+  }
+
+  if (path === '/auth/v1/recover' && req.method === 'POST') {
+    const body = await readBody(req);
+    registrar('recuperacion', { email: body.email, redirect_to: url.searchParams.get('redirect_to') });
+    return send(req, res, 200, {});
+  }
 
   // ---- Auth ----
   if (path === '/auth/v1/token' && url.searchParams.get('grant_type') === 'password') {
@@ -149,6 +223,10 @@ const server = http.createServer(async (req, res) => {
   if (path === '/auth/v1/user') {
     const user = userFromAuth(req);
     if (!user) return send(req, res, 401, { code: 401, error_code: 'no_authorization', msg: 'No user' });
+    if (req.method === 'PUT') {
+      const body = await readBody(req);
+      registrar('cambio-de-contrasena', { email: user.email, longitud: String(body.password ?? '').length });
+    }
     return send(req, res, 200, authUser(user.email, user));
   }
 
@@ -165,12 +243,15 @@ const server = http.createServer(async (req, res) => {
           ? [{ role_name: 'system_admin', role_id: 'rol-prueba', scope_id: null, scope_code: null, scope_type: null }]
           : []);
       case 'get_my_account_status':
-        return send(req, res, 200, user ? [{ id: user.id, status: 'active' }] : []);
+        return send(req, res, 200, user ? [{ id: user.id, status: user.status ?? 'active' }] : []);
       case 'can_do':
       case 'can_do_in_scope':
         return send(req, res, 200, Boolean(user?.admin));
       case 'verify_certificate':
-        return send(req, res, 200, body.p_verification_token === CERT_TOKEN ? [CERTIFICATE] : []);
+        if (body.p_verification_token === CERT_TOKEN) return send(req, res, 200, [CERTIFICATE]);
+        return send(req, res, 200, CERTIFICADOS_VERIFICACION[String(body.p_verification_token).toLowerCase()]
+          ? [CERTIFICADOS_VERIFICACION[String(body.p_verification_token).toLowerCase()]]
+          : []);
       default:
         return send(req, res, 200, []);
     }
@@ -194,7 +275,15 @@ const server = http.createServer(async (req, res) => {
       }];
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') {
-      return send(req, res, 201, rows);
+      const body = await readBody(req);
+      registrar('escritura', {
+        tabla: table,
+        metodo: req.method,
+        filtro: url.search,
+        cuerpo: body,
+        autenticado: Boolean(user),
+      });
+      return send(req, res, req.method === 'PATCH' ? 204 : 201, req.method === 'PATCH' ? undefined : rows);
     }
     const range = `0-${Math.max(rows.length - 1, 0)}/${rows.length}`;
     const wantsObject = String(req.headers.accept || '').includes('vnd.pgrst.object');

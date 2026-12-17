@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Pruebas funcionales y visuales del marco del portal (fase 02, D-13).
+ * Pruebas funcionales y visuales del portal (fases 02 y 03, D-13).
  * Se ejecutan contra una compilación local de producción y un Supabase
  * simulado (e2e/mock-supabase.mjs), sin contaminar proyectos reales (D-11).
  *
@@ -12,7 +12,8 @@ import { defineConfig, devices } from '@playwright/test';
  *   MERIADOCK_SEAL_PATH    archivo local del sello oficial para servirlo en
  *                          lugar de https://www.meriadock.org.mx/ac_seal.png
  *                          cuando la red del entorno no alcanza ese dominio.
- *   CAPTURAS=1             genera las capturas de validación en docs/.
+ *   CAPTURAS=02 | 03       genera las capturas de validación de esa fase en
+ *                          docs/transformacion-visual/capturas-fase-NN/.
  */
 const MOCK_PORT = 54329;
 const APP_PORT = 3100;
@@ -52,6 +53,11 @@ export default defineConfig({
     { name: 'escritorio-1024', use: { ...devices['Desktop Chrome'], viewport: { width: 1024, height: 768 } } },
     { name: 'escritorio-1440', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'escritorio-1920', use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } } },
+    // Fase 03: motores adicionales (WebKit como Safari de iPhone/iPad; Firefox).
+    { name: 'webkit-iphone-390', use: { ...devices['iPhone 13'], viewport: { width: 390, height: 844 } } },
+    { name: 'webkit-ipad-768', use: { ...devices['iPad Mini'] } },
+    { name: 'webkit-ipad-1024', use: { ...devices['iPad Mini landscape'] } },
+    { name: 'firefox-1280', use: { ...devices['Desktop Firefox'], viewport: { width: 1280, height: 800 } } },
   ],
   webServer: [
     {
