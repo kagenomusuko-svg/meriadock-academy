@@ -32,7 +32,8 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 
 ### Fase 02 — Sistema visual, componentes comunes y navegación
 
-- **Estado:** **EN_REVISION** (2026-12-17). Entrega e informe: `05_INFORME_FASE_02.md`.
+- **Estado:** **CERRADA_POSITIVA** (2026-12-17, autorización expresa de la dirección). Entrega e informe: `05_INFORME_FASE_02.md`.
+- **Pendientes de validación conservados al cierre** (no ejecutados; no se presentan como verificaciones): pruebas en Firefox y WebKit, y pruebas contra un Supabase real o aislado. La validación contra el servidor simulado no equivale a una validación contra Supabase real.
 - **Alcance autorizado:**
   1. resincronización independiente del lockfile;
   2. fichas cromáticas y tipográficas;
@@ -55,12 +56,28 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 
 ### Fase 03 — Portal público, autenticación y registro
 
-- **Estado:** BLOQUEADA.
-- **Alcance:** portada pública; páginas completas de acceso y registro (D-04, opción B); recuperación y restablecimiento de contraseña; avisos de cuenta suspendida o inactiva; páginas públicas de verificación de certificados.
+- **Estado:** **AUTORIZADA** (2026-12-17); en ejecución.
+- **Alcance autorizado:**
+  1. portada pública;
+  2. página completa de inicio de sesión;
+  3. página completa de registro;
+  4. recuperación de contraseña;
+  5. restablecimiento de contraseña;
+  6. confirmaciones y avisos;
+  7. pantallas de cuenta suspendida e inactiva;
+  8. presentación pública de las rutas de verificación de certificados, sin modificar sus contratos.
+- **Indicaciones de la autorización:**
+  - el sistema visual de la fase 02 es la autoridad de implementación;
+  - los campos del acceso usan preferentemente la composición de línea inferior de la referencia (CAP-06), con foco visible y tamaño táctil;
+  - la portada se transforma con la paleta aprobada, sin inventar programas, convocatorias ni estadísticas;
+  - antes de retirar `AuthModalProvider`, examinar todos sus consumidores;
+  - revisar `usePortalSession.ts` (condiciones de carrera, respuestas obsoletas tras el cierre de sesión, errores, eventos de Supabase Auth);
+  - corregir P-02 en un commit diferenciado y asociar etiquetas y campos;
+  - procurar incorporar WebKit (iPhone, iPad) y Firefox a las pruebas.
 - **Productos:** pantallas públicas conformes a la referencia; formularios espaciosos; botones primarios sólidos y secundarios delineados.
 - **Prohibido:** cambiar las llamadas a Supabase Auth, los metadatos de registro (`first_name`, `last_name`), la actualización de `user_profiles` tras el registro, la lógica de redirección por estado de cuenta o el contrato de `verify_certificate`.
 - **Criterios de revisión:** F-ID, F-VIS, F-FRM, F-NAV-02 y F-A11Y; regresiones R-AUTH completas y R-CERT-04/05.
-- **Dependencias:** fase 02 cerrada; decisiones D-04 (modal frente a página completa), D-12 y D-15 (resueltas el 2026-12-17).
+- **Dependencias:** fase 02 cerrada; decisiones D-04, D-12 y D-15 (resueltas el 2026-12-17). Satisfechas el 2026-12-17.
 - **Condición de cierre:** autorización expresa de la dirección.
 
 ### Fase 04 — Portal académico, resumen y perfil
@@ -130,7 +147,7 @@ Leyenda: **M** = modificación prevista; **N** = archivo nuevo previsto; **L** =
 | Archivo | Acción | Motivo |
 | --- | --- | --- |
 | `src/app/page.tsx` | M | Portada pública. Retirar acentos azul, verde y morado fuera de paleta. |
-| `src/components/AuthModalProvider.tsx` | M (sólo presentación) | Formularios de acceso y registro. Conservar `signInWithPassword`, `signUp`, actualización de `user_profiles`, cierre con Escape y regreso a `/`. |
+| `src/components/AuthModalProvider.tsx` | M o R | Los formularios pasan a páginas completas (D-04). Conservar `signInWithPassword`, `signUp`, metadatos y actualización de `user_profiles`. Retirar el diálogo sólo tras comprobar que las páginas sustituyen todas sus funciones y consumidores. |
 | `src/app/login/page.tsx`, `src/app/register/page.tsx` | M | Páginas completas (D-04, opción B). Hoy devuelven `null` y el proveedor abre el modal por `pathname`. |
 | `src/app/forgot-password/page.tsx`, `src/app/reset-password/page.tsx` | M | Eliminar el encabezado propio con emoji 🎓 duplicado bajo el encabezado institucional. |
 | `src/app/account-suspended/page.tsx`, `src/app/account-inactive/page.tsx` | M | Mismo caso. |

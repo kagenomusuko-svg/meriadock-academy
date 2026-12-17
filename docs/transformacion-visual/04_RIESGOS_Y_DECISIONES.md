@@ -25,6 +25,7 @@ Estado: **APROBADO** por la dirección el 2026-12-17 (cierre de la fase 01). Se 
 | RG-17 | Las medidas se infieren de JPEG reescalados con una escala estimada (≈ 411 px CSS) | Error sistemático en las medidas absolutas | Tolerancias de ± 2 px en la extracción y de ± 4 px en la verificación; confirmar el viewport (D-16) |
 | RG-18 | Trasladar el vocabulario de la referencia («matrícula», «postulación», «convocatoria», «participante») | Sugerir funciones inexistentes o una filiación ajena | F-ID-05; terminología propia (D-07) |
 | RG-19 | Usar el verde semántico de logro junto al verde institucional | Estados confundibles con la identidad | D-21 |
+| RG-20 | **Hallazgo institucional (2026-12-17):** la redirección `/codigo-conducta` de `meriadock-site` apunta a un archivo de Drive (`1Y5Rs_k7…`) que responde 404; el pie del sitio principal, y Academia, usan otro archivo (`1iE31g4Y…`) que responde 200 | Enlace roto en el sitio principal; incertidumbre sobre la versión vigente del Código de Conducta | Intervención institucional independiente, reconocida por la dirección. No modificar `meriadock-site` durante la fase 03. No sustituir ni cambiar el destino documental de Academia hasta verificar cuál es la versión institucional vigente |
 
 ## 2. Decisiones de la dirección
 
@@ -69,5 +70,8 @@ Todas las decisiones quedaron resueltas por la dirección el **2026-12-17** (ins
 | 2026-12-17 | 02 | BLOQUEADA | **AUTORIZADA** (en ejecución) | Autorización expresa de la dirección (misma instrucción) | Fase 01 cerrada | — | Alcance de la fase 02 (`00_MAPA_RECTOR.md`) |
 | 2026-12-17 | 03–07 | BLOQUEADA | BLOQUEADA (sin cambio) | — | — | — | — |
 | 2026-12-17 | 02 | AUTORIZADA | **EN_REVISION** | Entrega del operador (no promueve la fase) | Implementación publicada en `main` (`e87b228`) e informe `05_INFORME_FASE_02.md` | — | Revisión y decisión de la dirección sobre el cierre; pendientes del informe, §7 |
+| 2026-12-17 | 02 | EN_REVISION | **CERRADA_POSITIVA** | Dictamen favorable de la dirección (autorización expresa) | Implementación, informe y capturas revisados; desviaciones aceptadas | Sistema visual, componentes, navegación, pie y pruebas pasan a **autoridad de implementación** | Pendientes de validación, no ejecutados: Firefox, WebKit, Supabase real o aislado |
+| 2026-12-17 | 03 | BLOQUEADA | **AUTORIZADA** (en ejecución) | Autorización expresa de la dirección (misma instrucción) | Fase 02 cerrada | — | Alcance de la fase 03 (`00_MAPA_RECTOR.md`) |
+| 2026-12-17 | 04–07 | BLOQUEADA | BLOQUEADA (sin cambio) | — | — | — | — |
 
-Siguiente autorizado: ninguno. La fase 02 queda EN_REVISION y su cierre corresponde a la dirección. Las fases 03 a 07 requieren autorización expresa.
+Siguiente autorizado: ninguno más allá de la fase 03. Las fases 04 a 07 requieren autorización expresa.

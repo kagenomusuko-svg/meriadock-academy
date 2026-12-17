@@ -1,6 +1,6 @@
 # Informe de entrega de la fase 02 — Sistema visual, componentes comunes y navegación
 
-Estado de la fase: **EN_REVISION** desde el 2026-12-17. Este informe no aprueba la entrega. El cierre corresponde exclusivamente a la dirección.
+Estado de la fase: **CERRADA_POSITIVA** (2026-12-17, dictamen favorable de la dirección). Se aceptaron las desviaciones de §6. Quedan pendientes de validación, sin ejecutar: Firefox, WebKit y Supabase real o aislado. La validación contra el servidor simulado no equivale a una validación contra Supabase real.
 
 ## 1. Commits
 
@@ -206,6 +206,7 @@ Sólo contienen cuentas ficticias del servidor simulado: no hay datos personales
 
 ## 8. Estado
 
-- Fase 02: **EN_REVISION**.
-- Fases 03 a 07: **BLOQUEADAS**.
+- Fase 02: **CERRADA_POSITIVA** (2026-12-17).
+- Fase 03: **AUTORIZADA** (2026-12-17).
+- Fases 04 a 07: **BLOQUEADAS**.
 - No se continúa con la fase 03 sin autorización expresa de la dirección.

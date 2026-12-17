@@ -9,8 +9,8 @@ Este directorio debe poder leerse sin el contexto de conversaciones previas. Es 
 | Fase | Objeto | Estado |
 | --- | --- | --- |
 | 01 | Inventario técnico y especificación de correspondencia visual | **CERRADA_POSITIVA** (2026-12-17) |
-| 02 | Sistema visual, componentes comunes y navegación | **EN_REVISION** (2026-12-17) |
-| 03 | Portal público, autenticación y registro | BLOQUEADA |
+| 02 | Sistema visual, componentes comunes y navegación | **CERRADA_POSITIVA** (2026-12-17) |
+| 03 | Portal público, autenticación y registro | **AUTORIZADA** (2026-12-17), en ejecución |
 | 04 | Portal académico, resumen y perfil | BLOQUEADA |
 | 05 | Formación, cursos, sesiones, recursos y evaluaciones | BLOQUEADA |
 | 06 | Validación integral y control de regresiones | BLOQUEADA |
