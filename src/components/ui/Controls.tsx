@@ -37,19 +37,26 @@ export function TabButton({
   );
 }
 
-/** Campo de formulario con ícono, 48 px de alto (CAP-06; F-A11Y-03). */
+/**
+ * Campo de formulario con ícono, 48 px de alto (CAP-06; F-A11Y-03).
+ * - `box`: borde rectangular completo (catálogo, formularios del portal).
+ * - `underline`: línea inferior de la pantalla de acceso de la referencia;
+ *   al recibir el foco la línea se engrosa y cambia a verde-900.
+ */
 export function Field({
   label,
   icon,
   hint,
   error,
   id,
+  variant = 'box',
   ...input
 }: {
   label: string;
   icon?: ReactNode;
   hint?: string;
   error?: string;
+  variant?: 'box' | 'underline';
 } & Omit<InputHTMLAttributes<HTMLInputElement>, 'className'>) {
   const autoId = useId();
   const inputId = id ?? autoId;
@@ -69,14 +76,20 @@ export function Field({
           id={inputId}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
-          className={`h-12 w-full rounded-boton border bg-white text-valor text-slate-800 placeholder:text-slate-400 focus:border-verde-900 focus:outline-none focus:ring-2 focus:ring-verde-700/30 ${
-            icon ? 'pl-12 pr-4' : 'px-4'
-          } ${error ? 'border-red-600' : 'border-slate-300'}`}
+          className={`h-12 w-full text-valor text-slate-800 placeholder:text-slate-500 focus:outline-none ${
+            variant === 'underline'
+              ? `rounded-t-md border-0 border-b-2 bg-superficie focus:border-verde-900 focus:bg-white focus:shadow-[0_2px_0_0_#1E4C45] ${
+                  error ? 'border-red-700' : 'border-slate-400'
+                }`
+              : `rounded-boton border bg-white focus:border-verde-900 focus:ring-2 focus:ring-verde-700/30 ${
+                  error ? 'border-red-600' : 'border-slate-300'
+                }`
+          } ${icon ? 'pl-12 pr-4' : 'px-4'}`}
           {...input}
         />
       </div>
       {hint ? (
-        <p id={`${inputId}-hint`} className="mt-1 text-auxiliar text-slate-500">
+        <p id={`${inputId}-hint`} className="mt-1 text-auxiliar text-slate-600">
           {hint}
         </p>
       ) : null}

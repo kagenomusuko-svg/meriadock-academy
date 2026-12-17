@@ -66,7 +66,7 @@ test.describe('Accesibilidad del marco (F-A11Y)', () => {
       return nodes
         .filter((el) => (el as HTMLElement).innerText?.trim() && el.children.length === 0)
         .map((el) => getComputedStyle(el).fontFamily)
-        .filter((f) => !f.startsWith('"EB Garamond"'));
+        .filter((f) => !/^"?EB Garamond"?(,|$)/.test(f)); // WebKit serializa sin comillas
     });
     expect(ajenos).toEqual([]);
 

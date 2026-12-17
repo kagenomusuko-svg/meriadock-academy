@@ -48,7 +48,8 @@ test.describe('Marco público (R-01, R-05; D-01, D-19)', () => {
     expect(color).toBe('rgb(30, 76, 69)');
 
     // Acciones de acceso visibles desde tableta (R-01); hamburguesa en todos los tamaños.
-    const acceder = header.getByRole('button', { name: 'Iniciar sesión' });
+    // Fase 03: el acceso es una página completa; la acción es un enlace.
+    const acceder = header.getByRole('link', { name: 'Iniciar sesión' });
     if (vw >= 640) await expect(acceder).toBeVisible();
     else await expect(acceder).toBeHidden();
     await expect(header.getByRole('button', { name: 'Abrir menú de navegación' })).toBeVisible();
@@ -70,8 +71,8 @@ test.describe('Marco público (R-01, R-05; D-01, D-19)', () => {
     expect(Math.abs(b.width - Math.min(vw * 0.72, 320))).toBeLessThanOrEqual(1);
 
     await expect(cajon.getByRole('link', { name: 'Inicio' })).toHaveAttribute('aria-current', 'page');
-    await expect(cajon.getByRole('button', { name: 'Iniciar sesión' })).toBeVisible();
-    await expect(cajon.getByRole('button', { name: 'Registrarse' })).toBeVisible();
+    await expect(cajon.getByRole('link', { name: 'Iniciar sesión' })).toBeVisible();
+    await expect(cajon.getByRole('link', { name: 'Registrarse' })).toBeVisible();
 
     // El foco no sale del cajón.
     for (let i = 0; i < 8; i++) await page.keyboard.press('Tab');
@@ -88,11 +89,19 @@ test.describe('Marco público (R-01, R-05; D-01, D-19)', () => {
     await expect(cajon).toBeHidden();
   });
 
-  test('el cajón abre el acceso existente (contrato de AuthModalProvider)', async ({ page }) => {
+  // Fase 03: el modal de AuthModalProvider se sustituyó por páginas completas.
+  test('el cajón lleva a las páginas completas de acceso y registro', async ({ page }) => {
     await page.goto('');
     await page.getByRole('button', { name: 'Abrir menú de navegación' }).click();
-    await page.getByRole('dialog', { name: 'Menú de navegación' }).getByRole('button', { name: 'Iniciar sesión' }).click();
-    await expect(page.getByRole('dialog', { name: 'Bienvenido' })).toBeVisible();
+    await page.getByRole('dialog', { name: 'Menú de navegación' }).getByRole('link', { name: 'Iniciar sesión' }).click();
+    await page.waitForURL(/\/academia\/login$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Acceso al portal' })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Abrir menú de navegación' }).click();
+    await page.getByRole('dialog', { name: 'Menú de navegación' }).getByRole('link', { name: 'Registrarse' }).click();
+    await page.waitForURL(/\/academia\/register$/);
+    await expect(page.getByRole('heading', { level: 1, name: /Crea tu cuenta/ })).toBeVisible();
   });
 
   test('pie institucional: sólo enlaces y datos reales (D-19)', async ({ page }) => {

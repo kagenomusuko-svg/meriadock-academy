@@ -62,6 +62,19 @@ samp {
   outline-color: var(--meriadock-silver);
 }
 
+/*
+ * Fondo de identidad oscuro con geometría tonal propia (CAP-06): bandas
+ * diagonales en verde-950 y verde-900 sobre verde-975.
+ */
+.fondo-identidad {
+  background-color: #0F2A26;
+  background-image:
+    linear-gradient(104deg, transparent 0 12%, rgba(23, 60, 55, 0.9) 12% 21%, transparent 21%),
+    linear-gradient(104deg, transparent 0 58%, rgba(30, 76, 69, 0.55) 58% 66%, transparent 66%),
+    linear-gradient(104deg, transparent 0 80%, rgba(23, 60, 55, 0.85) 80% 93%, transparent 93%),
+    linear-gradient(180deg, rgba(15, 42, 38, 0) 55%, rgba(10, 30, 27, 0.55) 100%);
+}
+
 /* Cajón de navegación (CAP-05). */
 @keyframes cajon-entrada {
   from { transform: translateX(-100%); }

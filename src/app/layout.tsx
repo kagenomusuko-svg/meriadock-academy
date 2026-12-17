@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { AuthModalProvider } from '@/components/AuthModalProvider';
 import { SiteFooter } from '@/components/navigation/SiteFooter';
 import { SiteHeader } from '@/components/navigation/SiteHeader';
 import '@fontsource/eb-garamond/400.css';
@@ -22,13 +21,11 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body className="bg-verde-50">
-        <AuthModalProvider>
-          <div className="flex min-h-screen flex-col">
-            <SiteHeader />
-            <div className="flex-1">{children}</div>
-            <SiteFooter />
-          </div>
-        </AuthModalProvider>
+        <div className="flex min-h-screen flex-col">
+          <SiteHeader />
+          <div className="flex-1">{children}</div>
+          <SiteFooter />
+        </div>
       </body>
     </html>
   );

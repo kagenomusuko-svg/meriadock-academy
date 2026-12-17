@@ -3,7 +3,7 @@ import { test, expect, login, CUENTAS } from './fixtures';
 
 /**
  * Capturas de validación de la implementación real (fase 02). Sólo se
- * generan con CAPTURAS=1 y en los viewports de referencia. Usan cuentas
+ * generan con CAPTURAS=02 y en los viewports de referencia. Usan cuentas
  * ficticias del servidor simulado: sin datos personales ni académicos
  * reales (D-03).
  */
@@ -11,7 +11,8 @@ const DESTINO = path.join(__dirname, '..', 'docs', 'transformacion-visual', 'cap
 const PROYECTOS = ['movil-412', 'tableta-768', 'escritorio-1440'];
 
 test.describe('Capturas de validación', () => {
-  test.skip(!process.env.CAPTURAS, 'Sólo con CAPTURAS=1');
+  // Evidencia histórica de la fase 02: sólo se regenera con CAPTURAS=02.
+  test.skip(process.env.CAPTURAS !== '02', 'Sólo con CAPTURAS=02');
 
   test.beforeEach(({}, info) => {
     test.skip(!PROYECTOS.includes(info.project.name), 'Viewport no incluido en las capturas');

@@ -1,9 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { Menu } from 'lucide-react';
-import { useAuthModal } from '@/components/AuthModalProvider';
 import { IconButton } from '@/components/ui/Button';
 import { InstitutionalLockup } from '@/components/ui/Identity';
 import { AccountMenu } from './AccountMenu';
@@ -21,7 +21,6 @@ import { usePortalSession } from './usePortalSession';
 export function SiteHeader() {
   const pathname = usePathname() ?? '/';
   const router = useRouter();
-  const { openLogin, openRegister } = useAuthModal();
   const { session, signOut } = usePortalSession();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -37,16 +36,6 @@ export function SiteHeader() {
     router.push('/');
     router.refresh();
   }, [router, signOut]);
-
-  const handleLogin = useCallback(() => {
-    setDrawerOpen(false);
-    openLogin();
-  }, [openLogin]);
-
-  const handleRegister = useCallback(() => {
-    setDrawerOpen(false);
-    openRegister();
-  }, [openRegister]);
 
   const portal = isPortalRoute(pathname);
 
@@ -69,8 +58,6 @@ export function SiteHeader() {
       pathname={pathname}
       session={session}
       onSignOut={handleSignOut}
-      onLogin={handleLogin}
-      onRegister={handleRegister}
     />
   );
 
@@ -98,20 +85,20 @@ export function SiteHeader() {
             <AccountMenu session={session} onSignOut={handleSignOut} />
           ) : session.checked ? (
             <div className="hidden items-center gap-2 sm:flex">
-              <button
-                type="button"
-                onClick={openLogin}
+              <Link
+                href="/login"
+                aria-current={pathname === '/login' ? 'page' : undefined}
                 className="inline-flex h-11 items-center rounded-boton px-4 text-etiqueta font-semibold text-verde-900 transition hover:bg-verde-50"
               >
                 Iniciar sesión
-              </button>
-              <button
-                type="button"
-                onClick={openRegister}
+              </Link>
+              <Link
+                href="/register"
+                aria-current={pathname === '/register' ? 'page' : undefined}
                 className="inline-flex h-11 items-center rounded-boton bg-verde-900 px-4 text-etiqueta font-semibold text-white shadow-boton transition hover:bg-verde-950"
               >
                 Registrarse
-              </button>
+              </Link>
             </div>
           ) : null}
           {hamburger}

@@ -7,7 +7,22 @@ export const INICIO_URL = 'https://www.meriadock.org.mx/home';
 export const CUENTAS = {
   estudiante: { email: 'estudiante@prueba.test', password: 'clave-de-prueba', iniciales: 'CP' },
   admin: { email: 'admin@prueba.test', password: 'clave-de-prueba', iniciales: 'AP' },
+  suspendida: { email: 'suspendida@prueba.test', password: 'clave-de-prueba', iniciales: 'SP' },
+  inactiva: { email: 'inactiva@prueba.test', password: 'clave-de-prueba', iniciales: 'IP' },
 } as const;
+
+export const MOCK_URL = 'http://127.0.0.1:54329';
+
+/** Solicitudes de escritura registradas por el Supabase simulado. */
+export async function registroSimulado(page: Page): Promise<Array<Record<string, any>>> {
+  const response = await page.request.get(`${MOCK_URL}/__registro`);
+  return response.json();
+}
+
+/** Correo único por prueba: los proyectos se ejecutan en paralelo. */
+export function correoUnico(prefijo: string) {
+  return `${prefijo}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@prueba.test`;
+}
 
 const sealPath = process.env.MERIADOCK_SEAL_PATH;
 const sealBody = sealPath && fs.existsSync(sealPath) ? fs.readFileSync(sealPath) : null;
@@ -33,16 +48,36 @@ export const test = base.extend({
 
 export { expect };
 
-export async function login(page: Page, cuenta: { email: string; password: string }) {
+/** Llena y envía el formulario de la página de acceso (fase 03). */
+export async function enviarAcceso(page: Page, cuenta: { email: string; password: string }) {
   await page.goto('login');
-  const dialog = page.getByRole('dialog');
-  await dialog.locator('input[type="email"]').fill(cuenta.email);
-  await dialog.locator('input[type="password"]').fill(cuenta.password);
-  await dialog.locator('button[type="submit"]').click();
+  await page.getByLabel('Correo electrónico').fill(cuenta.email);
+  await page.getByLabel('Contraseña', { exact: true }).fill(cuenta.password);
+  await page.getByRole('button', { name: 'Entrar al portal' }).click();
+}
+
+export async function login(page: Page, cuenta: { email: string; password: string }) {
+  await enviarAcceso(page, cuenta);
   await page.waitForURL(/\/academia\/dashboard$/);
   await expect(page.locator('header[data-marco="autenticado"]')).toBeVisible();
   // El avatar muestra las iniciales cuando la sesión del marco terminó de cargar.
   await expect(page.getByRole('button', { name: /^Cuenta de / })).toBeVisible();
+  // El panel termina sus consultas antes de que la prueba navegue a otra
+  // ruta: en WebKit, salir con la consulta en curso la cancela y el panel
+  // redirige a /login (observación O-03-04 del informe de la fase 03).
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.waitForLoadState('networkidle');
+}
+
+/**
+ * Espera a que la página quede estable para medirla: botones de envío ya
+ * habilitados tras la hidratación y sin transiciones en curso.
+ */
+export async function paginaEstable(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  const envios = page.locator('main button[type="submit"]');
+  for (let i = 0; i < (await envios.count()); i++) await expect(envios.nth(i)).toBeEnabled();
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
 }
 
 /** F-VIS: sin desbordamiento horizontal del documento. */

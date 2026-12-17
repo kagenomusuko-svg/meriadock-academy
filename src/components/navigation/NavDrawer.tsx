@@ -40,16 +40,12 @@ export function NavDrawer({
   pathname,
   session,
   onSignOut,
-  onLogin,
-  onRegister,
 }: {
   open: boolean;
   onClose: () => void;
   pathname: string;
   session: PortalSession;
   onSignOut: () => void;
-  onLogin: () => void;
-  onRegister: () => void;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -150,22 +146,22 @@ export function NavDrawer({
             </button>
           ) : session.checked ? (
             <>
-              <button
-                type="button"
-                onClick={onLogin}
+              <Link
+                href="/login"
+                onClick={onClose}
                 className="flex h-12 w-full items-center justify-center gap-3 rounded-lg bg-verde-900 px-6 text-[1.0625rem] font-semibold text-white transition hover:bg-verde-950"
               >
                 <LogIn aria-hidden="true" size={20} />
                 Iniciar sesión
-              </button>
-              <button
-                type="button"
-                onClick={onRegister}
+              </Link>
+              <Link
+                href="/register"
+                onClick={onClose}
                 className="flex h-12 w-full items-center justify-center gap-3 rounded-lg border-2 border-verde-900 px-6 text-[1.0625rem] font-semibold text-verde-900 transition hover:bg-verde-50"
               >
                 <UserPlus aria-hidden="true" size={20} />
                 Registrarse
-              </button>
+              </Link>
             </>
           ) : null}
         </div>

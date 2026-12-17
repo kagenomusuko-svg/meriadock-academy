@@ -114,6 +114,11 @@ test.describe('Marco autenticado (R-02, R-03; D-02, D-07)', () => {
     await login(page, CUENTAS.admin);
     for (const ruta of ['dashboard', 'profile', 'formacion', 'admin', 'admin/users', 'admin/roles', 'admin/scopes', 'admin/audit']) {
       await page.goto(ruta);
+      // Cada página termina sus consultas antes de pasar a la siguiente; en
+      // WebKit una consulta cancelada al salir dispara una redirección a
+      // /login (observación O-03-04 del informe de la fase 03).
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await page.waitForLoadState('networkidle');
       await expect(page.locator('header.site-header[data-marco="autenticado"]')).toBeVisible();
       await expect(page).toHaveURL(new RegExp(`/academia/${ruta}$`));
       await expect(page.locator('footer.site-footer')).toBeAttached();
