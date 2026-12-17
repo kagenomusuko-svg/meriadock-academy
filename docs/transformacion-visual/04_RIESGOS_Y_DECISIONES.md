@@ -73,5 +73,7 @@ Todas las decisiones quedaron resueltas por la dirección el **2026-12-17** (ins
 | 2026-12-17 | 02 | EN_REVISION | **CERRADA_POSITIVA** | Dictamen favorable de la dirección (autorización expresa) | Implementación, informe y capturas revisados; desviaciones aceptadas | Sistema visual, componentes, navegación, pie y pruebas pasan a **autoridad de implementación** | Pendientes de validación, no ejecutados: Firefox, WebKit, Supabase real o aislado |
 | 2026-12-17 | 03 | BLOQUEADA | **AUTORIZADA** (en ejecución) | Autorización expresa de la dirección (misma instrucción) | Fase 02 cerrada | — | Alcance de la fase 03 (`00_MAPA_RECTOR.md`) |
 | 2026-12-17 | 04–07 | BLOQUEADA | BLOQUEADA (sin cambio) | — | — | — | — |
+| 2026-12-17 | 03 | AUTORIZADA | **EN_REVISION** | Entrega del operador (no promueve la fase) | Implementación publicada en `main` e informe `06_INFORME_FASE_03.md` con capturas | — | Revisión y decisión de la dirección sobre el cierre; desviaciones (§5) y validación pendiente (§6) del informe |
+| 2026-12-17 | 04–07 | BLOQUEADA | BLOQUEADA (sin cambio) | — | — | — | — |
 
-Siguiente autorizado: ninguno más allá de la fase 03. Las fases 04 a 07 requieren autorización expresa.
+Siguiente autorizado: ninguno. La fase 03 está EN_REVISION; las fases 04 a 07 requieren autorización expresa.

@@ -10,7 +10,7 @@ Este directorio debe poder leerse sin el contexto de conversaciones previas. Es 
 | --- | --- | --- |
 | 01 | Inventario técnico y especificación de correspondencia visual | **CERRADA_POSITIVA** (2026-12-17) |
 | 02 | Sistema visual, componentes comunes y navegación | **CERRADA_POSITIVA** (2026-12-17) |
-| 03 | Portal público, autenticación y registro | **AUTORIZADA** (2026-12-17), en ejecución |
+| 03 | Portal público, autenticación y registro | **EN_REVISION** (2026-12-17): entrega publicada; pendiente de la decisión de la dirección |
 | 04 | Portal académico, resumen y perfil | BLOQUEADA |
 | 05 | Formación, cursos, sesiones, recursos y evaluaciones | BLOQUEADA |
 | 06 | Validación integral y control de regresiones | BLOQUEADA |
@@ -28,6 +28,7 @@ Autoridad de transición: **la dirección del proyecto**, mediante autorización
 4. [`03_PROTOCOLO_DE_VALIDACION.md`](./03_PROTOCOLO_DE_VALIDACION.md) — comprobación en móvil, tableta y escritorio; pruebas de regresión de autenticación y de flujos académicos.
 5. [`04_RIESGOS_Y_DECISIONES.md`](./04_RIESGOS_Y_DECISIONES.md) — riesgos, decisiones de la dirección (resueltas el 2026-12-17) y registro de transiciones.
 6. [`05_INFORME_FASE_02.md`](./05_INFORME_FASE_02.md) — informe de entrega de la fase 02: commits, resultados de verificación, capturas propias ([`capturas-fase-02/`](./capturas-fase-02/)) y pendientes.
+7. [`06_INFORME_FASE_03.md`](./06_INFORME_FASE_03.md) — informe de entrega de la fase 03: pantallas, contratos conservados, pruebas en Chromium, WebKit y Firefox, defectos corregidos, desviaciones, limitaciones y capturas ([`capturas-fase-03/`](./capturas-fase-03/)).
 
 ## Reglas permanentes del proyecto
 

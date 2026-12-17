@@ -56,7 +56,7 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 
 ### Fase 03 — Portal público, autenticación y registro
 
-- **Estado:** **AUTORIZADA** (2026-12-17); en ejecución.
+- **Estado:** **EN_REVISION** (2026-12-17). Entrega publicada en `main` con el informe [`06_INFORME_FASE_03.md`](./06_INFORME_FASE_03.md); la entrega no promueve la fase.
 - **Alcance autorizado:**
   1. portada pública;
   2. página completa de inicio de sesión;
