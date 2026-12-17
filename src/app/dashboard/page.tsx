@@ -1,8 +1,6 @@
 'use client';
 
 import { createClient } from '@/lib/supabase/client';
-import { Header } from '@/components/Header';
-import { Sidebar } from '@/components/Sidebar';
 import { Loading } from '@/components/Loading';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -135,9 +133,7 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <Header />
       <div className="flex">
-        <Sidebar isAdmin={isAdmin} />
         <main className="flex-1">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
             {/* Bienvenida */}

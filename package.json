@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource/eb-garamond": "^5.2.6",
@@ -19,6 +21,8 @@
     "react-dom": "^18.2.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
+    "@playwright/test": "1.63.0",
     "@types/node": "^20.4.2",
     "@types/qrcode": "^1.5.5",
     "@types/react": "^18.2.15",
@@ -26,6 +30,7 @@
     "autoprefixer": "^10.4.14",
     "eslint": "^8.45.0",
     "eslint-config-next": "^14.0.0",
+    "playwright-core": "1.63.0",
     "postcss": "^8.4.24",
     "tailwindcss": "^3.3.3",
     "typescript": "^5.1.6"

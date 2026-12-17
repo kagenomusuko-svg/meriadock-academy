@@ -10,3 +10,8 @@ dist
 .vercel
 .idea
 .vscode/*.swp
+
+# Pruebas e2e (fase 02)
+/e2e/.resultados
+/test-results
+/playwright-report

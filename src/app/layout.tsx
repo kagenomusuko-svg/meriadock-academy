@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import { AuthModalProvider } from '@/components/AuthModalProvider';
-import { Footer } from '@/components/Footer';
-import { InstitutionalHeader } from '@/components/InstitutionalHeader';
+import { SiteFooter } from '@/components/navigation/SiteFooter';
+import { SiteHeader } from '@/components/navigation/SiteHeader';
 import '@fontsource/eb-garamond/400.css';
 import '@fontsource/eb-garamond/500.css';
 import '@fontsource/eb-garamond/600.css';
 import '@fontsource/eb-garamond/700.css';
+import '@fontsource/eb-garamond/800.css';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -20,12 +21,12 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es">
-      <body className="bg-white">
+      <body className="bg-verde-50">
         <AuthModalProvider>
           <div className="flex min-h-screen flex-col">
-            <InstitutionalHeader />
+            <SiteHeader />
             <div className="flex-1">{children}</div>
-            <Footer />
+            <SiteFooter />
           </div>
         </AuthModalProvider>
       </body>

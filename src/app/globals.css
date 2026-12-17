@@ -39,24 +39,72 @@ samp {
   font-family: inherit;
 }
 
-.site-header,
+/*
+ * Marco del portal (fase 02). Las clases .site-header y .site-footer se
+ * conservan: la página del certificado las oculta para imprimir sin marco.
+ */
 .site-footer {
   background: var(--meriadock-bg);
   color: var(--meriadock-silver);
 }
 
-.site-header img {
-  max-height: 56px;
-  width: auto;
-  display: block;
-}
-
 .site-header a,
 .site-footer a {
-  transition: color 160ms ease, opacity 160ms ease;
+  transition: color 160ms ease, opacity 160ms ease, background-color 160ms ease;
+}
+
+:focus-visible {
+  outline: 3px solid #1E6B60;
+  outline-offset: 2px;
+}
+
+.site-footer :focus-visible {
+  outline-color: var(--meriadock-silver);
+}
+
+/* Cajón de navegación (CAP-05). */
+@keyframes cajon-entrada {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes velo-entrada {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.cajon-panel {
+  animation: cajon-entrada 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cajon-velo {
+  animation: velo-entrada 220ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @layer components {
+  /* Contenedor de página: margen y ancho por tamaño (§5.4, D-16). */
+  .marco {
+    @apply mx-auto w-full px-6 sm:max-w-marco-tableta sm:px-8 lg:max-w-marco-escritorio lg:px-10;
+  }
+
+  /* Separación de la retícula de tarjetas (§5.4). */
+  .reticula {
+    @apply gap-4 sm:gap-5 lg:gap-6;
+  }
+
   .btn-primary {
     @apply px-4 py-2 rounded-lg bg-institutional-dark text-institutional-light font-medium hover:opacity-90 transition;
   }

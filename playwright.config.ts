@@ -1,0 +1,72 @@
+import { defineConfig, devices } from '@playwright/test';
+
+/**
+ * Pruebas funcionales y visuales del marco del portal (fase 02, D-13).
+ * Se ejecutan contra una compilación local de producción y un Supabase
+ * simulado (e2e/mock-supabase.mjs), sin contaminar proyectos reales (D-11).
+ *
+ *   npm run test:e2e
+ *
+ * Variables opcionales:
+ *   E2E_SKIP_BUILD=1       reutiliza la compilación existente (.next).
+ *   MERIADOCK_SEAL_PATH    archivo local del sello oficial para servirlo en
+ *                          lugar de https://www.meriadock.org.mx/ac_seal.png
+ *                          cuando la red del entorno no alcanza ese dominio.
+ *   CAPTURAS=1             genera las capturas de validación en docs/.
+ */
+const MOCK_PORT = 54329;
+const APP_PORT = 3100;
+const MOCK_URL = `http://127.0.0.1:${MOCK_PORT}`;
+
+const appEnv = {
+  NEXT_PUBLIC_SUPABASE_URL: MOCK_URL,
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'clave-publica-de-prueba',
+  NEXT_PUBLIC_SITE_URL: `http://127.0.0.1:${APP_PORT}/academia`,
+  ACADEMIA_SISTEMA_VISUAL: '1',
+  NEXT_TELEMETRY_DISABLED: '1',
+};
+
+const build = process.env.E2E_SKIP_BUILD ? '' : 'npx next build && ';
+
+export default defineConfig({
+  testDir: './e2e',
+  outputDir: './e2e/.resultados',
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: 0,
+  workers: process.env.CI ? 2 : 4,
+  reporter: [['list']],
+  timeout: 45_000,
+  use: {
+    baseURL: `http://127.0.0.1:${APP_PORT}/academia/`,
+    trace: 'off',
+    screenshot: 'off',
+    locale: 'es-MX',
+    timezoneId: 'America/Mexico_City',
+  },
+  projects: [
+    { name: 'movil-412', use: { ...devices['Desktop Chrome'], viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true } },
+    { name: 'movil-360', use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true } },
+    { name: 'movil-320', use: { ...devices['Desktop Chrome'], viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true } },
+    { name: 'tableta-768', use: { ...devices['Desktop Chrome'], viewport: { width: 768, height: 1024 } } },
+    { name: 'escritorio-1024', use: { ...devices['Desktop Chrome'], viewport: { width: 1024, height: 768 } } },
+    { name: 'escritorio-1440', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    { name: 'escritorio-1920', use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } } },
+  ],
+  webServer: [
+    {
+      command: `node e2e/mock-supabase.mjs`,
+      url: `${MOCK_URL}/__salud`,
+      env: { MOCK_SUPABASE_PORT: String(MOCK_PORT) },
+      reuseExistingServer: !process.env.CI,
+      timeout: 20_000,
+    },
+    {
+      command: `${build}npx next start -p ${APP_PORT} -H 127.0.0.1`,
+      url: `http://127.0.0.1:${APP_PORT}/academia/sistema-visual`,
+      env: appEnv,
+      reuseExistingServer: !process.env.CI,
+      timeout: 300_000,
+    },
+  ],
+});
