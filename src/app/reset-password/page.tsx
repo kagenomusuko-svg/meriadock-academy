@@ -38,6 +38,11 @@ import { AuthCard, AuthLayout } from '@/components/ui/PublicShell';
  * otra pestaña invalida el estado de la página y obliga a verificar de
  * nuevo.
  */
+/** Reintentos (y espera entre ellos) cuando la verificación contradice el
+ * último cambio de sesión anunciado; agotados, prevalece la verificación. */
+const REINTENTOS_DE_CONTRASTE = 8;
+const ESPERA_DE_CONTRASTE_MS = 250;
+
 export default function ResetPasswordPage() {
   const router = useRouter();
   const [password, setPassword] = useState('');
@@ -59,8 +64,13 @@ export default function ResetPasswordPage() {
   // Mientras se concluye la recuperación, el cierre propio no invalida.
   const concluyendo = useRef(false);
 
-  // Cambio de sesión recibido mientras se verificaba: se atiende al terminar.
-  const eventoPendiente = useRef<{ tipo: 'SIGNED_IN' | 'SIGNED_OUT'; id: string | null } | null>(null);
+  // Último cambio de sesión anunciado (en esta pestaña o desde otra) y
+  // reintentos de verificación que ha motivado. El aviso de otra pestaña
+  // puede llegar antes de que el almacenamiento compartido lo refleje (en
+  // Firefox la cookie se propaga entre procesos de forma asíncrona): una
+  // verificación que lo contradice se repite tras una breve espera.
+  const ultimoEvento = useRef<{ tipo: 'SIGNED_IN' | 'SIGNED_OUT'; id: string | null } | null>(null);
+  const reintentos = useRef(0);
 
   // Suscripción única a los eventos de Supabase Auth (también los que llegan
   // de otras pestañas), activa antes de la primera verificación.
@@ -85,10 +95,10 @@ export default function ResetPasswordPage() {
       }
       if (concluyendo.current || (evento !== 'SIGNED_IN' && evento !== 'SIGNED_OUT')) return;
       const id = identificadorDeSesion(session);
-      if (estado.current === 'checking') {
-        eventoPendiente.current = { tipo: evento, id };
-        return;
-      }
+      ultimoEvento.current = { tipo: evento, id };
+      reintentos.current = 0;
+      // La verificación en curso lo contrasta al terminar.
+      if (estado.current === 'checking') return;
       // Cambio de sesión tras la verificación (p. ej. cierre o acceso en
       // otra pestaña): el estado mostrado ya no corresponde; se verifica
       // de nuevo y se descartan los datos escritos.
@@ -108,8 +118,8 @@ export default function ResetPasswordPage() {
   useEffect(() => {
     let active = true;
     if (conError.current === null) conError.current = enlaceConError(window.location.href);
+    let espera: ReturnType<typeof setTimeout> | undefined;
     estado.current = 'checking';
-    eventoPendiente.current = null;
     setLinkState('checking');
     const supabase = createClient();
     verificarEnlace(supabase, {
@@ -126,12 +136,20 @@ export default function ResetPasswordPage() {
           if (!active) return;
           id = identificadorDeSesion(session);
         }
-        // Un cierre o un acceso con otra sesión llegó durante la
-        // verificación y el resultado puede haberlo precedido: se repite.
-        const pendiente = eventoPendiente.current;
-        eventoPendiente.current = null;
-        if (pendiente && ((pendiente.tipo === 'SIGNED_OUT' && id !== null) || (pendiente.tipo === 'SIGNED_IN' && pendiente.id !== id))) {
-          setIntento((n) => n + 1);
+        // El resultado debe corresponder al último cambio de sesión
+        // anunciado: tras un cierre, ninguna sesión; tras un acceso, esa
+        // sesión. Si lo contradice (el aviso llegó durante la verificación
+        // o antes que el almacenamiento), se verifica de nuevo.
+        const ultimo = ultimoEvento.current;
+        const conSesion = resultado === 'recuperacion' || resultado === 'sesion-ordinaria';
+        const contradice =
+          ultimo !== null &&
+          !conError.current &&
+          (resultado === 'invalido' || conSesion) &&
+          (ultimo.tipo === 'SIGNED_OUT' ? conSesion : !conSesion || id !== ultimo.id);
+        if (contradice && reintentos.current < REINTENTOS_DE_CONTRASTE) {
+          reintentos.current += 1;
+          espera = setTimeout(() => setIntento((n) => n + 1), ESPERA_DE_CONTRASTE_MS);
           return;
         }
         sesionVerificada.current = id;
@@ -146,6 +164,7 @@ export default function ResetPasswordPage() {
       });
     return () => {
       active = false;
+      if (espera) clearTimeout(espera);
     };
   }, [intento]);
 

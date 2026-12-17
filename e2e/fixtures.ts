@@ -21,6 +21,18 @@ export async function registroSimulado(page: Page): Promise<Array<Record<string,
 }
 
 /**
+ * Espera a que React haya hidratado el elemento (tiene ya sus propiedades
+ * de React). `networkidle` no lo garantiza: en Firefox, con carga, un envío
+ * hecho antes de la hidratación se perdía.
+ */
+export async function esperarHidratacion(page: Page, selector: string) {
+  await page.waitForFunction((sel) => {
+    const el = document.querySelector(sel);
+    return Boolean(el && Object.keys(el).some((k) => k.startsWith('__reactProps')));
+  }, selector);
+}
+
+/**
  * Ampliación correctiva 01: solicita un enlace de recuperación (flujo PKCE)
  * y devuelve la dirección que llevaría el correo. La solicitud se
  * identifica por el reto PKCE derivado del verificador que este navegador
@@ -29,10 +41,18 @@ export async function registroSimulado(page: Page): Promise<Array<Record<string,
 export async function solicitarEnlace(page: Page, email: string) {
   await page.goto('forgot-password');
   // El formulario se envía con JavaScript: se espera a la hidratación.
-  await page.waitForLoadState('networkidle');
+  await esperarHidratacion(page, 'main form');
   await page.getByLabel('Correo electrónico').fill(email);
-  await page.getByRole('button', { name: 'Enviar enlace de recuperación' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Revisa tu correo' })).toBeVisible();
+  // En Firefox, con carga, un clic sobre el botón recién habilitado no
+  // llegó a enviar el formulario (ni «Enviando…» ni error). Se repite sólo
+  // si el botón sigue habilitado: con la solicitud en curso está
+  // deshabilitado y no se duplica.
+  const enviar = page.getByRole('button', { name: 'Enviar enlace de recuperación' });
+  const enviado = page.getByRole('heading', { level: 1, name: 'Revisa tu correo' });
+  await expect(async () => {
+    if (await enviar.isEnabled().catch(() => false)) await enviar.click({ timeout: 1000 });
+    await expect(enviado).toBeVisible({ timeout: 2500 });
+  }).toPass({ timeout: 15_000 });
   const cookie = (await page.context().cookies()).find((c) => /^sb-.+-auth-token-code-verifier$/.test(c.name));
   expect(cookie, 'verificador PKCE guardado').toBeTruthy();
   const verificador = String(JSON.parse(decodeURIComponent(cookie!.value))).split('/')[0];
@@ -77,6 +97,7 @@ export { expect };
 /** Llena y envía el formulario de la página de acceso (fase 03). */
 export async function enviarAcceso(page: Page, cuenta: { email: string; password: string }) {
   await page.goto('login');
+  await esperarHidratacion(page, 'main form');
   await page.getByLabel('Correo electrónico').fill(cuenta.email);
   await page.getByLabel('Contraseña', { exact: true }).fill(cuenta.password);
   await page.getByRole('button', { name: 'Entrar al portal' }).click();
