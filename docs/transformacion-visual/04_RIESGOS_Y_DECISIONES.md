@@ -79,4 +79,8 @@ Todas las decisiones quedaron resueltas por la dirección el **2026-12-17** (ins
 | 2026-12-17 | 03 | EN_REVISION — Ampliación correctiva 01 | EN_REVISION — Ampliación correctiva 01 (sin cambio) | Entrega del operador (no promueve la fase) | Correcciones publicadas en `main` e informe `07_AMPLIACION_CORRECTIVA_01_FASE_03.md` | — | Revisión y decisión de la dirección sobre el cierre; dependencias del servicio real (§5 del informe 07) |
 | 2026-12-17 | 04–07 | BLOQUEADA | BLOQUEADA (sin cambio) | — | — | — | — |
 
-Siguiente autorizado: ninguno. La fase 03 está EN_REVISION — Ampliación correctiva 01; las fases 04 a 07 requieren autorización expresa.
+| 2026-12-17 | 03 | EN_REVISION — Ampliación correctiva 01 | **CERRADA_POSITIVA** | Dictamen favorable de la dirección (autorización expresa, instrucción «Cierre de la fase 03 y autorización de la fase 04», sobre `91cd3da`) | Implementación visual y correcciones de la ampliación correctiva 01 revisadas; desviaciones visuales aceptadas | Pantallas públicas y de autenticación, tratamiento del cierre de sesión, del alta, del perfil y del enlace de recuperación, formularios POST y contacto centralizado pasan a **autoridad de implementación** | Pendientes de validación con el servicio real (D-AC01-01 a D-AC01-09), trasladados a la fase 06; O-03-04 en las fases 04 y 05 |
+| 2026-12-17 | 04 | BLOQUEADA | **AUTORIZADA** (en ejecución) | Autorización expresa de la dirección (misma instrucción) | Fase 03 cerrada | — | Alcance de la fase 04 (`00_MAPA_RECTOR.md`), O-03-04 y ajuste de integración de las redirecciones |
+| 2026-12-17 | 05–07 | BLOQUEADA | BLOQUEADA (sin cambio) | — | — | — | — |
+
+Siguiente autorizado: fase 04 (en ejecución). Las fases 05 a 07 requieren autorización expresa.

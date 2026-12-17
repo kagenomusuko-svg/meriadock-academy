@@ -56,7 +56,7 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 
 ### Fase 03 — Portal público, autenticación y registro
 
-- **Estado:** **EN_REVISION — Ampliación correctiva 01** (2026-12-17). Entrega publicada en `main` con el informe [`06_INFORME_FASE_03.md`](./06_INFORME_FASE_03.md). La revisión de la dirección sobre `7237600` fue favorable en lo visual y autorizó sólo correcciones de cierre de sesión, alta y perfil, recuperación de contraseña, contacto y documentación; su informe es [`07_AMPLIACION_CORRECTIVA_01_FASE_03.md`](./07_AMPLIACION_CORRECTIVA_01_FASE_03.md). La entrega no promueve la fase.
+- **Estado:** **CERRADA_POSITIVA** (2026-12-17, dictamen favorable de la dirección sobre `91cd3da`, instrucción «Cierre de la fase 03 y autorización de la fase 04»). Informes: [`06_INFORME_FASE_03.md`](./06_INFORME_FASE_03.md) y [`07_AMPLIACION_CORRECTIVA_01_FASE_03.md`](./07_AMPLIACION_CORRECTIVA_01_FASE_03.md). Se aprobaron la implementación visual, las correcciones de la ampliación correctiva 01 y las desviaciones visuales. **Se conservan expresamente los pendientes de validación con el servicio real** (D-AC01-01 a D-AC01-09): las pruebas aprobadas se ejecutaron contra el simulador y no acreditan por sí mismas la configuración efectiva de Supabase.
 - **Alcance autorizado:**
   1. portada pública;
   2. página completa de inicio de sesión;
@@ -82,7 +82,14 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 
 ### Fase 04 — Portal académico, resumen y perfil
 
-- **Estado:** BLOQUEADA.
+- **Estado:** **AUTORIZADA** (en ejecución) desde el 2026-12-17 (instrucción «Cierre de la fase 03 y autorización de la fase 04»).
+- **Indicaciones de la autorización:**
+  - el sistema visual de la fase 02 y las capturas de referencia conservan su autoridad; sin nueva propuesta estética ni dashboard administrativo convencional;
+  - resumen académico conforme a CAP-02: antetítulo institucional, fecha, gran tarjeta con antetítulo «Portal académico», título «Resumen académico», identificación del estudiante, descripción y acciones hacia funciones existentes; cuatro indicadores de D-08 (2 × 2 en móvil y tableta, 4 en una fila en escritorio); tarjetas complementarias sólo con datos con fuente efectiva; un error de consulta no se presenta como cero ni como ausencia de registros;
+  - indicadores con funciones de lectura y agregación en `src/lib/formation/server.ts`, sin consultas redundantes por programa, sin claves privilegiadas, sin migraciones, RPC nuevas ni cambios de esquema; trazabilidad documentada (fuente, criterio, consultas, duplicidades, errores, vacíos, paginación y límites);
+  - perfil conforme a CAP-04, CAP-01 y CAP-08: credencial (sin matrícula, sin QR, sin mostrar el UUID como identificador), ficha «Datos registrados» y edición con el contrato vigente, comprobando el resultado;
+  - administración según D-09: marco y componentes comunes sin transformación funcional; la ocultación de entradas no sustituye la autorización efectiva;
+  - **ajuste de integración autorizado** (commit diferenciado): registro sin sesión → acceso con aviso; registro con sesión → resumen académico; con perfil no confirmado → resumen con aviso y acceso a «Mi perfil»; restablecimiento satisfactorio → confirmación y conclusión explícita de la sesión de recuperación con el cierre comprobado de la ampliación correctiva 01, sin afirmar un cierre remoto no confirmado; la evidencia de recuperación no se reutiliza y los cambios de sesión invalidan el estado obsoleto de la página.
 - **Alcance:** pantalla de resumen académico (actual `dashboard`) con gran tarjeta institucional, cuadrícula de indicadores y tarjetas informativas; perfil con tarjeta de identificación institucional y formulario; aplicación del sistema visual a administración.
 - **Productos:** resumen y perfil conformes; indicadores calculados exclusivamente con datos existentes (véase §6 de `02_CORRESPONDENCIA_VISUAL.md`).
 - **Prohibido:** indicadores, matrículas, calendarios o avisos sin fuente de datos real; cambios de permisos, roles o ámbitos.
@@ -110,6 +117,7 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 - **Prohibido:** corregir en esta fase defectos de diseño mayores sin reabrir la fase de origen con autorización.
 - **Criterios de revisión:** todos los criterios F-* y R-* aplicables.
 - **Dependencias:** fases 02–05 cerradas; decisión D-11 (resuelta el 2026-12-17: preferencia por entorno aislado; sin contaminar producción).
+- **Preparación previa a `e2e/servicio-real.spec.ts` (instrucción del 2026-12-17, §IX):** configuración de pruebas independiente de la del simulador; verificar expresamente que el proyecto no es el de producción, que los enlaces de recuperación de un solo uso no se reutilizan entre los once proyectos de Playwright, que los perfiles persistentes de navegador no se comparten concurrentemente y que no se exponen credenciales, cookies ni tokens en informes o capturas. La activación de una variable de entorno no garantiza por sí sola el aislamiento. Sin ejecución contra producción ni infraestructura adicional sin autorización.
 - **Pendientes de validación con el servicio real (ampliación correctiva 01 de la fase 03, §5 de su informe):** autenticación real, confirmación por correo, recuperación de contraseña (enlace real, evento `PASSWORD_RECOVERY`, reclamación `amr`), políticas RLS de `user_profiles` y conteo de filas de PostgREST en la actualización del perfil.
 - **Condición de cierre:** autorización expresa de la dirección. **No podrá cerrarse positivamente** sin resolver o comprobar expresamente la autenticación real, la confirmación por correo, la recuperación de contraseña y las políticas RLS.
 

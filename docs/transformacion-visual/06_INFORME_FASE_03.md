@@ -1,9 +1,9 @@
 # Informe de entrega — Fase 03: Portal público, autenticación y registro
 
-- **Estado de la fase:** **EN_REVISION — Ampliación correctiva 01** (revisión de la dirección sobre `7237600`). Las correcciones, pruebas y dependencias de esa ampliación están en [`07_AMPLIACION_CORRECTIVA_01_FASE_03.md`](./07_AMPLIACION_CORRECTIVA_01_FASE_03.md). Este informe conserva los resultados históricos de la entrega; sólo se precisaron las observaciones de la §6. La entrega del operador no promueve la fase; el cierre corresponde a la dirección.
+- **Estado de la fase:** **CERRADA_POSITIVA** (2026-12-17, dictamen favorable de la dirección sobre `91cd3da`). Antes: EN_REVISION — Ampliación correctiva 01 (revisión de la dirección sobre `7237600`). Las correcciones, pruebas y dependencias de esa ampliación están en [`07_AMPLIACION_CORRECTIVA_01_FASE_03.md`](./07_AMPLIACION_CORRECTIVA_01_FASE_03.md). Este informe conserva los resultados históricos de la entrega; sólo se precisaron las observaciones de la §6. La entrega del operador no promueve la fase; el cierre corresponde a la dirección.
 - **Autorización:** instrucción de la dirección del 2026-12-17 («Cierre de la fase 02 y autorización de la fase 03»).
 - **Rama:** `main`, sin ramas auxiliares ni pull requests. `main` coincidía con `origin/main` (`1bded0b`) antes de publicar.
-- **Fases 04 a 07:** BLOQUEADAS. No se inició ningún trabajo de la fase 04.
+- **Fases 04 a 07 (al entregar):** BLOQUEADAS. No se inició ningún trabajo de la fase 04 en esta entrega.
 
 ## 1. Commits de la fase
 

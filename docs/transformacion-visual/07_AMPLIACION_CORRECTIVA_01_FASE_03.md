@@ -1,8 +1,8 @@
 # Fase 03 — Ampliación correctiva 01
 
-- **Estado de la fase 03:** **EN_REVISION — Ampliación correctiva 01.** Esta entrega no promueve la fase; el cierre definitivo corresponde a la dirección.
+- **Estado de la fase 03:** **CERRADA_POSITIVA** (2026-12-17, dictamen favorable de la dirección sobre `91cd3da`). Al entregar: EN_REVISION — Ampliación correctiva 01. Los pendientes de validación con el servicio real (§5) se conservan: las pruebas aprobadas corresponden al simulador.
 - **Instrucción:** «Revisión de la fase 03 — Ampliación correctiva 01», sobre el commit `7237600`. La revisión visual fue favorable y las desviaciones de la §5 del informe [`06_INFORME_FASE_03.md`](./06_INFORME_FASE_03.md) se aceptaron. Se autorizaron sólo las correcciones enumeradas en la instrucción.
-- **Fases 04 a 07:** BLOQUEADAS. No se inició ningún trabajo de la fase 04.
+- **Fases 04 a 07 (al entregar):** BLOQUEADAS. No se inició ningún trabajo de la fase 04 en esta entrega.
 - **Rama:** `main`, sin ramas auxiliares ni pull requests. Antes de intervenir, `main` coincidía con `origin/main` (`7237600`).
 - **Sin cambios en:**
   - Supabase: esquema, funciones, triggers, políticas RLS, migraciones y configuración;
