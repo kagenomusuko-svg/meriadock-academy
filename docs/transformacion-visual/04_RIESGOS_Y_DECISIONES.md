@@ -68,5 +68,6 @@ Todas las decisiones quedaron resueltas por la dirección el **2026-12-17** (ins
 | 2026-12-17 | 01 | EN_REVISION | **CERRADA_POSITIVA** | Autorización expresa de la dirección (instrucción del 2026-12-17, sobre el commit `288ee78`) | Entrega y suplemento revisados; decisiones D-00 a D-22 resueltas e incorporadas a los documentos | Mapa rector, inventario, correspondencia y especificación visual, protocolo y registro de decisiones pasan a **especificación aprobada** | Ninguno de la fase 01 |
 | 2026-12-17 | 02 | BLOQUEADA | **AUTORIZADA** (en ejecución) | Autorización expresa de la dirección (misma instrucción) | Fase 01 cerrada | — | Alcance de la fase 02 (`00_MAPA_RECTOR.md`) |
 | 2026-12-17 | 03–07 | BLOQUEADA | BLOQUEADA (sin cambio) | — | — | — | — |
+| 2026-12-17 | 02 | AUTORIZADA | **EN_REVISION** | Entrega del operador (no promueve la fase) | Implementación publicada en `main` (`e87b228`) e informe `05_INFORME_FASE_02.md` | — | Revisión y decisión de la dirección sobre el cierre; pendientes del informe, §7 |
 
-Siguiente autorizado: ninguno más allá de la fase 02. Las fases 03 a 07 requieren autorización expresa.
+Siguiente autorizado: ninguno. La fase 02 queda EN_REVISION y su cierre corresponde a la dirección. Las fases 03 a 07 requieren autorización expresa.

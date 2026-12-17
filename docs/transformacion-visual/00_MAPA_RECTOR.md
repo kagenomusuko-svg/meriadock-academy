@@ -32,7 +32,7 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 
 ### Fase 02 — Sistema visual, componentes comunes y navegación
 
-- **Estado:** **AUTORIZADA** (2026-12-17); en ejecución.
+- **Estado:** **EN_REVISION** (2026-12-17). Entrega e informe: `05_INFORME_FASE_02.md`.
 - **Alcance autorizado:**
   1. resincronización independiente del lockfile;
   2. fichas cromáticas y tipográficas;
@@ -110,17 +110,20 @@ Leyenda: **M** = modificación prevista; **N** = archivo nuevo previsto; **L** =
 | `tailwind.config.js` | M | Fichas de color (variantes tonales de `#1E4C45`, plata, grises), escala tipográfica, radios, sombras. |
 | `src/app/globals.css` | M | Variables CSS, capas de componentes (`btn-*`, `input-field`, `label-field`, tarjetas), fondo claro operativo. Conservar las clases `.site-header` y `.site-footer` (dependencia del certificado). |
 | `src/app/layout.tsx` | M | Separar marco público y marco autenticado sin romper `AuthModalProvider`. |
-| `src/components/InstitutionalHeader.tsx` | M | Encabezado público flotante y encabezado autenticado con hamburguesa y avatar. |
-| `src/components/Footer.tsx` | M | Composición del pie conforme a la referencia; sello circular enlazado a `/home`. |
+| `src/components/InstitutionalHeader.tsx` | R | Consolidado en `src/components/navigation/SiteHeader.tsx` (D-05): encabezado público flotante y encabezado autenticado con hamburguesa y avatar. |
+| `src/components/Footer.tsx` | R | Consolidado en `src/components/navigation/SiteFooter.tsx` (D-05): pie conforme a la referencia; sello circular enlazado a `/home`. |
 | `src/components/Sidebar.tsx` | R | Sustituido por el cajón de navegación (D-02: patrón de la referencia también en escritorio). Sus entradas de administración pasan al cajón con el mismo criterio de rol. |
 | `src/components/Header.tsx` | R | Componente residual que devuelve `null`; retiro aprobado (D-06). |
 | `src/app/dashboard/page.tsx`, `src/app/profile/page.tsx`, `src/app/admin/**/page.tsx` | M mínima | Sólo retirar las importaciones y usos de `Header` y `Sidebar` (ajuste imprescindible); su contenido es de la fase 04. |
 | `package-lock.json` | M | Resincronización en commit separado (D-14). |
 | `package.json`, `package-lock.json` | M | Playwright para pruebas (D-13). |
 | `playwright.config.ts`, `e2e/*` | N | Pruebas funcionales y visuales (D-13). |
-| `src/components/Loading.tsx`, `EmptyState.tsx`, `ErrorAlert.tsx` | M | Estados comunes conformes al sistema. |
+| `src/components/Loading.tsx`, `EmptyState.tsx`, `ErrorAlert.tsx` | M | Reexportan los estados comunes de `src/components/ui/States.tsx`. |
+| `src/lib/institucional.ts` | N | Datos y enlaces institucionales reales del marco (D-19). |
+| `src/app/sistema-visual/*` | N | Catálogo interno de componentes; 404 salvo `ACADEMIA_SISTEMA_VISUAL=1`. |
+| `.gitignore` | M | Resultados de pruebas. |
 | `src/components/ui/*` | N | Componentes comunes de §5.5 de la especificación (D-05). |
-| `src/components/navigation/*` | N | Menú móvil, avatar por iniciales, enlaces de navegación. |
+| `src/components/navigation/*` | N | Encabezados, cajón, menú de cuenta con avatar por iniciales, pie y sesión del marco. |
 
 ### Fase 03
 

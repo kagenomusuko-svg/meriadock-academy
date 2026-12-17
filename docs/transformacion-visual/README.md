@@ -9,7 +9,7 @@ Este directorio debe poder leerse sin el contexto de conversaciones previas. Es 
 | Fase | Objeto | Estado |
 | --- | --- | --- |
 | 01 | Inventario técnico y especificación de correspondencia visual | **CERRADA_POSITIVA** (2026-12-17) |
-| 02 | Sistema visual, componentes comunes y navegación | **AUTORIZADA** (2026-12-17), en ejecución |
+| 02 | Sistema visual, componentes comunes y navegación | **EN_REVISION** (2026-12-17) |
 | 03 | Portal público, autenticación y registro | BLOQUEADA |
 | 04 | Portal académico, resumen y perfil | BLOQUEADA |
 | 05 | Formación, cursos, sesiones, recursos y evaluaciones | BLOQUEADA |
@@ -27,6 +27,7 @@ Autoridad de transición: **la dirección del proyecto**, mediante autorización
 3. [`02_CORRESPONDENCIA_VISUAL.md`](./02_CORRESPONDENCIA_VISUAL.md) — registro de capturas, matriz de correspondencia, diferencias visuales y funcionales, especificación visual y criterios verificables de fidelidad.
 4. [`03_PROTOCOLO_DE_VALIDACION.md`](./03_PROTOCOLO_DE_VALIDACION.md) — comprobación en móvil, tableta y escritorio; pruebas de regresión de autenticación y de flujos académicos.
 5. [`04_RIESGOS_Y_DECISIONES.md`](./04_RIESGOS_Y_DECISIONES.md) — riesgos, decisiones de la dirección (resueltas el 2026-12-17) y registro de transiciones.
+6. [`05_INFORME_FASE_02.md`](./05_INFORME_FASE_02.md) — informe de entrega de la fase 02: commits, resultados de verificación, capturas propias ([`capturas-fase-02/`](./capturas-fase-02/)) y pendientes.
 
 ## Reglas permanentes del proyecto
 
