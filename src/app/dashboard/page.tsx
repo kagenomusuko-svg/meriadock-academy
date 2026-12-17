@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { UserRole, UserStatus, UserProfile } from '@/types';
 import { getMyRoles, getMyAccountStatus } from '@/lib/authorization';
+import { AvisoAlta } from '@/components/portal/AvisoAlta';
 import {
   Calendar,
   Users,
@@ -65,6 +66,13 @@ export default function DashboardPage() {
   const [status, setStatus] = useState<UserStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [alta, setAlta] = useState<{ perfilPendiente: boolean } | null>(null);
+
+  useEffect(() => {
+    // Aviso posterior al alta con sesión (RegisterForm).
+    const parametros = new URLSearchParams(window.location.search);
+    if (parametros.get('registro') === '1') setAlta({ perfilPendiente: parametros.get('perfil') === 'pendiente' });
+  }, []);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -136,6 +144,12 @@ export default function DashboardPage() {
       <div className="flex">
         <main className="flex-1">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            {alta ? (
+              <div className="mb-8">
+                <AvisoAlta perfilPendiente={alta.perfilPendiente} />
+              </div>
+            ) : null}
+
             {/* Bienvenida */}
             <div className="mb-12">
               <h1 className="text-4xl font-bold text-gray-900 mb-2">

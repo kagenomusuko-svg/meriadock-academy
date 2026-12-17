@@ -104,7 +104,13 @@ test.describe('Registro (F-REG)', () => {
     const alta = registro.find((r) => r.tipo === 'alta' && r.email === email);
     expect(alta?.data).toEqual({ first_name: 'Persona', last_name: 'De Prueba' });
     const perfil = registro.find(
-      (r) => r.tipo === 'escritura' && r.tabla === 'user_profiles' && r.metodo === 'PATCH' && r.en >= alta!.en,
+      // Escritura de esta alta (por su identificador): las pruebas corren en paralelo.
+      (r) =>
+        r.tipo === 'escritura' &&
+        r.tabla === 'user_profiles' &&
+        r.metodo === 'PATCH' &&
+        r.en >= alta!.en &&
+        String(r.filtro).includes(`user_id=eq.${alta!.id}`),
     );
     expect(perfil?.cuerpo).toEqual({ first_name: 'Persona', last_name: 'De Prueba' });
     expect(perfil?.filtro).toContain('user_id=eq.');
@@ -204,6 +210,8 @@ test.describe('Recuperación y restablecimiento (F-REC)', () => {
     expect(
       registro.some((r) => r.tipo === 'cambio-de-contrasena' && r.email === CUENTAS.estudiante.email && r.en >= antes - 1000 && r.longitud === 11),
     ).toBe(true);
+    // Fase 04: la sesión de recuperación se cierra antes de volver al acceso.
+    await expect(page.getByText('La sesión de recuperación se cerró.', { exact: false })).toBeVisible();
     await page.waitForURL(/\/academia\/login$/, { timeout: 10_000 });
   });
 });

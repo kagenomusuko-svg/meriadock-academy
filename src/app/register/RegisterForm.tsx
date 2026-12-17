@@ -92,9 +92,11 @@ export function RegisterForm() {
       }
 
       if (data.session) {
-        // Cuenta activa con sesión iniciada. Si no se comprobó la
-        // actualización del perfil, el acceso lo indica.
-        router.push(perfil === 'guardado' ? '/login?registro=1' : '/login?registro=1&perfil=pendiente');
+        // Cuenta activa con sesión iniciada: se entra al resumen académico
+        // sin volver a pedir las credenciales (fase 04, ajuste de
+        // integración). Si no se comprobó la actualización del perfil, el
+        // resumen lo indica con acceso a «Mi perfil».
+        router.push(perfil === 'guardado' ? '/dashboard?registro=1' : '/dashboard?registro=1&perfil=pendiente');
       } else {
         // Sin sesión: no se afirma que la cuenta exista ni que el perfil se
         // haya guardado; depende de la confirmación por correo.

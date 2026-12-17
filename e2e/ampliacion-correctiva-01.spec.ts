@@ -1,6 +1,10 @@
 import type { Page, Route } from '@playwright/test';
 import {
   CUENTAS,
+  abrirMenuYCerrar,
+  cierresRegistrados,
+  sesionGuardada,
+  vencerSesionGuardada,
   MOCK_URL,
   correoUnico,
   enviarAcceso,
@@ -21,39 +25,6 @@ import {
 
 const LOGOUT = /127\.0\.0\.1:54329\/auth\/v1\/logout/;
 const CANJE = /127\.0\.0\.1:54329\/auth\/v1\/token\?grant_type=pkce/;
-
-async function abrirMenuYCerrar(page: Page, timeout?: number) {
-  const menu = page.locator('#menu-cuenta');
-  if (!(await menu.isVisible())) await page.getByRole('button', { name: /^Cuenta de / }).click({ timeout });
-  await menu.getByRole('button', { name: 'Cerrar sesión' }).click({ timeout });
-}
-
-/** Marca como vencida la sesión guardada en la cookie del navegador. */
-async function vencerSesionGuardada(page: Page) {
-  await page.evaluate(() => {
-    const cookies = Object.fromEntries(
-      document.cookie.split('; ').map((c) => [c.slice(0, c.indexOf('=')), c.slice(c.indexOf('=') + 1)]),
-    );
-    const nombre = Object.keys(cookies).find((n) => /^sb-.+-auth-token$/.test(n));
-    if (!nombre) throw new Error('No se encontró la cookie de sesión sin fragmentar.');
-    const sesion = JSON.parse(decodeURIComponent(cookies[nombre]));
-    sesion.expires_at = Math.floor(Date.now() / 1000) - 120;
-    document.cookie = `${nombre}=${encodeURIComponent(JSON.stringify(sesion))}; path=/; max-age=31536000; samesite=lax`;
-  });
-}
-
-/** Identificador de la sesión guardada en este navegador (reclamación session_id). */
-async function sesionGuardada(page: Page): Promise<string> {
-  const cookie = (await page.context().cookies()).find((c) => /^sb-.+-auth-token$/.test(c.name));
-  if (!cookie) throw new Error('No se encontró la cookie de sesión sin fragmentar.');
-  const token = JSON.parse(decodeURIComponent(cookie.value)).access_token as string;
-  return JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString()).session_id;
-}
-
-/** Cierres que el servidor simulado recibió para esa sesión (las pruebas corren en paralelo). */
-async function cierresRegistrados(page: Page, sesion: string) {
-  return (await registroSimulado(page)).filter((r) => r.tipo === 'cierre' && r.sesion === sesion);
-}
 
 test.describe('AC-01 §1 · Cierre de sesión con resultado comprobado', () => {
   test('cierre exitoso: el servidor lo registra y no queda sesión', async ({ page }) => {
@@ -166,7 +137,13 @@ async function escrituraDePerfil(page: Page, email: string) {
   const alta = registro.find((r) => r.tipo === 'alta' && r.email === email);
   expect(alta?.data).toEqual({ first_name: 'Persona', last_name: 'De Prueba' });
   return registro.find(
-    (r) => r.tipo === 'escritura' && r.tabla === 'user_profiles' && r.metodo === 'PATCH' && r.en >= alta!.en,
+    // Escritura de esta alta (por su identificador): las pruebas corren en paralelo.
+    (r) =>
+      r.tipo === 'escritura' &&
+      r.tabla === 'user_profiles' &&
+      r.metodo === 'PATCH' &&
+      r.en >= alta!.en &&
+      String(r.filtro).includes(`user_id=eq.${alta!.id}`),
   );
 }
 
@@ -174,8 +151,11 @@ test.describe('AC-01 §2 · Alta y actualización del perfil', () => {
   test('alta con sesión: perfil actualizado y comprobado', async ({ page }) => {
     const email = correoUnico('sesion-alta');
     await llenarAlta(page, email);
-    await page.waitForURL(/\/academia\/login\?registro=1$/);
-    await expect(page.getByText('Cuenta creada')).toBeVisible();
+    // Fase 04 (ajuste de integración): con sesión se entra al resumen
+    // académico sin volver a pedir las credenciales.
+    await page.waitForURL(/\/academia\/dashboard\?registro=1$/);
+    await expect(page.getByRole('status').filter({ hasText: 'Cuenta creada' })).toBeVisible();
+    await expect(page.locator('input[type="password"]')).toHaveCount(0);
     await expect(page.getByText(/No fue posible confirmar que tu nombre/)).toHaveCount(0);
     const perfil = await escrituraDePerfil(page, email);
     expect(perfil?.autenticado).toBe(true);
@@ -185,17 +165,21 @@ test.describe('AC-01 §2 · Alta y actualización del perfil', () => {
   test('alta con sesión y perfil inexistente (0 filas): no se afirma el guardado', async ({ page }) => {
     const email = correoUnico('sesion-sin-fila');
     await llenarAlta(page, email);
-    await page.waitForURL(/\/academia\/login\?registro=1&perfil=pendiente$/);
-    await expect(page.getByText('Cuenta creada')).toBeVisible();
-    await expect(page.getByText(/No fue posible confirmar que tu nombre se guardara en el perfil/)).toBeVisible();
+    await page.waitForURL(/\/academia\/dashboard\?registro=1&perfil=pendiente$/);
+    const aviso = page.getByRole('status').filter({ hasText: 'Cuenta creada' });
+    await expect(aviso).toBeVisible();
+    await expect(aviso.getByText(/No fue posible confirmar que tu nombre se guardara en el perfil/)).toBeVisible();
+    await expect(aviso.getByRole('link', { name: 'Mi perfil' })).toHaveAttribute('href', '/academia/profile');
     expect((await escrituraDePerfil(page, email))?.autenticado).toBe(true);
   });
 
   test('alta con sesión y error al actualizar el perfil: no se afirma el guardado', async ({ page }) => {
     const email = correoUnico('sesion-perfil-error');
     await llenarAlta(page, email);
-    await page.waitForURL(/\/academia\/login\?registro=1&perfil=pendiente$/);
-    await expect(page.getByText(/No fue posible confirmar que tu nombre se guardara en el perfil/)).toBeVisible();
+    await page.waitForURL(/\/academia\/dashboard\?registro=1&perfil=pendiente$/);
+    const aviso = page.getByRole('status').filter({ hasText: 'Cuenta creada' });
+    await expect(aviso.getByText(/No fue posible confirmar que tu nombre se guardara en el perfil/)).toBeVisible();
+    await expect(aviso.getByRole('link', { name: 'Mi perfil' })).toBeVisible();
   });
 
   test('alta con confirmación por correo (usuario sin sesión): sin «Cuenta creada»', async ({ page }) => {

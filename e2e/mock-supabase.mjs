@@ -200,6 +200,10 @@ const server = http.createServer(async (req, res) => {
   if (path === '/auth/v1/signup' && req.method === 'POST') {
     const body = await readBody(req);
     registrar('alta', { email: body.email, data: body.data ?? null });
+    // Identificador asignado al alta: permite atribuir las escrituras del
+    // perfil a esta alta aunque otras pruebas se ejecuten en paralelo.
+    const idDelAlta = `10000000-0000-4000-8000-${String(REGISTRO.length).padStart(12, '0')}`;
+    REGISTRO[REGISTRO.length - 1].id = idDelAlta;
     if (USERS[body.email]) {
       return send(req, res, 422, { code: 422, error_code: 'user_already_exists', msg: 'User already registered' });
     }
@@ -209,7 +213,7 @@ const server = http.createServer(async (req, res) => {
     // la base de datos no simulado: dependencia del servicio real).
     if (String(body.email).includes('sesion')) {
       USERS[body.email] = {
-        id: `10000000-0000-4000-8000-${String(REGISTRO.length).padStart(12, '0')}`,
+        id: idDelAlta,
         password: body.password,
         profile: { first_name: null, last_name: null, display_name: null },
         admin: false,
@@ -220,7 +224,7 @@ const server = http.createServer(async (req, res) => {
     }
     // Confirmación por correo pendiente: Supabase devuelve el usuario sin sesión.
     return send(req, res, 200, {
-      id: `10000000-0000-4000-8000-${String(REGISTRO.length).padStart(12, '0')}`,
+      id: idDelAlta,
       aud: 'authenticated',
       role: 'authenticated',
       email: body.email,

@@ -2,10 +2,12 @@
 
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Link2Off, Lock, UserCheck, WifiOff } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Link2Off, Lock, UserCheck, WifiOff } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { mensajeAuth } from '@/lib/auth-mensajes';
+import { cerrarSesion, PARAMETRO_CIERRE_SIN_CONFIRMAR, type ResultadoCierre } from '@/lib/cerrar-sesion';
 import {
+  concluirRecuperacion,
   enlaceConError,
   identificadorDeSesion,
   olvidarRecuperacion,
@@ -14,7 +16,7 @@ import {
   type EstadoEnlace,
 } from '@/lib/recuperacion';
 import { Button, ButtonLink } from '@/components/ui/Button';
-import { Field } from '@/components/ui/Controls';
+import { Callout, Field } from '@/components/ui/Controls';
 import { ErrorAlert, Loading } from '@/components/ui/States';
 import { AuthCard, AuthLayout } from '@/components/ui/PublicShell';
 
@@ -27,6 +29,14 @@ import { AuthCard, AuthLayout } from '@/components/ui/PublicShell';
  * obtenida mediante el enlace de recuperación (src/lib/recuperacion.ts).
  * Una sesión ordinaria, un enlace inválido o expirado y un fallo de
  * comunicación se presentan por separado.
+ *
+ * Fase 04 (ajuste de integración): tras cambiar la contraseña se muestra
+ * la confirmación, se concluye la recuperación (su prueba ya no habilita
+ * el formulario) y se cierra la sesión de recuperación con el tratamiento
+ * comprobado de src/lib/cerrar-sesion.ts antes de volver al acceso. Sólo
+ * se afirma el cierre que pudo comprobarse. Un cierre o un nuevo acceso en
+ * otra pestaña invalida el estado de la página y obliga a verificar de
+ * nuevo.
  */
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -36,16 +46,25 @@ export default function ResetPasswordPage() {
   const [fieldErrors, setFieldErrors] = useState<{ password?: string; confirm?: string }>({});
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [cierre, setCierre] = useState<'cerrando' | ResultadoCierre | null>(null);
   const [linkState, setLinkState] = useState<'checking' | EstadoEnlace>('checking');
   const [intento, setIntento] = useState(0);
   // Se lee una sola vez, antes de que auth-js limpie la dirección.
   const conError = useRef<boolean | null>(null);
   const sesionRecuperada = useRef<string | null>(null);
+  // Sesión con la que se resolvió la verificación y estado vigente, para
+  // detectar cambios de sesión posteriores.
+  const sesionVerificada = useRef<string | null>(null);
+  const estado = useRef<'checking' | EstadoEnlace>('checking');
+  // Mientras se concluye la recuperación, el cierre propio no invalida.
+  const concluyendo = useRef(false);
 
+  // Cambio de sesión recibido mientras se verificaba: se atiende al terminar.
+  const eventoPendiente = useRef<{ tipo: 'SIGNED_IN' | 'SIGNED_OUT'; id: string | null } | null>(null);
+
+  // Suscripción única a los eventos de Supabase Auth (también los que llegan
+  // de otras pestañas), activa antes de la primera verificación.
   useEffect(() => {
-    let active = true;
-    if (conError.current === null) conError.current = enlaceConError(window.location.href);
-    setLinkState('checking');
     const supabase = createClient();
     const {
       data: { subscription },
@@ -54,33 +73,101 @@ export default function ResetPasswordPage() {
         sesionRecuperada.current = identificadorDeSesion(session);
         recordarRecuperacion(session);
         // Si el aviso llega después de la verificación, prevalece.
-        if (active) setLinkState((previo) => (previo === 'sesion-ordinaria' ? 'recuperacion' : previo));
+        if (estado.current === 'sesion-ordinaria' && !concluyendo.current) {
+          estado.current = 'recuperacion';
+          sesionVerificada.current = sesionRecuperada.current;
+          setLinkState('recuperacion');
+        }
       }
-      if (evento === 'SIGNED_OUT') olvidarRecuperacion();
+      if (evento === 'SIGNED_OUT') {
+        olvidarRecuperacion();
+        sesionRecuperada.current = null;
+      }
+      if (concluyendo.current || (evento !== 'SIGNED_IN' && evento !== 'SIGNED_OUT')) return;
+      const id = identificadorDeSesion(session);
+      if (estado.current === 'checking') {
+        eventoPendiente.current = { tipo: evento, id };
+        return;
+      }
+      // Cambio de sesión tras la verificación (p. ej. cierre o acceso en
+      // otra pestaña): el estado mostrado ya no corresponde; se verifica
+      // de nuevo y se descartan los datos escritos.
+      if (evento === 'SIGNED_OUT' || id !== sesionVerificada.current) {
+        estado.current = 'checking';
+        setPassword('');
+        setConfirmPassword('');
+        setError('');
+        setFieldErrors({});
+        setLoading(false);
+        setIntento((n) => n + 1);
+      }
     });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    if (conError.current === null) conError.current = enlaceConError(window.location.href);
+    estado.current = 'checking';
+    eventoPendiente.current = null;
+    setLinkState('checking');
+    const supabase = createClient();
     verificarEnlace(supabase, {
       conError: Boolean(conError.current),
       eventoRecuperacion: () => sesionRecuperada.current,
     })
-      .then((estado) => {
-        if (active) setLinkState(estado);
+      .then(async (resultado) => {
+        if (!active) return;
+        let id: string | null = null;
+        if (resultado === 'recuperacion' || resultado === 'sesion-ordinaria') {
+          const {
+            data: { session },
+          } = await supabase.auth.getSession();
+          if (!active) return;
+          id = identificadorDeSesion(session);
+        }
+        // Un cierre o un acceso con otra sesión llegó durante la
+        // verificación y el resultado puede haberlo precedido: se repite.
+        const pendiente = eventoPendiente.current;
+        eventoPendiente.current = null;
+        if (pendiente && ((pendiente.tipo === 'SIGNED_OUT' && id !== null) || (pendiente.tipo === 'SIGNED_IN' && pendiente.id !== id))) {
+          setIntento((n) => n + 1);
+          return;
+        }
+        sesionVerificada.current = id;
+        estado.current = resultado;
+        setLinkState(resultado);
       })
       .catch(() => {
-        if (active) setLinkState('fallo-transitorio');
+        if (!active) return;
+        sesionVerificada.current = null;
+        estado.current = 'fallo-transitorio';
+        setLinkState('fallo-transitorio');
       });
     return () => {
       active = false;
-      subscription.unsubscribe();
     };
   }, [intento]);
 
   const reintentar = useCallback(() => setIntento((n) => n + 1), []);
 
+  const cerrarRecuperacion = useCallback(async () => {
+    setCierre('cerrando');
+    const { resultado } = await cerrarSesion(createClient());
+    setCierre(resultado);
+  }, []);
+
   useEffect(() => {
-    if (!success) return;
-    const timer = setTimeout(() => router.push('/login'), 2000);
+    // Sólo se vuelve al acceso cuando la sesión de recuperación ya no está
+    // guardada en este dispositivo.
+    if (cierre !== 'cerrada' && cierre !== 'sin-confirmar') return;
+    const destino = cierre === 'cerrada' ? '/login' : `/login?sesion=${PARAMETRO_CIERRE_SIN_CONFIRMAR}`;
+    const timer = setTimeout(() => {
+      router.push(destino);
+      router.refresh();
+    }, 2000);
     return () => clearTimeout(timer);
-  }, [success, router]);
+  }, [cierre, router]);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -110,8 +197,13 @@ export default function ResetPasswordPage() {
         return;
       }
 
-      olvidarRecuperacion();
+      // Contraseña cambiada: se concluye la recuperación y se cierra la
+      // sesión con que se hizo.
+      concluyendo.current = true;
+      concluirRecuperacion(sesionVerificada.current);
+      sesionRecuperada.current = null;
       setSuccess(true);
+      await cerrarRecuperacion();
     } catch {
       setError('Ocurrió un error inesperado. Inténtalo de nuevo.');
       setLoading(false);
@@ -223,6 +315,7 @@ export default function ResetPasswordPage() {
   }
 
   if (success) {
+    const enCurso = cierre === 'cerrando' || cierre === null;
     return (
       <AuthLayout>
         <AuthCard
@@ -230,14 +323,42 @@ export default function ResetPasswordPage() {
           title="Contraseña actualizada"
           icon={<CheckCircle2 size={28} />}
           description={
-            <p role="status">
-              Tu contraseña se restableció correctamente. En unos segundos volverás a la página de acceso.
-            </p>
+            <div role="status" aria-live="polite" className="space-y-3">
+              <p>Tu contraseña se restableció correctamente.</p>
+              {enCurso ? <p>Cerrando la sesión de recuperación…</p> : null}
+              {cierre === 'cerrada' ? (
+                <p>La sesión de recuperación se cerró. En unos segundos volverás a la página de acceso.</p>
+              ) : null}
+              {cierre === 'sin-confirmar' ? (
+                <p>
+                  La sesión de recuperación se cerró en este dispositivo, pero el servicio no confirmó el cierre. En
+                  unos segundos volverás a la página de acceso.
+                </p>
+              ) : null}
+            </div>
           }
         >
-          <ButtonLink href="/login" fullWidth arrow="next">
-            Ir al acceso
-          </ButtonLink>
+          {cierre === 'vigente' ? (
+            <div className="space-y-4">
+              <div role="alert">
+                <Callout eyebrow="La sesión de recuperación sigue abierta" tone="warning" icon={<AlertTriangle size={16} />}>
+                  No fue posible cerrar la sesión de recuperación en este dispositivo. Revisa tu conexión e inténtalo
+                  de nuevo en un momento. Tu nueva contraseña ya está guardada.
+                </Callout>
+              </div>
+              <Button fullWidth onClick={cerrarRecuperacion} arrow="next">
+                Cerrar la sesión de recuperación
+              </Button>
+            </div>
+          ) : enCurso ? null : (
+            <ButtonLink
+              href={cierre === 'sin-confirmar' ? `/login?sesion=${PARAMETRO_CIERRE_SIN_CONFIRMAR}` : '/login'}
+              fullWidth
+              arrow="next"
+            >
+              Ir al acceso
+            </ButtonLink>
+          )}
         </AuthCard>
       </AuthLayout>
     );

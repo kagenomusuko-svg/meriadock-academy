@@ -28,6 +28,8 @@ export async function registroSimulado(page: Page): Promise<Array<Record<string,
  */
 export async function solicitarEnlace(page: Page, email: string) {
   await page.goto('forgot-password');
+  // El formulario se envía con JavaScript: se espera a la hidratación.
+  await page.waitForLoadState('networkidle');
   await page.getByLabel('Correo electrónico').fill(email);
   await page.getByRole('button', { name: 'Enviar enlace de recuperación' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Revisa tu correo' })).toBeVisible();
@@ -114,4 +116,39 @@ export async function box(page: Page, selector: string) {
   const b = await page.locator(selector).first().boundingBox();
   if (!b) throw new Error(`Sin caja para ${selector}`);
   return b;
+}
+
+// Ayudas de sesión compartidas (ampliación correctiva 01 y fase 04).
+
+export async function abrirMenuYCerrar(page: Page, timeout?: number) {
+  const menu = page.locator('#menu-cuenta');
+  if (!(await menu.isVisible())) await page.getByRole('button', { name: /^Cuenta de / }).click({ timeout });
+  await menu.getByRole('button', { name: 'Cerrar sesión' }).click({ timeout });
+}
+
+/** Marca como vencida la sesión guardada en la cookie del navegador. */
+export async function vencerSesionGuardada(page: Page) {
+  await page.evaluate(() => {
+    const cookies = Object.fromEntries(
+      document.cookie.split('; ').map((c) => [c.slice(0, c.indexOf('=')), c.slice(c.indexOf('=') + 1)]),
+    );
+    const nombre = Object.keys(cookies).find((n) => /^sb-.+-auth-token$/.test(n));
+    if (!nombre) throw new Error('No se encontró la cookie de sesión sin fragmentar.');
+    const sesion = JSON.parse(decodeURIComponent(cookies[nombre]));
+    sesion.expires_at = Math.floor(Date.now() / 1000) - 120;
+    document.cookie = `${nombre}=${encodeURIComponent(JSON.stringify(sesion))}; path=/; max-age=31536000; samesite=lax`;
+  });
+}
+
+/** Identificador de la sesión guardada en este navegador (reclamación session_id). */
+export async function sesionGuardada(page: Page): Promise<string> {
+  const cookie = (await page.context().cookies()).find((c) => /^sb-.+-auth-token$/.test(c.name));
+  if (!cookie) throw new Error('No se encontró la cookie de sesión sin fragmentar.');
+  const token = JSON.parse(decodeURIComponent(cookie.value)).access_token as string;
+  return JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString()).session_id;
+}
+
+/** Cierres que el servidor simulado recibió para esa sesión (las pruebas corren en paralelo). */
+export async function cierresRegistrados(page: Page, sesion: string) {
+  return (await registroSimulado(page)).filter((r) => r.tipo === 'cierre' && r.sesion === sesion);
 }

@@ -38,6 +38,9 @@ export type EstadoEnlace = 'recuperacion' | 'sesion-ordinaria' | 'invalido' | 'f
 type Cliente = ReturnType<typeof createClient>;
 
 const MARCA = 'meriadock:sesion-de-recuperacion';
+const CONCLUIDA = 'meriadock:recuperacion-concluida';
+// Respaldo en memoria si el almacenamiento de sesión no está disponible.
+let concluidaEnMemoria: string | null = null;
 
 /** Identificador de la sesión de Supabase (reclamación `session_id`). */
 export function identificadorDeSesion(session: Session | null): string | null {
@@ -81,6 +84,34 @@ export function olvidarRecuperacion() {
     sessionStorage.removeItem(MARCA);
   } catch {
     // Nada que retirar.
+  }
+}
+
+/**
+ * Concluye el proceso de recuperación (fase 04, ajuste de integración):
+ * retira la prueba de recuperación y registra la sesión como concluida,
+ * de modo que ni el aviso PASSWORD_RECOVERY ni la reclamación `amr`
+ * vuelvan a habilitar el formulario para esa sesión si el cierre de
+ * sesión posterior no pudiera completarse. Recibe el identificador de la
+ * sesión verificada: tras el cambio, la sesión podría no poder leerse (p.
+ * ej. un token caducado cuya renovación falla).
+ */
+export function concluirRecuperacion(id: string | null) {
+  olvidarRecuperacion();
+  if (!id) return;
+  concluidaEnMemoria = id;
+  try {
+    sessionStorage.setItem(CONCLUIDA, id);
+  } catch {
+    // Se conserva en memoria.
+  }
+}
+
+function recuperacionConcluida(): string | null {
+  try {
+    return sessionStorage.getItem(CONCLUIDA) ?? concluidaEnMemoria;
+  } catch {
+    return concluidaEnMemoria;
   }
 }
 
@@ -129,6 +160,11 @@ export async function verificarEnlace(
     data: { session },
   } = await supabase.auth.getSession();
   const id = identificadorDeSesion(session);
+  // Una recuperación ya concluida no vuelve a habilitar el formulario.
+  if (id && recuperacionConcluida() === id) {
+    olvidarRecuperacion();
+    return 'sesion-ordinaria';
+  }
   if (id && (eventoRecuperacion() === id || recuperacionRecordada() === id)) return 'recuperacion';
   if (autenticadaPorRecuperacion(session)) return 'recuperacion';
 
