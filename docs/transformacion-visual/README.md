@@ -18,7 +18,7 @@ Este directorio debe poder leerse sin el contexto de conversaciones previas. Es 
 
 Autoridad de transición: **la dirección del proyecto**, mediante autorización expresa. Ningún agente, operador, commit, documento o ejecución de CI promueve una fase por sí mismo (véase la regla transversal de fases de Ecosistema Meriadock).
 
-> **Advertencia de la fase 01.** Las capturas de pantalla de la plataforma de referencia **no se recibieron** en la sesión que produjo esta entrega. La matriz de correspondencia está construida sobre la descripción escrita de la dirección y queda **pendiente de contraste captura por captura**. Véase `02_CORRESPONDENCIA_VISUAL.md`, §1.
+> **Capturas de referencia.** Las 13 capturas entregadas el 2026-12-17 (todas de móvil) se examinaron individualmente y se registraron como CAP-01 a CAP-13 en `02_CORRESPONDENCIA_VISUAL.md` (revisión 2). Contienen datos personales y material de terceros: **no se versionan** en este repositorio y sus datos personales no se transcriben. Sin captura de tableta, escritorio, lectura, evaluación, listados ni certificado, esas composiciones son derivadas (D-16).
 
 ## Documentos
 

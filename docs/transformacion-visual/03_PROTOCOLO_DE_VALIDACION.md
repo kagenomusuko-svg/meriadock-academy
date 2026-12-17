@@ -40,13 +40,14 @@ Chromium y Playwright están disponibles en el entorno de trabajo. Las pruebas v
 | Móvil pequeño | 320 × 640 | Límite inferior de reflujo | Chromium |
 | Móvil | 360 × 800 | Android común | Chromium |
 | Móvil | 390 × 844 | iPhone (emulación Playwright) | WebKit |
+| Móvil de referencia | 412 × 915 | Viewport estimado de las capturas CAP-01 a CAP-13; comparación F-VIS | Chromium |
 | Tableta vertical | 768 × 1024 | iPad (emulación) | WebKit |
 | Tableta horizontal | 1024 × 768 | iPad horizontal | WebKit |
 | Escritorio | 1280 × 800 | Portátil | Chromium y Firefox |
 | Escritorio amplio | 1440 × 900 | Monitor | Chromium |
 | Escritorio grande | 1920 × 1080 | Monitor | Chromium |
 
-Si las capturas de referencia tienen un viewport distinto, se añade ese viewport a la matriz para la comparación F-VIS.
+Las comparaciones F-VIS con las capturas se hacen a 412 × 915. Si se entregan capturas de tableta o escritorio (D-16), sus viewports se añaden a la matriz.
 
 ### Comprobaciones por viewport y pantalla
 

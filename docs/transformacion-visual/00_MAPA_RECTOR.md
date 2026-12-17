@@ -27,8 +27,8 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
   - cada diferencia funcional está identificada como tal y excluida de la intervención visual;
   - los criterios de fidelidad son comprobables por un tercero;
   - el protocolo de regresión cubre autenticación, Formación, acreditación y certificados.
-- **Dependencias:** recepción de las capturas de referencia (D-00, pendiente).
-- **Condición de cierre:** autorización expresa de la dirección **y** contraste de la matriz con cada captura (suplemento documental de la fase 01, véase §1 de `02_CORRESPONDENCIA_VISUAL.md`), o decisión expresa de la dirección de cerrar sin él.
+- **Dependencias:** recepción de las capturas de referencia (D-00). **Atendida el 2026-12-17**: 13 capturas de móvil examinadas en la revisión 2 de `02_CORRESPONDENCIA_VISUAL.md`.
+- **Condición de cierre:** autorización expresa de la dirección. El contraste de la matriz con cada captura se completó en el suplemento del 2026-12-17; las pantallas sin captura quedan como composiciones derivadas (§1.4 y §5.4 de la especificación).
 
 ### Fase 02 — Sistema visual, componentes comunes y navegación
 
@@ -37,7 +37,7 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 - **Productos:** sistema visual en Tailwind/CSS; componentes comunes reutilizables; encabezados y pie conformes; hoja de especificación actualizada con valores definitivos.
 - **Prohibido:** rediseñar todavía el contenido interno de las pantallas de las fases 03–05 más allá de lo necesario para que el nuevo marco no las rompa.
 - **Criterios de revisión:** criterios F-ID, F-NAV, F-SYS y F-A11Y de `02_CORRESPONDENCIA_VISUAL.md`; protocolo de dispositivos para encabezado, menú y pie; regresiones R-AUTH-01 a R-AUTH-04 y R-CERT-03 (impresión del certificado sin encabezado ni pie).
-- **Dependencias:** fase 01 cerrada; decisiones D-01, D-02, D-05, D-06 y D-14 resueltas.
+- **Dependencias:** fase 01 cerrada; decisiones D-01, D-02, D-03, D-05, D-06, D-14, D-16, D-17, D-18, D-19 y D-21 resueltas.
 - **Condición de cierre:** autorización expresa de la dirección.
 
 ### Fase 03 — Portal público, autenticación y registro
@@ -57,7 +57,7 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 - **Productos:** resumen y perfil conformes; indicadores calculados exclusivamente con datos existentes (véase §6 de `02_CORRESPONDENCIA_VISUAL.md`).
 - **Prohibido:** indicadores, matrículas, calendarios o avisos sin fuente de datos real; cambios de permisos, roles o ámbitos.
 - **Criterios de revisión:** F-VIS, F-DATA, F-FRM y F-A11Y; regresiones R-PORT y R-ADM.
-- **Dependencias:** fase 02 cerrada; decisiones D-07, D-08 y D-09 resueltas.
+- **Dependencias:** fase 02 cerrada; decisiones D-07, D-08, D-09 y D-22 resueltas.
 - **Condición de cierre:** autorización expresa de la dirección.
 
 ### Fase 05 — Formación, cursos, sesiones, recursos y evaluaciones
@@ -67,7 +67,7 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 - **Productos:** pantallas de Formación conformes; experiencia de lectura editorial.
 - **Prohibido:** reescribir los Markdown fuente; alterar `src/lib/content/github.ts`, `src/lib/content/assessment.ts`, los slugs operativos `recorrido-completo` y `evaluacion`, el cálculo de progreso o la calificación del lado servidor; modificar el documento del certificado salvo D-10.
 - **Criterios de revisión:** F-VIS, F-READ, F-ACA y F-DATA; convenciones de `docs/CONVENCIONES_DE_PRESENTACION_DE_CURSOS.md` §10; regresiones R-FORM y R-CERT.
-- **Dependencias:** fase 02 cerrada; decisiones D-07, D-10 y D-15 resueltas.
+- **Dependencias:** fase 02 cerrada; decisiones D-07, D-10, D-15 y D-20 resueltas.
 - **Condición de cierre:** autorización expresa de la dirección.
 
 ### Fase 06 — Validación integral y control de regresiones
