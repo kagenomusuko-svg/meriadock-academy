@@ -3,6 +3,7 @@
 import { AlertTriangle } from 'lucide-react';
 import { AccountNotice } from '@/components/ui/AccountNotice';
 import { Callout } from '@/components/ui/Controls';
+import { CORREO_CONTACTO } from '@/lib/institucional';
 
 export default function AccountSuspendedPage() {
   return (
@@ -16,8 +17,8 @@ export default function AccountSuspendedPage() {
       </Callout>
       <Callout eyebrow="Próximos pasos">
         Contacta a{' '}
-        <a className="font-semibold text-verde-900 underline underline-offset-4" href="mailto:admin@meriadock.org.mx">
-          admin@meriadock.org.mx
+        <a className="font-semibold text-verde-900 underline underline-offset-4" href={`mailto:${CORREO_CONTACTO}`}>
+          {CORREO_CONTACTO}
         </a>
         .
       </Callout>
