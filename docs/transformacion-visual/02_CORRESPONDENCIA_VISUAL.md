@@ -164,7 +164,7 @@ Tipo: **V** = diferencia estrictamente visual; **F** = diferencia funcional (fue
 | R-28 | Lectura de recurso (sin captura) | `.../recurso/...`, `.../presentacion/recurso/...` · `MarkdownArticle` | Composición editorial (§5.4) dentro del marco autenticado | V (derivada) | 05 |
 | R-29 | Evaluación (sin captura) | `.../evaluacion` · `AssessmentForm` | Opciones como tarjetas delineadas seleccionables (patrón de CAP-03), resultado con aviso semántico | V (derivada) | 05 |
 | R-30 | Certificado y verificación (sin captura) | `/certificado/[token]`, `/verificar*/[token]` | Verificación: tarjeta pública derivada de R-08. Certificado: según D-10 | V (D-10, D-12) | 03, 05 |
-| R-31 | Adaptación móvil (todas) | Todas | Valores de §5 a 411 px; tableta y escritorio según D-16 | V | 02 → 06 |
+| R-31 | Adaptación a dispositivos (todas) | Todas | Valores de §5 a 411 px; tableta y escritorio con la regla «similares, más grandes» de §5.4 | V | 02 → 06 |
 | R-32 | Administración (sin captura) | `/admin/*` | Sistema visual sobre las tablas existentes | V (D-09) | 04 |
 
 ## 3. Diferencias estrictamente visuales
@@ -281,12 +281,22 @@ Patrón de título con acento: el punto final del título se dibuja en el color 
 
 ### 5.4 Composiciones derivadas sin captura
 
-- **Tableta y escritorio** (D-16), en propuesta:
-  - el contenedor se amplía a 1100–1200 px;
-  - la cuadrícula de indicadores pasa a 4 columnas desde `lg`;
-  - la gran tarjeta institucional gana una columna lateral (avance o acciones) desde `md`;
-  - el cajón se convierte en barra lateral fija desde `xl` o permanece como cajón (por decidir);
-  - el encabezado público muestra las acciones en línea desde `md`.
+- **Tableta y escritorio** (D-16, resuelta por la dirección el 2026-12-17: *«similares, sólo que más grandes»*). Regla de ampliación:
+  1. **Lo que no cambia en ningún tamaño:** los componentes, el orden de los bloques, la jerarquía (antetítulo → título con acento → descripción → contenido), los colores, los radios, el cajón con botón hamburguesa (también en escritorio, como en CAP-05), el encabezado público flotante y el encabezado autenticado blanco.
+  2. **Lo que crece:** la tipografía sube según las columnas de §5.2 y el espaciado sube un paso.
+
+     | Tamaño | Contenedor | Margen lateral | Separación entre tarjetas | Relleno de la gran tarjeta |
+     | --- | --- | --- | --- | --- |
+     | Móvil (< 640 px) | Igual que las capturas | 24 px | 16 px | 24 px |
+     | Tableta (640–1023 px) | Máximo 720 px, centrado | 32 px | 20 px | 32 px |
+     | Escritorio (≥ 1024 px) | Máximo 1120 px, centrado | 40 px | 24 px | 40 px |
+
+  3. **Interpretación del operador (sujeta a revisión):** sólo donde una tarjeta de una columna quedaría demasiado ancha en escritorio, las tarjetas existentes se colocan lado a lado, sin añadir ni quitar ninguna:
+     - indicadores: 2 × 2 en móvil y tableta; 4 en una fila en escritorio;
+     - mosaicos de dato, pares de la ficha de datos y tarjetas de requisito: 2 columnas en escritorio;
+     - columnas del pie: lado a lado desde tableta.
+  4. **Lo que no se ensancha:** el formulario de acceso y registro (tarjeta de hasta 480 px, centrada) y la columna de lectura (680–720 px). Un formulario o un texto a todo el ancho de un monitor sería ilegible.
+  5. **Encabezados en escritorio:** conservan su composición. El encabezado flotante mantiene su margen respecto de los bordes, limitado al contenedor de 1120 px.
 - **Lectura de recursos:** marco autenticado; tarjeta de identidad compacta con la sesión y el título del recurso; artículo sobre superficie blanca con medida de 62–72 caracteres, cuerpo 19–20 px e interlineado 1,6–1,7; títulos con la jerarquía de §5.2; citas con filete verde; navegación anterior/siguiente como tarjetas delineadas a todo el ancho en móvil.
 - **Evaluación:** cada pregunta en tarjeta blanca; las opciones como tarjetas delineadas seleccionables (patrón de CAP-03) con área táctil completa; el envío con botón primario a todo el ancho; el resultado como aviso semántico.
 
@@ -352,7 +362,7 @@ Las consultas de los indicadores 1 a 4 en el resumen son lecturas nuevas en el t
 - **F-VIS-02** — Las medidas de §5.3 se cumplen dentro de ± 4 px, salvo donde §5.3 fija un mínimo superior por accesibilidad. *Verificación:* `getBoundingClientRect` y estilos computados a 412 px.
 - **F-VIS-03** — Las proporciones de los bloques principales, como la altura relativa de la gran tarjeta institucional respecto del viewport y la anchura de las columnas de indicadores, quedan dentro de ± 10 %. La medición se hace sobre tomas de 412 px de ancho.
 - **F-VIS-04** — Cada diferencia restante respecto de cada captura está registrada en §4 (funcional) o como desviación aceptada por la dirección.
-- **F-VIS-05** — Las composiciones de tableta y escritorio siguen §5.4 una vez resuelta D-16.
+- **F-VIS-05** — A 768 × 1024 y a 1440 × 900, cada pantalla conserva los componentes, el orden de bloques y la jerarquía de su captura móvil. Los contenedores, márgenes y columnas cumplen la regla de §5.4 (± 4 px), y el formulario de acceso y la columna de lectura no superan sus anchuras máximas.
 
 ### Navegación (F-NAV)
 

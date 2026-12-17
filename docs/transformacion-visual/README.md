@@ -18,7 +18,7 @@ Este directorio debe poder leerse sin el contexto de conversaciones previas. Es 
 
 Autoridad de transición: **la dirección del proyecto**, mediante autorización expresa. Ningún agente, operador, commit, documento o ejecución de CI promueve una fase por sí mismo (véase la regla transversal de fases de Ecosistema Meriadock).
 
-> **Capturas de referencia.** Las 13 capturas entregadas el 2026-12-17 (todas de móvil) se examinaron individualmente y se registraron como CAP-01 a CAP-13 en `02_CORRESPONDENCIA_VISUAL.md` (revisión 2). Contienen datos personales y material de terceros: **no se versionan** en este repositorio y sus datos personales no se transcriben. Sin captura de tableta, escritorio, lectura, evaluación, listados ni certificado, esas composiciones son derivadas (D-16).
+> **Capturas de referencia.** Las 13 capturas entregadas el 2026-12-17 (todas de móvil) se examinaron individualmente y se registraron como CAP-01 a CAP-13 en `02_CORRESPONDENCIA_VISUAL.md` (revisión 2). Contienen datos personales y material de terceros: **no se versionan** en este repositorio y sus datos personales no se transcriben. No hay capturas de tableta ni de escritorio: por decisión de la dirección (D-16) serán similares a las de móvil, sólo que más grandes (regla en §5.4). Las pantallas sin captura (lectura, evaluación, listados, certificado) son composiciones derivadas.
 
 ## Documentos
 

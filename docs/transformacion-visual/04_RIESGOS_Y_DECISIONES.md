@@ -6,7 +6,7 @@ Estado: **EN_REVISION**.
 
 | Id | Riesgo | Impacto | Mitigación |
 | --- | --- | --- | --- |
-| RG-01 | Las capturas recibidas (2026-12-17) son sólo de móvil y no cubren lectura, evaluación, listados de cursos y sesiones, portada ni certificado | Las composiciones de tableta, escritorio y de esas pantallas son derivadas, no reproducidas | D-16; §1.4 y §5.4 de la especificación |
+| RG-01 | Las capturas recibidas (2026-12-17) son sólo de móvil y no cubren lectura, evaluación, listados de cursos y sesiones, portada ni certificado | Las composiciones de tableta, escritorio y de esas pantallas son derivadas, no reproducidas | Regla «similares, más grandes» (D-16, resuelta); §1.4 y §5.4 de la especificación |
 | RG-02 | Tensión entre el encabezado público blanco de la referencia y la norma de Ecosistema (encabezado y pie con paleta institucional; `meriadock-site` usa banda verde) | Pérdida de filiación visual o incumplimiento de la referencia | D-01: encabezado blanco con sello, nombre institucional en `#1E4C45` y acentos verdes, o banda verde flotante redondeada |
 | RG-03 | Cambiar las clases `.site-header` / `.site-footer` | El certificado imprimiría el marco del portal | Conservar las clases o actualizar el selector del certificado en la misma fase; R-CERT-03 |
 | RG-04 | Reestructurar `layout.tsx` y el proveedor de autenticación | Pérdida del diálogo por `pathname`, del cierre con Escape o de la conmutación anónimo/autenticado | Cambios sólo de presentación; R-AUTH completas |
@@ -46,7 +46,7 @@ Estado: **EN_REVISION**.
 | D-13 | Pruebas automatizadas | Incorporar Playwright y un directorio `e2e/` | Incorporar en la fase 06 o antes como herramienta de la fase 02 | 06 |
 | D-14 | Lockfile | Resincronizar `package-lock.json` | Resincronizar en un commit separado, previo a la fase 02 | 02 |
 | D-15 | Corrección de defectos preexistentes P-02 y P-03 | Corregir en su fase o diferir | Corregir en 03 y 05 respectivamente, con commit separado | 03, 05 |
-| D-16 | Tableta y escritorio sin captura | (a) entregar capturas de escritorio y tableta; (b) aprobar las composiciones derivadas de §5.4 de la especificación | (a) si la plataforma de referencia es accesible en escritorio; si no, (b) | 02 |
+| D-16 | Tableta y escritorio sin captura | (a) entregar capturas de escritorio y tableta; (b) composiciones derivadas | **Resuelta por la dirección el 2026-12-17:** no hay capturas; las versiones de tableta y escritorio serán *similares a las de móvil, sólo que más grandes*. Regla concreta en §5.4 de la especificación; el apartado 3 de esa regla (colocar tarjetas lado a lado) es interpretación del operador y queda sujeto a revisión | — |
 | D-17 | Peso 800 de EB Garamond para reproducir los títulos de peso muy alto | Cargar `@fontsource/eb-garamond/800.css` o limitar a 700 | Cargar 800 sólo para títulos | 02 |
 | D-18 | Correspondencia cromática de §5.1 | Aprobar o ajustar, incluidos los tonos nuevos `verde-800` `#2A5E55` y `verde-975` `#0F2A26` | Aprobar | 02 |
 | D-19 | Contenido del pie | Enlaces y contacto reales tomados del pie de `meriadock-site` (Inicio, Transparencia, Aviso de Privacidad, Código de Conducta, Queremos escucharte, `contacto@meriadock.org.mx`, YouTube `@CentroMeriadock`) y párrafo institucional; sin ubicación ni otras redes salvo confirmación | Aprobar | 02 |
@@ -61,5 +61,6 @@ Estado: **EN_REVISION**.
 | 2026-12-16 | 01 | (sin iniciar) | EN_REVISION | Autorización expresa de la dirección para ejecutar la fase 01 | Entrega documental publicada en `main` | Documentos de `docs/transformacion-visual/` como **propuesta en revisión** | Contraste con capturas (D-00); decisiones D-01 a D-15 |
 | 2026-12-16 | 02–07 | — | BLOQUEADA | Instrucción de la dirección | — | — | — |
 | 2026-12-17 | 01 | EN_REVISION | EN_REVISION (sin cambio) | — | Suplemento documental: recepción y examen de las capturas CAP-01 a CAP-13 | Matriz y especificación revisadas, **todavía como propuesta en revisión** | Decisiones D-01 a D-22 (salvo D-00); capturas de tableta y escritorio (D-16) |
+| 2026-12-17 | 01 | EN_REVISION | EN_REVISION (sin cambio) | Decisión de la dirección | D-16 resuelta: tableta y escritorio «similares, sólo que más grandes» | §5.4 de la especificación pasa a recoger la regla decidida, **todavía como propuesta en revisión** en su apartado 3 | Decisiones D-01 a D-15 y D-17 a D-22 |
 
 Siguiente autorizado: ninguno. La dirección revisará la fase 01 y decidirá expresamente sobre su cierre y sobre cualquier transición.

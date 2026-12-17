@@ -47,7 +47,7 @@ Chromium y Playwright están disponibles en el entorno de trabajo. Las pruebas v
 | Escritorio amplio | 1440 × 900 | Monitor | Chromium |
 | Escritorio grande | 1920 × 1080 | Monitor | Chromium |
 
-Las comparaciones F-VIS con las capturas se hacen a 412 × 915. Si se entregan capturas de tableta o escritorio (D-16), sus viewports se añaden a la matriz.
+Las comparaciones F-VIS con las capturas se hacen a 412 × 915. En tableta (768 × 1024) y escritorio (1440 × 900) se compara contra la captura móvil equivalente aplicando la regla de ampliación de §5.4 de la especificación (F-VIS-05).
 
 ### Comprobaciones por viewport y pantalla
 
