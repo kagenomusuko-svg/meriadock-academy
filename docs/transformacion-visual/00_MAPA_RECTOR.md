@@ -101,7 +101,7 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 
 ### Fase 05 — Formación, cursos, sesiones, recursos y evaluaciones
 
-- **Estado:** **EN_REVISION — Ampliación correctiva 01** (2026-12-18). Autorizada el 2026-12-18 (instrucción «Cierre de la fase 04 y autorización de la fase 05»); entrega publicada en `main` e informe [`09_INFORME_FASE_05.md`](./09_INFORME_FASE_05.md) con capturas. No se declara aprobada: queda a dictamen de la dirección.
+- **Estado:** **EN_REVISION — Ampliación correctiva 02** (2026-12-18), pendiente de dictamen expreso de la dirección. Autorizada el 2026-12-18 (instrucción «Cierre de la fase 04 y autorización de la fase 05»); entrega publicada en `main` e informe [`09_INFORME_FASE_05.md`](./09_INFORME_FASE_05.md) con capturas. No se declara aprobada: queda a dictamen de la dirección.
 - **Ampliación correctiva 01** (instrucción «Academia Meriadock — Fase 05 — Ampliación correctiva 01», 2026-12-18): dictamen favorable sobre la composición visual; desviaciones aceptadas (la organización por categorías, provisionalmente, sujeta al cotejo académico); sin rediseño general. Objeto:
   - AC05-01: estabilidad de la prueba del resumen con consultas lentas;
   - AC05-02: cotejo de los 3 diplomados y sus 48 sesiones;
@@ -110,6 +110,15 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
   - AC05-05: protección evaluativa y pendientes del servicio real.
 
   Informe: [`10_AMPLIACION_CORRECTIVA_01_FASE_05.md`](./10_AMPLIACION_CORRECTIVA_01_FASE_05.md), con la matriz de cotejo y capturas complementarias. No cierra la fase.
+- **Ampliación correctiva 02** (instrucción «Dictamen de dirección — Fase 05 — Ampliación correctiva 02», 2026-12-18): dictamen favorable con observaciones sobre la ampliación correctiva 01; la fase permanece EN_REVISION. Objeto:
+  - I: integridad de la retroalimentación parcial en el validador compartido (aciertos ≤ `correct_count`; errores ≤ `total_questions − correct_count`), sin tocar criterios, `submit_assessment`, RPC, esquema ni RLS, y sin recalcular la aprobación;
+  - II: distinción visual y semántica entre el estado derivado del historial y el resultado del envío actual, conservando la actualización del historial y la prohibición de reenvíos automáticos;
+  - III: ocultación, en la presentación de Academia, de las referencias técnicas internas del corpus y de los elementos exclusivamente de control editorial (E-1), con una regla general sin excepciones por archivo y conservación del contenido, referencias, notas, enlaces pertinentes y consignas; sin modificar los repositorios originales;
+  - IV: criterios E-2 a E-6 autorizados y rectificación del inventario de E-6 (Disforia: 15 carpetas `Lecturas/` sin numerar; la sesión 10 contiene `06_Lecturas_de_relectura.md`);
+  - V: riesgo de consumo de GitHub registrado como comprobación obligatoria de la fase 06, sin iniciarla ni optimizar la arquitectura;
+  - VI: verificación y entrega.
+
+  Informe: [`11_AMPLIACION_CORRECTIVA_02_FASE_05.md`](./11_AMPLIACION_CORRECTIVA_02_FASE_05.md), con la matriz de cotejo regenerada y capturas complementarias. No cierra la fase.
 - **Indicaciones de la autorización:**
   - el sistema visual aprobado y las capturas originales conservan su autoridad; experiencia académica elegante, clara, continua y profesional, no de archivos Markdown ni de panel administrativo;
   - Formación: distinguir «Catálogo académico» y «Mis programas»; sólo información comprobada; denominación neutral «programa» cuando el tipo no conste; respetar `access_mode`, `course_access_grants` y `start_course`; sin cobros, precios, licencias ni autorizaciones nuevas; reutilizar las lecturas agrupadas de la fase 04 y documentar consultas, solicitudes, paginación y límites;
@@ -136,6 +145,7 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 - **Criterios de revisión:** todos los criterios F-* y R-* aplicables.
 - **Dependencias:** fases 02–05 cerradas; decisión D-11 (resuelta el 2026-12-17: preferencia por entorno aislado; sin contaminar producción).
 - **Preparación previa a `e2e/servicio-real.spec.ts` (instrucción del 2026-12-17, §IX):** configuración de pruebas independiente de la del simulador; verificar expresamente que el proyecto no es el de producción, que los enlaces de recuperación de un solo uso no se reutilizan entre los once proyectos de Playwright, que los perfiles persistentes de navegador no se comparten concurrentemente y que no se exponen credenciales, cookies ni tokens en informes o capturas. La activación de una variable de entorno no garantiza por sí sola el aislamiento. Sin ejecución contra producción ni infraestructura adicional sin autorización.
+- **Comprobación obligatoria de consumo de la API de GitHub (ampliación correctiva 02 de la fase 05, §6 de su informe):** medir las solicitudes y la cuota con el token de producción con caché fría, con caché caliente, en navegación ordinaria (catálogo, programa, sesión, lectura y autoevaluación) y con concurrencia. Antecedente: en el cotejo de 48 sesiones las solicitudes simuladas pasaron de 994 a 1182 (+19 %) por la lectura del Markdown para presentar títulos académicos (ampliación correctiva 01). Cualquier optimización de arquitectura requiere autorización.
 - **Pendientes de validación con el servicio real (ampliación correctiva 01 de la fase 03, §5 de su informe):** autenticación real, confirmación por correo, recuperación de contraseña (enlace real, evento `PASSWORD_RECOVERY`, reclamación `amr`), políticas RLS de `user_profiles` y conteo de filas de PostgREST en la actualización del perfil.
 - **Condición de cierre:** autorización expresa de la dirección. **No podrá cerrarse positivamente** sin resolver o comprobar expresamente la autenticación real, la confirmación por correo, la recuperación de contraseña y las políticas RLS.
 
@@ -220,4 +230,4 @@ Leyenda: **M** = modificación prevista; **N** = archivo nuevo previsto; **L** =
 
 `next.config.js`, `src/middleware.ts`, `src/lib/supabase/client.ts`, `src/lib/supabase/server.ts`, `src/lib/content/github.ts`, `src/lib/content/assessment.ts`, `src/app/api/formation/assessment/route.ts`, `src/lib/certificates/*`, `src/components/certificates/*`, `public/firma.svg`, `.env.example`, y cualquier objeto de Supabase.
 
-Autorizaciones expresas concedidas hasta ahora sobre esta lista (ampliación correctiva 01 de la fase 05): en `src/lib/content/github.ts`, sólo las funciones de extracción de títulos (no la autenticación de GitHub, el descubrimiento ni los repositorios de origen); en `src/app/api/formation/assessment/route.ts`, sólo la comprobación del resultado y la clasificación de los fallos (sin cambiar la llamada a `submit_assessment`, la lista blanca ni la regla de las explicaciones).
+Autorizaciones expresas concedidas hasta ahora sobre esta lista (ampliación correctiva 01 de la fase 05; la ampliación correctiva 02 no modificó ninguno de estos archivos): en `src/lib/content/github.ts`, sólo las funciones de extracción de títulos (no la autenticación de GitHub, el descubrimiento ni los repositorios de origen); en `src/app/api/formation/assessment/route.ts`, sólo la comprobación del resultado y la clasificación de los fallos (sin cambiar la llamada a `submit_assessment`, la lista blanca ni la regla de las explicaciones).
