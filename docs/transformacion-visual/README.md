@@ -12,7 +12,7 @@ Este directorio debe poder leerse sin el contexto de conversaciones previas. Es 
 | 02 | Sistema visual, componentes comunes y navegación | **CERRADA_POSITIVA** (2026-12-17) |
 | 03 | Portal público, autenticación y registro | **CERRADA_POSITIVA** (2026-12-17); se conservan los pendientes de validación con el servicio real |
 | 04 | Portal académico, resumen y perfil | **CERRADA_POSITIVA** (2026-12-18); se conservan los pendientes de validación con el servicio real |
-| 05 | Formación, cursos, sesiones, recursos y evaluaciones | **AUTORIZADA** (2026-12-18, en ejecución) |
+| 05 | Formación, cursos, sesiones, recursos y evaluaciones | **EN_REVISION** (2026-12-18) |
 | 06 | Validación integral y control de regresiones | BLOQUEADA |
 | 07 | Ampliación funcional posterior | BLOQUEADA (requiere autorización específica) |
 
@@ -31,6 +31,7 @@ Autoridad de transición: **la dirección del proyecto**, mediante autorización
 7. [`06_INFORME_FASE_03.md`](./06_INFORME_FASE_03.md) — informe de entrega de la fase 03: pantallas, contratos conservados, pruebas en Chromium, WebKit y Firefox, defectos corregidos, desviaciones, limitaciones y capturas ([`capturas-fase-03/`](./capturas-fase-03/)).
 8. [`07_AMPLIACION_CORRECTIVA_01_FASE_03.md`](./07_AMPLIACION_CORRECTIVA_01_FASE_03.md) — ampliación correctiva 01 de la fase 03: hallazgos, correcciones, pruebas, resultados, dependencias del servicio real, pendientes trasladados a las fases 04, 05 y 06, y capturas de las pantallas modificadas ([`capturas-fase-03-ac01/`](./capturas-fase-03-ac01/)).
 9. [`08_INFORME_FASE_04.md`](./08_INFORME_FASE_04.md) — informe de entrega de la fase 04: redirecciones de alta y restablecimiento, corrección O-03-04, resumen académico con la trazabilidad de sus indicadores, perfil, administración, configuración independiente del servicio real, pruebas, desviaciones, pendientes y capturas ([`capturas-fase-04/`](./capturas-fase-04/)).
+10. [`09_INFORME_FASE_05.md`](./09_INFORME_FASE_05.md) — informe de entrega de la fase 05: Formación («Catálogo académico» y «Mis programas»), programa con pestañas, sesión, lectura editorial, autoevaluaciones con protección de respuestas, entorno del certificado, O-03-04 en Formación, trazabilidad, rendimiento de consultas, pruebas, desviaciones, pendientes y capturas ([`capturas-fase-05/`](./capturas-fase-05/)).
 
 ## Reglas permanentes del proyecto
 

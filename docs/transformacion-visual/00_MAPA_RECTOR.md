@@ -101,7 +101,7 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 
 ### Fase 05 — Formación, cursos, sesiones, recursos y evaluaciones
 
-- **Estado:** **AUTORIZADA** (2026-12-18, en ejecución; instrucción «Cierre de la fase 04 y autorización de la fase 05»).
+- **Estado:** **EN_REVISION** (2026-12-18). Autorizada el 2026-12-18 (instrucción «Cierre de la fase 04 y autorización de la fase 05»); entrega publicada en `main` e informe [`09_INFORME_FASE_05.md`](./09_INFORME_FASE_05.md) con capturas. No se declara aprobada: queda a dictamen de la dirección.
 - **Indicaciones de la autorización:**
   - el sistema visual aprobado y las capturas originales conservan su autoridad; experiencia académica elegante, clara, continua y profesional, no de archivos Markdown ni de panel administrativo;
   - Formación: distinguir «Catálogo académico» y «Mis programas»; sólo información comprobada; denominación neutral «programa» cuando el tipo no conste; respetar `access_mode`, `course_access_grants` y `start_course`; sin cobros, precios, licencias ni autorizaciones nuevas; reutilizar las lecturas agrupadas de la fase 04 y documentar consultas, solicitudes, paginación y límites;
