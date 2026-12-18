@@ -1,12 +1,12 @@
 import 'server-only';
-import { redirect } from 'next/navigation';
-import type { User } from '@supabase/supabase-js';
-import { createClient } from '@/lib/supabase/server';
-import { esFalloTransitorio } from '@/lib/fallos';
+import { comprobarAccesoDeServidor, type AccesoDeServidor } from '@/lib/acceso-de-servidor';
 
 /**
  * Acceso a Formación (fase 05, O-03-04). Comprobación de servidor común a
- * todas las rutas de Formación:
+ * todas las rutas de Formación; desde la ampliación correctiva 01 de la
+ * fase 06 es la comprobación común del portal (`@/lib/acceso-de-servidor`),
+ * ejecutada una vez por solicitud y adelantada por el layout de Formación
+ * para que las redirecciones de acceso precedan a la transmisión.
  *
  * - sin sesión (ausencia comprobada) → /login;
  * - fallo de comunicación con Auth → `fallo-sesion` (la sesión no se da por
@@ -18,25 +18,6 @@ import { esFalloTransitorio } from '@/lib/fallos';
  * tardía de una página abandonada no puede redirigir la navegación
  * posterior. La cancelación de la solicitud la resuelve el enrutador.
  */
-export type AccesoAFormacion =
-  | { estado: 'ok'; supabase: ReturnType<typeof createClient>; user: User }
-  | { estado: 'fallo-sesion' }
-  | { estado: 'fallo-cuenta' };
+export type AccesoAFormacion = AccesoDeServidor;
 
-export async function comprobarAccesoAFormacion(): Promise<AccesoAFormacion> {
-  const supabase = createClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (!user) {
-    if (esFalloTransitorio(error)) return { estado: 'fallo-sesion' };
-    redirect('/login');
-  }
-  const { data, error: errorCuenta } = await supabase.rpc('get_my_account_status');
-  if (errorCuenta) return { estado: 'fallo-cuenta' };
-  const cuenta = (Array.isArray(data) ? data[0] : data) as { status?: string } | null;
-  if (cuenta?.status === 'suspended') redirect('/account-suspended');
-  if (cuenta?.status === 'inactive') redirect('/account-inactive');
-  return { estado: 'ok', supabase, user };
-}
+export const comprobarAccesoAFormacion = comprobarAccesoDeServidor;

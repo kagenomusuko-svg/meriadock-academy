@@ -1,5 +1,5 @@
 import 'server-only';
-import type { ReactElement } from 'react';
+import { cache, type ReactElement } from 'react';
 import { redirect } from 'next/navigation';
 import type { User } from '@supabase/supabase-js';
 import { discoverResources, type ContentResource } from '@/lib/content/github';
@@ -44,7 +44,15 @@ export type ContextoDeSesion = {
 
 export type Carga = { estado: 'ok'; contexto: ContextoDeSesion } | { estado: 'pagina'; pagina: ReactElement };
 
-export async function cargarSesion(courseSlug: string, moduleSlug: string): Promise<Carga> {
+/**
+ * Una sola ejecución por solicitud (`cache`): el layout de la sesión la
+ * adelanta a la transmisión para que la redirección por falta de
+ * inscripción sea una respuesta HTTP (fase 06, ampliación correctiva 01,
+ * RG-26 B), y la página reutiliza el mismo resultado.
+ */
+export const cargarSesion = cache(cargarSesionSinCache);
+
+async function cargarSesionSinCache(courseSlug: string, moduleSlug: string): Promise<Carga> {
   const acceso = await comprobarAccesoAFormacion();
   if (acceso.estado !== 'ok') return { estado: 'pagina', pagina: <FalloDeAcceso motivo={acceso.estado} /> };
   const { supabase, user } = acceso;

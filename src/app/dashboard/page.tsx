@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import {
   ArrowRight,
   Award,
@@ -17,9 +16,8 @@ import {
   Users,
   WifiOff,
 } from 'lucide-react';
-import { createClient } from '@/lib/supabase/server';
+import { comprobarAccesoDeServidor } from '@/lib/acceso-de-servidor';
 import { getResumenAcademico, CERTIFICADO_EMITIDO, type Lectura, type ResumenAcademico } from '@/lib/formation/server';
-import { esFalloTransitorio } from '@/lib/fallos';
 import { AvisoAlta } from '@/components/portal/AvisoAlta';
 import { Reintentar } from '@/components/portal/Reintentar';
 import { ButtonLink } from '@/components/ui/Button';
@@ -369,26 +367,19 @@ function Administracion({ usuarios, permisos }: { usuarios: boolean; permisos: b
 }
 
 export default async function DashboardPage({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
-  const supabase = createClient();
-  const {
-    data: { user },
-    error: errorSesion,
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    if (esFalloTransitorio(errorSesion)) {
-      return (
-        <FalloDelResumen
-          titulo="No se pudo cargar el resumen académico"
-          mensaje="No fue posible comunicarse con el servicio de cuentas. Tu sesión no se cerró: revisa tu conexión e inténtalo de nuevo."
-        />
-      );
-    }
-    redirect('/login');
+  // Comprobación común de servidor (sesión validada por Auth y estado de la
+  // cuenta), adelantada por el layout para que las redirecciones precedan a
+  // la transmisión (fase 06, ampliación correctiva 01, RG-26 B).
+  const acceso = await comprobarAccesoDeServidor();
+  if (acceso.estado === 'fallo-sesion') {
+    return (
+      <FalloDelResumen
+        titulo="No se pudo cargar el resumen académico"
+        mensaje="No fue posible comunicarse con el servicio de cuentas. Tu sesión no se cerró: revisa tu conexión e inténtalo de nuevo."
+      />
+    );
   }
-
-  const { data: datosCuenta, error: errorCuenta } = await supabase.rpc('get_my_account_status');
-  if (errorCuenta) {
+  if (acceso.estado === 'fallo-cuenta') {
     return (
       <FalloDelResumen
         titulo="No se pudo cargar el resumen académico"
@@ -396,9 +387,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Re
       />
     );
   }
-  const cuenta = (Array.isArray(datosCuenta) ? datosCuenta[0] : datosCuenta) as { status?: string } | null;
-  if (cuenta?.status === 'suspended') redirect('/account-suspended');
-  if (cuenta?.status === 'inactive') redirect('/account-inactive');
+  const { supabase, user } = acceso;
 
   const [perfil, roles, resumen, puedeUsuarios, puedePermisos] = await Promise.all([
     supabase.from('user_profiles').select('first_name,last_name,display_name').eq('user_id', user.id).maybeSingle(),
