@@ -102,7 +102,7 @@ test.describe('Fase 04 · Resumen académico: indicadores (D-08)', () => {
     await expect(programas.getByText('En curso')).toBeVisible();
 
     const continuar = page.getByRole('region', { name: 'Programa de prueba A' });
-    await expect(continuar.getByText('Sesión 2')).toBeVisible();
+    await expect(continuar.getByText('Segunda sesión de prueba')).toBeVisible();
     await expect(continuar.getByRole('link', { name: 'Continuar' })).toHaveAttribute(
       'href',
       '/academia/formacion/programa-de-prueba-a/sesion-2',
@@ -136,7 +136,7 @@ test.describe('Fase 04 · Resumen académico: indicadores (D-08)', () => {
       '/academia/certificado/token-prueba-emitido',
     );
     // El programa en curso es el que se ofrece para continuar.
-    await expect(page.getByRole('region', { name: 'Programa de prueba B' }).getByText('Sesión 1')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Programa de prueba B' }).getByText('Primera sesión del programa B')).toBeVisible();
   });
 
   test('volumen: bloques de identificadores y paginación sin truncar', async ({ page }) => {

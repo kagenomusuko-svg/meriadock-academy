@@ -53,30 +53,113 @@ export const USUARIOS_DE_ESCENARIO = {
 };
 
 // ---- Programas ---------------------------------------------------------------
+// Fase 05: los programas A, B, breve, restringido y sin sesiones enlazan con
+// el Markdown ficticio de e2e/contenido-simulado/ (servido por
+// e2e/github-simulado.cjs); «con fallo» apunta a una ruta que responde 500.
+export const REPOSITORIO_SIMULADO = 'prueba/contenido-ficticio';
 const CURSO_A = id('c0000000', 1);
 const CURSO_B = id('c0000000', 2);
 const CURSO_V = id('c0000000', 3);
+const CURSO_BREVE = id('c0000000', 4);
+const CURSO_RESTRINGIDO = id('c0000000', 5);
+const CURSO_BORRADOR = id('c0000000', 6);
+const CURSO_FALLO = id('c0000000', 7);
+const CURSO_SIN_SESIONES = id('c0000000', 8);
 
+const fuente = (raiz) => ({ source_repository: REPOSITORIO_SIMULADO, source_root: raiz });
 const cursos = [
-  { id: CURSO_A, title: 'Programa de prueba A', slug: 'programa-de-prueba-a', status: 'published', access_mode: 'free', description: 'Programa ficticio para pruebas.', created_at: '2026-01-01T00:00:00Z' },
-  { id: CURSO_B, title: 'Programa de prueba B', slug: 'programa-de-prueba-b', status: 'published', access_mode: 'free', description: 'Programa ficticio para pruebas.', created_at: '2026-01-02T00:00:00Z' },
-  { id: CURSO_V, title: 'Programa de volumen', slug: 'programa-de-volumen', status: 'published', access_mode: 'free', description: 'Programa ficticio para pruebas.', created_at: '2026-01-03T00:00:00Z' },
+  { id: CURSO_A, title: 'Programa de prueba A', slug: 'programa-de-prueba-a', status: 'published', access_mode: 'free', description: 'Programa ficticio para pruebas.', created_at: '2026-01-01T00:00:00Z', ...fuente('programa-a') },
+  { id: CURSO_B, title: 'Programa de prueba B', slug: 'programa-de-prueba-b', status: 'published', access_mode: 'free', description: 'Programa ficticio para pruebas.', created_at: '2026-01-02T00:00:00Z', ...fuente('programa-b') },
+  { id: CURSO_V, title: 'Programa de volumen', slug: 'programa-de-volumen', status: 'published', access_mode: 'free', description: 'Programa ficticio para pruebas.', created_at: '2026-01-03T00:00:00Z', source_repository: null, source_root: null },
+  { id: CURSO_BREVE, title: 'Programa breve de prueba', slug: 'programa-breve', status: 'published', access_mode: 'free', description: 'Programa ficticio de una sesión para probar la acreditación.', created_at: '2026-01-04T00:00:00Z', ...fuente('programa-breve') },
+  { id: CURSO_RESTRINGIDO, title: 'Programa restringido de prueba', slug: 'programa-restringido', status: 'published', access_mode: 'restricted', description: 'Programa ficticio con acceso sujeto a autorización.', created_at: '2026-01-05T00:00:00Z', ...fuente('programa-restringido') },
+  { id: CURSO_BORRADOR, title: 'Programa en borrador', slug: 'programa-borrador', status: 'draft', access_mode: 'free', description: 'Programa ficticio no publicado.', created_at: '2026-01-06T00:00:00Z', ...fuente('programa-a') },
+  { id: CURSO_FALLO, title: 'Programa con fuente no disponible', slug: 'programa-con-fallo', status: 'published', access_mode: 'free', description: 'Programa ficticio cuya fuente académica responde con error.', created_at: '2026-01-07T00:00:00Z', ...fuente('fallo-github') },
+  { id: CURSO_SIN_SESIONES, title: 'Programa sin sesiones', slug: 'programa-sin-sesiones', status: 'published', access_mode: 'free', description: 'Programa ficticio sin sesiones publicadas.', created_at: '2026-01-08T00:00:00Z', ...fuente('programa-sin-sesiones') },
 ];
 
 const modulos = [];
 const lecciones = [];
 const evaluaciones = [];
-function agregarModulo(curso, n, posicion, status = 'published') {
+/** Claves de calificación (equivalente simulado de private.assessment_answer_keys). */
+const CLAVES = {};
+function agregarModulo(curso, n, posicion, status = 'published', opciones = {}) {
   const m = id('d0000000', n);
-  modulos.push({ id: m, course_id: curso, title: `Sesión ${posicion}`, slug: `sesion-${posicion}`, position: posicion, status, description: null, source_path: null });
-  lecciones.push({ id: id('e0000000', n), module_id: m, course_id: curso, slug: 'recorrido-completo', title: 'Recorrido completo', kind: 'content', is_required: true });
-  evaluaciones.push({ id: id('f0000000', n), module_id: m, course_id: curso, slug: 'evaluacion', title: 'Autoevaluación', is_required: true, passing_score: 80 });
-  return { modulo: m, leccion: id('e0000000', n), evaluacion: id('f0000000', n) };
+  const { titulo = `Sesión ${posicion}`, ruta = null, descripcion = null, evaluacion = {} } = opciones;
+  modulos.push({ id: m, course_id: curso, title: titulo, slug: `sesion-${posicion}`, position: posicion, status, description: descripcion, source_path: ruta });
+  lecciones.push({ id: id('e0000000', n), module_id: m, course_id: curso, slug: 'recorrido-completo', title: 'Recorrido de la sesión', kind: 'supplemental', status: 'published', is_required: true });
+  if (evaluacion !== null) {
+    const clave = evaluacion.clave ?? 'abcde';
+    const { archivo = null, aprobacion = 80 } = evaluacion;
+    evaluaciones.push({
+      id: id('f0000000', n),
+      module_id: m,
+      course_id: curso,
+      slug: 'evaluacion',
+      title: 'Autoevaluación de la sesión',
+      status: 'published',
+      is_required: true,
+      passing_score: aprobacion,
+      source_path: archivo,
+      definition: { type: 'multiple_choice', questions: [...clave].map((_, i) => ({ id: `q${i + 1}` })) },
+    });
+    CLAVES[id('f0000000', n)] = Object.fromEntries([...clave].map((letra, i) => [`q${i + 1}`, letra]));
+  }
+  return { modulo: m, leccion: id('e0000000', n), evaluacion: evaluacion === null ? null : id('f0000000', n) };
 }
-const A = [1, 2, 3].map((p) => agregarModulo(CURSO_A, p, p));
-const A_BORRADOR = agregarModulo(CURSO_A, 4, 4, 'draft');
-const B = [1, 2].map((p) => agregarModulo(CURSO_B, 10 + p, p));
+const rutaA = (dir) => `programa-a/${dir}`;
+const A = [
+  agregarModulo(CURSO_A, 1, 1, 'published', {
+    titulo: 'Primera sesión de prueba',
+    ruta: rutaA('Sesion_01_Primera_sesion'),
+    descripcion: 'Descripción ficticia de la primera sesión.',
+    evaluacion: { archivo: rutaA('Sesion_01_Primera_sesion/06_Evaluacion.md'), clave: 'bcadb', aprobacion: 60 },
+  }),
+  agregarModulo(CURSO_A, 2, 2, 'published', {
+    titulo: 'Segunda sesión de prueba',
+    ruta: rutaA('Sesion_02_Segunda_sesion'),
+    evaluacion: { archivo: rutaA('Sesion_02_Segunda_sesion/02_Evaluacion.md'), clave: 'aca', aprobacion: 100 },
+  }),
+  agregarModulo(CURSO_A, 3, 3, 'published', {
+    titulo: 'Tercera sesión de prueba',
+    ruta: rutaA('Sesion_03_Tercera_sesion'),
+    // Criterio no registrado: la interfaz no debe inferirlo.
+    evaluacion: { archivo: rutaA('Sesion_03_Tercera_sesion/02_Evaluacion.md'), clave: 'dddd', aprobacion: null },
+  }),
+];
+const A_BORRADOR = agregarModulo(CURSO_A, 4, 4, 'draft', {
+  titulo: 'Sesión en borrador',
+  ruta: rutaA('Sesion_04_Borrador'),
+  evaluacion: { archivo: rutaA('Sesion_01_Primera_sesion/06_Evaluacion.md'), clave: 'bcadb', aprobacion: 60 },
+});
+const B = [
+  agregarModulo(CURSO_B, 11, 1, 'published', {
+    titulo: 'Primera sesión del programa B',
+    ruta: 'programa-b/Sesion_01_Primera',
+    evaluacion: { archivo: 'programa-b/Sesion_01_Primera/02_Evaluacion.md', clave: 'ab', aprobacion: 50 },
+  }),
+  agregarModulo(CURSO_B, 12, 2, 'published', {
+    titulo: 'Sesión sin recursos',
+    ruta: 'programa-b/Sesion_02_Sin_recursos',
+    evaluacion: { archivo: 'programa-b/Sesion_02_Sin_recursos/01_Evaluacion.md', clave: 'ba', aprobacion: 50 },
+  }),
+];
 const V = Array.from({ length: 150 }, (_, i) => agregarModulo(CURSO_V, 100 + i, i + 1));
+agregarModulo(CURSO_BREVE, 300, 1, 'published', {
+  titulo: 'Sesión única',
+  ruta: 'programa-breve/Sesion_01_Unica',
+  evaluacion: { archivo: 'programa-breve/Sesion_01_Unica/02_Evaluacion.md', clave: 'cd', aprobacion: 50 },
+});
+agregarModulo(CURSO_RESTRINGIDO, 310, 1, 'published', {
+  titulo: 'Sesión restringida',
+  ruta: 'programa-restringido/Sesion_01_Unica',
+  evaluacion: null,
+});
+agregarModulo(CURSO_FALLO, 320, 1, 'published', {
+  titulo: 'Sesión con fuente no disponible',
+  ruta: 'fallo-github/Sesion_01',
+  evaluacion: { archivo: 'fallo-github/Sesion_01/01_Evaluacion.md', clave: 'ab', aprobacion: 50 },
+});
 
 // ---- Registros por cuenta ----------------------------------------------------
 const U = Object.fromEntries(Object.entries(USUARIOS_DE_ESCENARIO).map(([correo, u]) => [correo, u.id]));
@@ -93,8 +176,18 @@ function inscribir(usuario, curso, status, started_at, accredited_at = null) {
   return e;
 }
 const completar = (usuario, leccion) => completadas.push({ id: sig(), user_id: usuario, lesson_id: leccion, completed_at: '2026-02-01T00:00:00Z' });
+const numeroDeIntento = (usuario, evaluacion) =>
+  intentos.filter((i) => i.user_id === usuario && i.assessment_id === evaluacion).length + 1;
 const intentar = (usuario, evaluacion, passed) =>
-  intentos.push({ id: sig(), user_id: usuario, assessment_id: evaluacion, passed, score: passed ? 90 : 40, submitted_at: '2026-02-01T00:00:00Z' });
+  intentos.push({
+    id: sig(),
+    user_id: usuario,
+    assessment_id: evaluacion,
+    attempt_number: numeroDeIntento(usuario, evaluacion),
+    passed,
+    score: passed ? 90 : 40,
+    submitted_at: '2026-02-01T00:00:00Z',
+  });
 
 // avance@
 inscribir(U['avance@prueba.test'], CURSO_A, 'active', '2026-01-10T15:00:00Z');
@@ -117,8 +210,8 @@ for (const s of A) {
 }
 intentar(ACR, A[2].evaluacion, true);
 certificados.push(
-  { id: sig(), user_id: ACR, enrollment_id: inscripcionA.id, certificate_number: 'PRUEBA-A-0002', verification_token: 'token-prueba-emitido', status: 'issued', issued_at: '2026-03-01T18:00:00Z' },
-  { id: sig(), user_id: ACR, enrollment_id: inscripcionA.id, certificate_number: 'PRUEBA-A-0001', verification_token: 'token-prueba-revocado', status: 'revoked', issued_at: '2026-02-20T18:00:00Z' },
+  { id: sig(), user_id: ACR, enrollment_id: inscripcionA.id, certificate_number: 'PRUEBA-A-0002', verification_token: 'token-prueba-emitido', status: 'issued', issued_at: '2026-03-01T18:00:00Z', holder_name: 'ACREDITACIÓN COMPLETA', course_title: 'Programa de prueba A', academic_hours: 12 },
+  { id: sig(), user_id: ACR, enrollment_id: inscripcionA.id, certificate_number: 'PRUEBA-A-0001', verification_token: 'token-prueba-revocado', status: 'revoked', issued_at: '2026-02-20T18:00:00Z', holder_name: 'ACREDITACIÓN COMPLETA', course_title: 'Programa de prueba A', academic_hours: 12 },
 );
 
 // error-indicadores@ (sus inscripciones fallan; el certificado responde)
@@ -186,6 +279,107 @@ export const TABLAS_ACADEMICAS = {
   assessment_attempts: intentos,
   certificates: certificados,
 };
+
+// ---- Operaciones académicas simuladas (fase 05) ----------------------------
+// Equivalentes ficticios de start_course, mark_lesson_complete,
+// submit_assessment, private.recalculate_enrollment_accreditation y
+// private.issue_certificate, con las reglas documentadas en
+// docs/ALTA_DE_NUEVOS_CURSOS.md (§§ 7–13). Sólo existen en este servidor.
+// El acceso a programas no gratuitos se concede a las cuentas de prueba
+// cuyo correo contiene «autorizada» (equivalente de course_access_grants).
+const rechazo = (code, message, status = 400) => ({ error: { status, code, message } });
+
+function inscripcionDe(usuario, curso) {
+  return inscripciones.find((e) => e.user_id === usuario && e.course_id === curso) ?? null;
+}
+
+export function iniciarPrograma(usuario, correo, curso) {
+  const programa = cursos.find((c) => c.id === curso && c.status === 'published');
+  if (!programa) return rechazo('P0001', 'Course not available (simulado)');
+  if (programa.access_mode !== 'free' && !String(correo).includes('autorizada')) {
+    return rechazo('42501', 'Access to this course requires authorization (simulado)', 403);
+  }
+  const existente = inscripcionDe(usuario, curso);
+  if (existente) return { data: existente.id };
+  return { data: inscribir(usuario, curso, 'active', new Date().toISOString()).id };
+}
+
+function recalcular(usuario, curso, titular) {
+  const inscripcion = inscripcionDe(usuario, curso);
+  if (!inscripcion || inscripcion.status === 'accredited') return;
+  const requeridas = lecciones.filter((l) => l.course_id === curso && l.status === 'published' && l.is_required);
+  const obligatorias = evaluaciones.filter((a) => a.course_id === curso && a.status === 'published' && a.is_required);
+  if (requeridas.length === 0 && obligatorias.length === 0) return;
+  const hechas = requeridas.every((l) => completadas.some((c) => c.user_id === usuario && c.lesson_id === l.id));
+  const aprobadas = obligatorias.every((a) => intentos.some((i) => i.user_id === usuario && i.assessment_id === a.id && i.passed));
+  if (!hechas || !aprobadas) return;
+  const ahora = new Date().toISOString();
+  inscripcion.status = 'accredited';
+  inscripcion.accredited_at = ahora;
+  inscripcion.completed_at = ahora;
+  const programa = cursos.find((c) => c.id === curso);
+  certificados.push({
+    id: sig(),
+    user_id: usuario,
+    enrollment_id: inscripcion.id,
+    certificate_number: `PRUEBA-${String(certificados.length + 1).padStart(4, '0')}`,
+    verification_token: Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16)).join(''),
+    status: 'issued',
+    issued_at: ahora,
+    holder_name: titular,
+    course_title: programa?.title ?? null,
+    academic_hours: null,
+  });
+}
+
+export function registrarRecorrido(usuario, titular, leccion) {
+  const fila = lecciones.find((l) => l.id === leccion && l.status === 'published');
+  if (!fila) return rechazo('P0001', 'Lesson not available (simulado)');
+  if (!inscripcionDe(usuario, fila.course_id)) return rechazo('42501', 'Not enrolled (simulado)', 403);
+  if (!completadas.some((c) => c.user_id === usuario && c.lesson_id === leccion)) {
+    completadas.push({ id: sig(), user_id: usuario, lesson_id: leccion, completed_at: new Date().toISOString() });
+  }
+  recalcular(usuario, fila.course_id, titular);
+  return { data: null };
+}
+
+export function calificar(usuario, titular, evaluacion, respuestas) {
+  const fila = evaluaciones.find((a) => a.id === evaluacion && a.status === 'published');
+  if (!fila) return rechazo('P0001', 'Assessment not available (simulado)');
+  if (!inscripcionDe(usuario, fila.course_id)) return rechazo('42501', 'Not enrolled (simulado)', 403);
+  const clave = CLAVES[evaluacion] ?? {};
+  const preguntas = fila.definition.questions.map((q) => q.id);
+  const feedback = preguntas.map((q) => ({
+    id: q,
+    correct: respuestas?.[q] === clave[q],
+    selected: respuestas?.[q] ?? null,
+    // Campo ajeno al contrato de la interfaz: la ruta de la API no debe
+    // reenviarlo al navegador (prueba de protección de respuestas).
+    respuesta_correcta: clave[q],
+  }));
+  const correctas = feedback.filter((f) => f.correct).length;
+  const score = preguntas.length ? Math.round((correctas / preguntas.length) * 100) : 0;
+  const passed = score >= (fila.passing_score ?? 60);
+  const attempt_number = numeroDeIntento(usuario, evaluacion);
+  intentos.push({ id: sig(), user_id: usuario, assessment_id: evaluacion, attempt_number, passed, score, submitted_at: new Date().toISOString() });
+  recalcular(usuario, fila.course_id, titular);
+  return { data: { attempt_number, score, correct_count: correctas, total_questions: preguntas.length, passed, feedback } };
+}
+
+/** Datos públicos de verificación de un certificado (verify_certificate). */
+export function certificadoPorToken(token) {
+  const c = certificados.find((x) => x.verification_token === token);
+  if (!c) return null;
+  return {
+    certificate_number: c.certificate_number,
+    holder_name: c.holder_name ?? 'CUENTA DE PRUEBA',
+    course_title: c.course_title ?? 'PROGRAMA DE PRUEBA',
+    academic_hours: c.academic_hours ?? null,
+    issued_place: null,
+    issued_at: c.issued_at,
+    status: c.status,
+  };
+}
 
 /** Tablas cuyas filas pertenecen a su titular (emulación de RLS). */
 export const TABLAS_DEL_TITULAR = new Set(['enrollments', 'lesson_completions', 'assessment_attempts', 'certificates']);

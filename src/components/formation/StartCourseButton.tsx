@@ -1,24 +1,74 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { PlayCircle } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { CORREO_CONTACTO } from '@/lib/institucional';
+import { Button } from '@/components/ui/Button';
+import { clasificarError, type ResultadoDeOperacion } from './operaciones';
 
-export function StartCourseButton({ courseId }: { courseId: string }) {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+/**
+ * Inicio del programa con el contrato vigente (`start_course`). El servicio
+ * decide el acceso con los permisos existentes (`access_mode`,
+ * `course_access_grants`); la interfaz no lo presume ni lo sustituye.
+ */
+export function StartCourseButton({ courseId, abierto }: { courseId: string; abierto: boolean }) {
+  const [enviando, setEnviando] = useState(false);
+  const [fallo, setFallo] = useState<ResultadoDeOperacion | null>(null);
   const router = useRouter();
+  const montado = useRef(true);
+  useEffect(() => {
+    montado.current = true;
+    return () => {
+      montado.current = false;
+    };
+  }, []);
 
-  const start = async () => {
-    setLoading(true); setError('');
-    const supabase = createClient();
-    const { error } = await supabase.rpc('start_course', { p_course_id: courseId });
-    if (error) { setError(error.message); setLoading(false); return; }
+  const iniciar = async () => {
+    setEnviando(true);
+    setFallo(null);
+    let resultado: ResultadoDeOperacion | null = null;
+    try {
+      const { error } = await createClient().rpc('start_course', { p_course_id: courseId });
+      if (error) resultado = clasificarError(error);
+    } catch {
+      resultado = 'red';
+    }
+    // Respuesta tardía tras abandonar la página: no altera nada.
+    if (!montado.current) return;
+    if (resultado) {
+      setFallo(resultado);
+      setEnviando(false);
+      return;
+    }
     router.refresh();
   };
 
-  return <div className="space-y-2">
-    <button onClick={start} disabled={loading} className="rounded-lg bg-[#1E4C45] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#173C37] disabled:opacity-60">{loading ? 'Preparando acceso…' : 'Comenzar diplomado'}</button>
-    {error && <p className="text-sm text-red-600">{error}</p>}
-  </div>;
+  return (
+    <div className="space-y-3">
+      <Button onClick={iniciar} disabled={enviando} icon={<PlayCircle size={18} />}>
+        {enviando ? 'Iniciando…' : 'Iniciar programa'}
+      </Button>
+      {fallo ? (
+        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-cuerpo text-red-900">
+          {fallo === 'red' ? (
+            <p>No fue posible comunicarse con el servicio. Tu inscripción no se modificó: revisa tu conexión e inténtalo de nuevo.</p>
+          ) : fallo === 'sesion' ? (
+            <p>Tu sesión ya no es válida. Vuelve a iniciar sesión para continuar.</p>
+          ) : (
+            <p>
+              El servicio no permitió iniciar este programa
+              {abierto ? '.' : '. Su acceso está sujeto a autorización.'} Si consideras que tu cuenta debería poder iniciarlo,
+              escribe a{' '}
+              <a href={`mailto:${CORREO_CONTACTO}`} className="font-semibold underline underline-offset-2">
+                {CORREO_CONTACTO}
+              </a>
+              .
+            </p>
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
 }

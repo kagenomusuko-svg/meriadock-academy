@@ -9,7 +9,11 @@ import {
   TABLAS_DEL_TITULAR,
   TABLAS_DE_ADMINISTRACION,
   USUARIOS_DE_ESCENARIO,
+  calificar,
+  certificadoPorToken,
   consultar,
+  iniciarPrograma,
+  registrarRecorrido,
   tablasDeAdministracion,
 } from './mock-datos.mjs';
 
@@ -372,7 +376,25 @@ const server = http.createServer(async (req, res) => {
       case 'can_do':
       case 'can_do_in_scope':
         return send(req, res, 200, Boolean(user?.admin));
+      case 'start_course':
+      case 'mark_lesson_complete':
+      case 'submit_assessment': {
+        if (!user) return send(req, res, 401, { code: '42501', message: 'Not authenticated (simulado)' });
+        if (user.retraso) await esperar(user.retraso);
+        if (user.errores?.includes(fn)) return send(req, res, 500, { code: 'XX000', message: 'Error simulado', details: null, hint: null });
+        const titular = [user.profile?.first_name, user.profile?.last_name].filter(Boolean).join(' ').toLocaleUpperCase('es-MX') || 'CUENTA DE PRUEBA';
+        const r =
+          fn === 'start_course'
+            ? iniciarPrograma(user.id, user.email, body.p_course_id)
+            : fn === 'mark_lesson_complete'
+              ? registrarRecorrido(user.id, titular, body.p_lesson_id)
+              : calificar(user.id, titular, body.p_assessment_id, body.p_responses);
+        registrar('operacion-academica', { fn, email: user.email, ok: !r.error });
+        if (r.error) return send(req, res, r.error.status, { code: r.error.code, message: r.error.message, details: null, hint: null });
+        return send(req, res, 200, r.data);
+      }
       case 'verify_certificate':
+        if (certificadoPorToken(body.p_verification_token)) return send(req, res, 200, [certificadoPorToken(body.p_verification_token)]);
         if (body.p_verification_token === CERT_TOKEN) return send(req, res, 200, [CERTIFICATE]);
         return send(req, res, 200, CERTIFICADOS_VERIFICACION[String(body.p_verification_token).toLowerCase()]
           ? [CERTIFICADOS_VERIFICACION[String(body.p_verification_token).toLowerCase()]]

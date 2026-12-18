@@ -1,183 +1,165 @@
-import Link from 'next/link';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { notFound, redirect } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
-import { discoverResources } from '@/lib/content/github';
-import { getCourseBySlug, getCourseModules, getOwnEnrollment } from '@/lib/formation/server';
-import { ResourceTile } from '@/components/formation/ResourceTile';
+import { ArrowLeft, BookMarked, ClipboardCheck, FileWarning, Hash, LockKeyhole, Route } from 'lucide-react';
+import { cargarSesion, leerRecursosDeSesion } from '@/lib/formation/contexto';
+import { GRUPOS_DE_SESION, tituloVisible } from '@/lib/formation/presentacion';
 import { CompleteSessionButton } from '@/components/formation/CompleteSessionButton';
+import { NavegacionSecuencial, descripcionDeAutoevaluacion, estadoDeSesion } from '@/components/formation/Formacion';
+import { ResourceTile } from '@/components/formation/ResourceTile';
+import { Reintentar } from '@/components/portal/Reintentar';
+import { ButtonLink } from '@/components/ui/Button';
+import { DataTile, IdentityCard, SectionCard } from '@/components/ui/Cards';
+import { Callout } from '@/components/ui/Controls';
+import { EmptyState } from '@/components/ui/States';
+import { AccentTitle, Eyebrow } from '@/components/ui/Typography';
 
-export default async function ModulePage({ params }: { params: { courseSlug: string; moduleSlug: string } }) {
-  const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect('/');
+/**
+ * Sesión del programa (fase 05; CAP-07, CAP-12). Tarjeta de identidad con
+ * los datos registrados de la sesión (sin fechas: el registro no las
+ * contiene), recursos por categoría —sólo las que tienen recursos reales—,
+ * autoevaluación con su criterio registrado, cierre del recorrido y
+ * navegación entre sesiones con su nombre real.
+ */
+export const dynamic = 'force-dynamic';
 
-  const course = await getCourseBySlug(params.courseSlug);
-  if (!course) notFound();
+const SLUG_DE_GRUPO: Record<(typeof GRUPOS_DE_SESION)[number], string> = {
+  Contenido: 'contenido',
+  Lecturas: 'lecturas',
+  Actividades: 'actividades',
+  'Trabajo privado': 'trabajo-privado',
+};
 
-  const enrollment = await getOwnEnrollment(course.id);
-  if (!enrollment) redirect(`/formacion/${course.slug}`);
+export default async function SesionPage({ params }: { params: { courseSlug: string; moduleSlug: string } }) {
+  const carga = await cargarSesion(params.courseSlug, params.moduleSlug);
+  if (carga.estado === 'pagina') return carga.pagina;
+  const { curso, sesion, sesiones, indice } = carga.contexto;
 
-  const { data: module } = await supabase
-    .from('course_modules')
-    .select('*')
-    .eq('course_id', course.id)
-    .eq('slug', params.moduleSlug)
-    .eq('status', 'published')
-    .maybeSingle();
-  if (!module) notFound();
+  const recursos = await leerRecursosDeSesion(curso, sesion);
+  const base = `/formacion/${curso.slug}/${sesion.slug}`;
+  const anterior = indice > 0 ? sesiones[indice - 1] : null;
+  const siguiente = indice < sesiones.length - 1 ? sesiones[indice + 1] : null;
+  const estado = estadoDeSesion(sesion);
+  const evaluacion = sesion.evaluacion?.publicada ? sesion.evaluacion : null;
 
-  const modules = await getCourseModules(course.id);
-  const currentIndex = modules.findIndex((item) => item.id === module.id);
-  const previousModule = currentIndex > 0 ? modules[currentIndex - 1] : null;
-  const nextModule = currentIndex >= 0 && currentIndex < modules.length - 1 ? modules[currentIndex + 1] : null;
-
-  const { data: lesson } = await supabase
-    .from('lessons')
-    .select('id')
-    .eq('module_id', module.id)
-    .eq('slug', 'recorrido-completo')
-    .maybeSingle();
-
-  const { data: completion } = lesson
-    ? await supabase
-        .from('lesson_completions')
-        .select('id')
-        .eq('user_id', user.id)
-        .eq('lesson_id', lesson.id)
-        .maybeSingle()
-    : { data: null };
-
-  const { data: assessment } = await supabase
-    .from('assessments')
-    .select('id,passing_score')
-    .eq('module_id', module.id)
-    .eq('slug', 'evaluacion')
-    .maybeSingle();
-
-  const { data: passed } = assessment
-    ? await supabase
-        .from('assessment_attempts')
-        .select('id')
-        .eq('user_id', user.id)
-        .eq('assessment_id', assessment.id)
-        .eq('passed', true)
-        .limit(1)
-        .maybeSingle()
-    : { data: null };
-
-  let resources: any[] = [];
-  let contentError = '';
-  if (course.source_repository && module.source_path) {
-    try {
-      resources = await discoverResources(course.source_repository, module.source_path);
-    } catch (error) {
-      contentError = error instanceof Error ? error.message : 'No fue posible cargar los recursos.';
-    }
-  }
-
-  const groups = ['Contenido', 'Lecturas', 'Actividades', 'Trabajo privado'];
+  const navegables = recursos.estado === 'ok' ? recursos.valor.filter((r) => r.kind !== 'assessment') : [];
+  const grupos = GRUPOS_DE_SESION.map((grupo) => ({ grupo, items: navegables.filter((r) => r.group === grupo) })).filter(
+    (g) => g.items.length > 0,
+  );
 
   return (
-    <main className="min-h-screen bg-[#F6F8F7] py-8">
-      <div className="mx-auto max-w-6xl px-4">
-        <Link href={`/formacion/${course.slug}`} className="text-sm font-medium text-[#1E6B60] hover:underline">
-          ← Volver al diplomado
-        </Link>
-
-        <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#1E6B60]">Sesión {module.position}</p>
-          <h1 className="mt-2 text-2xl font-semibold text-slate-900">{module.title}</h1>
-          <div className="mt-4 flex flex-wrap gap-2 text-xs">
-            <span className={`rounded-full px-3 py-1 font-medium ${completion ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>
-              {completion ? 'Recorrido completado' : 'Recorrido pendiente'}
-            </span>
-            <span className={`rounded-full px-3 py-1 font-medium ${passed ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>
-              {passed ? 'Evaluación aprobada' : 'Evaluación pendiente'}
-            </span>
-          </div>
+    <main className="marco space-y-6 py-8 sm:py-10 lg:space-y-8 lg:py-12">
+      <IdentityCard as="header" labelledBy="sesion-titulo">
+        <div className="mb-6 max-w-sm">
+          <ButtonLink href={`/formacion/${curso.slug}#sesiones`} variant="light" fullWidth icon={<ArrowLeft size={18} />}>
+            Volver al programa
+          </ButtonLink>
         </div>
+        <Eyebrow tone="dark" icon={<BookMarked size={16} />}>
+          Sesión {sesion.numero}
+        </Eyebrow>
+        <AccentTitle tone="dark" size="course" id="sesion-titulo" className="mt-2">
+          {sesion.title}
+        </AccentTitle>
+        {sesion.description ? <p className="mt-4 max-w-3xl text-cuerpo text-white/85">{sesion.description}</p> : null}
+        <ul className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            { icon: <BookMarked size={20} />, label: 'Programa', value: curso.title },
+            { icon: <Hash size={20} />, label: 'Sesión', value: `Sesión ${sesion.numero} de ${sesiones.length}` },
+            {
+              icon: <Route size={20} />,
+              label: 'Recorrido',
+              value: sesion.recorrido ? (sesion.recorrido.registrado ? 'Completado' : 'Pendiente') : 'Sin registro requerido',
+            },
+            {
+              icon: <ClipboardCheck size={20} />,
+              label: 'Autoevaluación',
+              value: sesion.evaluacion ? (sesion.evaluacion.aprobada ? 'Aprobada' : 'Pendiente') : 'Sin autoevaluación',
+            },
+          ].map((dato) => (
+            <li key={dato.label}>
+              <DataTile icon={dato.icon} label={dato.label} value={dato.value} />
+            </li>
+          ))}
+        </ul>
+        {estado.completa ? (
+          <p className="mt-4 text-etiqueta font-semibold text-white">Sesión completada: recorrido registrado y autoevaluación aprobada.</p>
+        ) : null}
+      </IdentityCard>
 
-        {contentError ? (
-          <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{contentError}</div>
-        ) : (
-          groups.map((group) => {
-            const items = resources.filter((resource) => resource.group === group);
-            if (!items.length) return null;
-            return (
-              <section key={group} className="mt-8">
-                <h2 className="mb-4 text-lg font-semibold text-slate-900">{group}</h2>
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-                  {items.map((resource) => (
-                    <ResourceTile
-                      key={resource.path}
-                      title={resource.title}
-                      kind={resource.kind}
-                      href={`/formacion/${course.slug}/${module.slug}/recurso/${resource.slug}`}
-                    />
-                  ))}
-                </div>
-              </section>
-            );
-          })
-        )}
-
-        {assessment && (
-          <section className="mt-8">
-            <h2 className="mb-4 text-lg font-semibold text-slate-900">Evaluación</h2>
-            <div className="grid max-w-sm grid-cols-1">
-              <ResourceTile
-                title="Autoevaluación de la sesión"
-                kind="assessment"
-                href={`/formacion/${course.slug}/${module.slug}/evaluacion`}
-                subtitle={passed ? 'Aprobada' : '5 reactivos · mínimo 3 correctos'}
-              />
+      {recursos.estado === 'error' ? (
+        <div role="alert" className="flex flex-col gap-4 rounded-2xl border border-red-200 bg-red-50 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex gap-3 text-cuerpo">
+            <FileWarning aria-hidden="true" size={22} className="mt-0.5 shrink-0 text-red-800" />
+            <div>
+              <p className="font-semibold text-red-900">No se pudieron cargar los recursos de la sesión.</p>
+              <p className="mt-1 text-red-800">La fuente académica no respondió correctamente. El contenido no se ha retirado: inténtalo de nuevo en un momento.</p>
             </div>
-          </section>
-        )}
-
-        {lesson && (
-          <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6">
-            <h2 className="font-semibold text-slate-900">Cierre de la sesión</h2>
-            <p className="mb-4 mt-1 text-sm leading-6 text-slate-600">
-              Cuando hayas recorrido los materiales de esta sesión, registra su finalización. La acreditación del módulo requiere también aprobar la evaluación.
-            </p>
-            <CompleteSessionButton lessonId={lesson.id} completed={Boolean(completion)} />
-          </section>
-        )}
-
-        <nav aria-label="Navegación entre sesiones" className="mt-8 grid grid-cols-2 gap-4 border-t border-slate-200 pt-6">
-          <div>
-            {previousModule ? (
-              <Link
-                href={`/formacion/${course.slug}/${previousModule.slug}`}
-                className="group inline-flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left shadow-sm transition hover:border-[#7BA69E] hover:bg-[#F8FBFA] sm:w-auto"
-              >
-                <ArrowLeft size={20} className="shrink-0 text-[#1E6B60] transition group-hover:-translate-x-0.5" />
-                <span className="min-w-0">
-                  <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Anterior</span>
-                  <span className="block truncate text-sm font-semibold text-slate-800">Sesión {previousModule.position}</span>
-                </span>
-              </Link>
-            ) : null}
           </div>
+          <Reintentar variant="outline" />
+        </div>
+      ) : grupos.length === 0 && !evaluacion ? (
+        <SectionCard>
+          <EmptyState dashed icon={<BookMarked />} title="Esta sesión todavía no tiene recursos publicados" />
+        </SectionCard>
+      ) : null}
 
-          <div className="flex justify-end">
-            {nextModule ? (
-              <Link
-                href={`/formacion/${course.slug}/${nextModule.slug}`}
-                className="group inline-flex w-full items-center justify-end gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-right shadow-sm transition hover:border-[#7BA69E] hover:bg-[#F8FBFA] sm:w-auto"
-              >
-                <span className="min-w-0">
-                  <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Siguiente</span>
-                  <span className="block truncate text-sm font-semibold text-slate-800">Sesión {nextModule.position}</span>
-                </span>
-                <ArrowRight size={20} className="shrink-0 text-[#1E6B60] transition group-hover:translate-x-0.5" />
-              </Link>
+      {grupos.map(({ grupo, items }) => {
+        const id = `grupo-${SLUG_DE_GRUPO[grupo]}`;
+        return (
+          <SectionCard key={grupo} labelledBy={id}>
+            <AccentTitle as="h2" size="section" accent={false} id={id} className="mb-4 lg:mb-6">
+              {grupo}
+            </AccentTitle>
+            {grupo === 'Trabajo privado' ? (
+              <div className="mb-5">
+                <Callout eyebrow="Trabajo privado" icon={<LockKeyhole size={16} />}>
+                  Estos recursos son de trabajo personal: no se entregan ni forman parte de la calificación.
+                </Callout>
+              </div>
             ) : null}
+            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {items.map((recurso) => (
+                <li key={recurso.path}>
+                  <ResourceTile title={tituloVisible(recurso.title)} kind={recurso.kind} href={`${base}/recurso/${recurso.slug}`} />
+                </li>
+              ))}
+            </ul>
+          </SectionCard>
+        );
+      })}
+
+      {evaluacion ? (
+        <SectionCard labelledBy="grupo-evaluacion">
+          <AccentTitle as="h2" size="section" accent={false} id="grupo-evaluacion" className="mb-4 lg:mb-6">
+            Evaluación
+          </AccentTitle>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <ResourceTile
+              title="Autoevaluación de la sesión"
+              kind="assessment"
+              href={`${base}/evaluacion`}
+              subtitle={evaluacion.aprobada ? 'Evaluación · aprobada' : 'Evaluación'}
+              detail={descripcionDeAutoevaluacion(evaluacion) ?? undefined}
+            />
           </div>
-        </nav>
-      </div>
+        </SectionCard>
+      ) : null}
+
+      {sesion.recorrido ? (
+        <SectionCard labelledBy="cierre-titulo">
+          <AccentTitle as="h2" size="section" accent={false} id="cierre-titulo">
+            Cierre de la sesión
+          </AccentTitle>
+          <p className="mb-5 mt-2 max-w-3xl text-cuerpo text-slate-600">
+            Cuando hayas recorrido los materiales de esta sesión, registra su recorrido. La sesión se completa al registrar el recorrido y aprobar su autoevaluación.
+          </p>
+          <CompleteSessionButton lessonId={sesion.recorrido.leccionId} completed={sesion.recorrido.registrado} />
+        </SectionCard>
+      ) : null}
+
+      <NavegacionSecuencial
+        etiqueta="Navegación entre sesiones"
+        anterior={anterior ? { href: `/formacion/${curso.slug}/${anterior.slug}`, titulo: `Sesión ${anterior.numero} · ${anterior.title}` } : null}
+        siguiente={siguiente ? { href: `/formacion/${curso.slug}/${siguiente.slug}`, titulo: `Sesión ${siguiente.numero} · ${siguiente.title}` } : null}
+      />
     </main>
   );
 }

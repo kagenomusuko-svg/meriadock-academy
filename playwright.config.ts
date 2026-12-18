@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
 /**
@@ -12,14 +13,19 @@ import { defineConfig, devices } from '@playwright/test';
  *   MERIADOCK_SEAL_PATH    archivo local del sello oficial para servirlo en
  *                          lugar de https://www.meriadock.org.mx/ac_seal.png
  *                          cuando la red del entorno no alcanza ese dominio.
- *   CAPTURAS=02 | 03       genera las capturas de validación de esa fase en
+ *   CAPTURAS=02 | … | 05  genera las capturas de validación de esa fase en
  *                          docs/transformacion-visual/capturas-fase-NN/.
  */
 const MOCK_PORT = 54329;
 const APP_PORT = 3100;
 const MOCK_URL = `http://127.0.0.1:${MOCK_PORT}`;
 
+// Fase 05: el contenido académico se sirve desde e2e/contenido-simulado/
+// (Markdown ficticio) en lugar de la API de GitHub; ver e2e/github-simulado.cjs.
+const SIMULADOR_GITHUB = path.join(__dirname, 'e2e', 'github-simulado.cjs');
+
 const appEnv = {
+  NODE_OPTIONS: `--require ${SIMULADOR_GITHUB}`,
   NEXT_PUBLIC_SUPABASE_URL: MOCK_URL,
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'clave-publica-de-prueba',
   NEXT_PUBLIC_SITE_URL: `http://127.0.0.1:${APP_PORT}/academia`,
@@ -71,7 +77,9 @@ export default defineConfig({
       timeout: 20_000,
     },
     {
-      command: `${build}npx next start -p ${APP_PORT} -H 127.0.0.1`,
+      // La caché de datos de fetch se vacía: el contenido simulado puede
+      // cambiar entre ejecuciones y no debe servirse una copia anterior.
+      command: `${build}rm -rf .next/cache/fetch-cache && npx next start -p ${APP_PORT} -H 127.0.0.1`,
       url: `http://127.0.0.1:${APP_PORT}/academia/sistema-visual`,
       env: appEnv,
       reuseExistingServer: !process.env.CI,

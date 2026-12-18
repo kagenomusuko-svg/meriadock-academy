@@ -1,139 +1,176 @@
-import Link from 'next/link';
-import { notFound, redirect } from 'next/navigation';
-import { ArrowLeft, Award } from 'lucide-react';
-import { createClient } from '@/lib/supabase/server';
-import { discoverResources, readMarkdown } from '@/lib/content/github';
+import { ArrowLeft, ClipboardCheck, History, ListOrdered, Target } from 'lucide-react';
+import { readMarkdown } from '@/lib/content/github';
 import { parseAssessmentMarkdown } from '@/lib/content/assessment';
-import { getCourseBySlug, getOwnEnrollment } from '@/lib/formation/server';
+import { ErrorDeFuente, cargarSesion, leerRecursosDeSesion } from '@/lib/formation/contexto';
+import { recursosEnOrdenDeLectura, tituloVisible } from '@/lib/formation/presentacion';
 import { AssessmentForm } from '@/components/formation/AssessmentForm';
+import { EstadoDeFormacion, FalloDeConsulta, NavegacionSecuencial, fecha } from '@/components/formation/Formacion';
+import { ButtonLink } from '@/components/ui/Button';
+import { DataTile, IdentityCard, SectionCard } from '@/components/ui/Cards';
+import { StatusPill } from '@/components/ui/Controls';
+import { EmptyState } from '@/components/ui/States';
+import { AccentTitle, Eyebrow } from '@/components/ui/Typography';
 
-export default async function AssessmentPage({ params }: { params: { courseSlug: string; moduleSlug: string } }) {
-  const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect('/');
+/**
+ * Autoevaluación de la sesión (fase 05). Mismas restricciones que la sesión
+ * (cargarSesion) y, además, autoevaluación publicada. Al navegador sólo
+ * llegan enunciados y opciones (`questions`): la clave de calificación y
+ * las explicaciones permanecen en el servidor. Número de preguntas y
+ * criterio con datos registrados; sin criterio registrado no se infiere.
+ */
+export const dynamic = 'force-dynamic';
 
-  const course = await getCourseBySlug(params.courseSlug);
-  if (!course?.source_repository) notFound();
+const INTENTOS_VISIBLES = 10;
 
-  const enrollment = await getOwnEnrollment(course.id);
-  if (!enrollment) redirect(`/formacion/${course.slug}`);
+type Intento = { attempt_number: number | null; score: number | null; passed: boolean; submitted_at: string | null };
 
-  const { data: module } = await supabase
-    .from('course_modules')
-    .select('id,title,slug,source_path')
-    .eq('course_id', course.id)
-    .eq('slug', params.moduleSlug)
-    .maybeSingle();
-  if (!module?.source_path) notFound();
+export default async function EvaluacionPage({ params }: { params: { courseSlug: string; moduleSlug: string } }) {
+  const carga = await cargarSesion(params.courseSlug, params.moduleSlug);
+  if (carga.estado === 'pagina') return carga.pagina;
+  const { supabase, user, curso, sesion } = carga.contexto;
+  const base = `/formacion/${curso.slug}/${sesion.slug}`;
+  const volverALaSesion = { href: base, texto: 'Volver a la sesión' };
 
-  const resources = await discoverResources(course.source_repository, module.source_path);
-  const navigableResources = resources.filter((item) => item.kind !== 'assessment');
-  const previousResource = navigableResources.length ? navigableResources[navigableResources.length - 1] : null;
+  if (!sesion.evaluacion)
+    return (
+      <EstadoDeFormacion
+        variante="inexistente"
+        titulo="Esta sesión no tiene autoevaluación"
+        mensaje="No hay una autoevaluación registrada para esta sesión."
+        volver={volverALaSesion}
+      />
+    );
+  if (!sesion.evaluacion.publicada)
+    return (
+      <EstadoDeFormacion
+        variante="no-publicado"
+        titulo="La autoevaluación no está disponible"
+        mensaje="La autoevaluación de esta sesión no está publicada en este momento."
+        volver={volverALaSesion}
+      />
+    );
 
-  const { data: assessment } = await supabase
-    .from('assessments')
-    .select('id,title,source_path,passing_score')
-    .eq('module_id', module.id)
-    .eq('slug', 'evaluacion')
-    .eq('status', 'published')
-    .maybeSingle();
-  if (!assessment?.source_path) notFound();
-
-  const markdown = await readMarkdown(course.source_repository, assessment.source_path);
-  const parsed = parseAssessmentMarkdown(markdown);
-
-  const { data: attempts } = await supabase
-    .from('assessment_attempts')
-    .select('attempt_number,score,passed,submitted_at')
-    .eq('user_id', user.id)
-    .eq('assessment_id', assessment.id)
-    .order('attempt_number', { ascending: false })
-    .limit(5);
-
-  let certificate: { certificate_number: string; verification_token: string; status: string } | null = null;
-  if (enrollment.accredited_at) {
-    const { data } = await supabase
-      .from('certificates')
-      .select('certificate_number,verification_token,status')
-      .eq('enrollment_id', enrollment.id)
+  const [evaluacionLeida, intentosLeidos, recursos] = await Promise.all([
+    supabase.from('assessments').select('id,title,source_path,passing_score,status').eq('id', sesion.evaluacion.id).limit(1),
+    supabase
+      .from('assessment_attempts')
+      .select('attempt_number,score,passed,submitted_at', { count: 'exact' })
       .eq('user_id', user.id)
-      .maybeSingle();
-    certificate = data || null;
+      .eq('assessment_id', sesion.evaluacion.id)
+      .order('attempt_number', { ascending: false })
+      .limit(INTENTOS_VISIBLES),
+    leerRecursosDeSesion(curso, sesion),
+  ]);
+  if (evaluacionLeida.error || !Array.isArray(evaluacionLeida.data))
+    return <FalloDeConsulta que="la autoevaluación" volver={volverALaSesion} />;
+  const evaluacion = evaluacionLeida.data[0] as
+    | { id: string; title: string | null; source_path: string | null; passing_score: number | null; status: string }
+    | undefined;
+  if (!evaluacion || evaluacion.status !== 'published')
+    return (
+      <EstadoDeFormacion
+        variante="no-publicado"
+        titulo="La autoevaluación no está disponible"
+        mensaje="La autoevaluación de esta sesión no está publicada en este momento."
+        volver={volverALaSesion}
+      />
+    );
+  if (!curso.source_repository || !evaluacion.source_path) return <ErrorDeFuente volver={volverALaSesion} />;
+
+  let preguntas;
+  try {
+    preguntas = parseAssessmentMarkdown(await readMarkdown(curso.source_repository, evaluacion.source_path)).questions;
+  } catch {
+    return <ErrorDeFuente volver={volverALaSesion} />;
   }
 
+  const intentos = intentosLeidos.error ? null : ((intentosLeidos.data ?? []) as Intento[]);
+  const totalDeIntentos = intentosLeidos.error ? null : intentosLeidos.count ?? intentos?.length ?? 0;
+  const aprobacion = typeof evaluacion.passing_score === 'number' ? evaluacion.passing_score : null;
+  const navegables = recursos.estado === 'ok' ? recursosEnOrdenDeLectura(recursos.valor) : [];
+  const anterior = navegables.length ? navegables[navegables.length - 1] : null;
+
   return (
-    <main className="min-h-screen bg-[#F6F8F7] py-8">
-      <div className="mx-auto max-w-3xl px-4">
-        <Link href={`/formacion/${course.slug}/${module.slug}`} className="text-sm font-medium text-[#1E6B60] hover:underline">
-          ← {module.title}
-        </Link>
-
-        <div className="mt-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#1E6B60]">Evaluación</p>
-          <h1 className="mt-2 text-3xl font-semibold text-slate-900">{assessment.title}</h1>
-          <p className="mt-2 text-sm leading-6 text-slate-600">
-            Cada respuesta correcta habilita su explicación conceptual. Las respuestas incorrectas pueden revisarse y volver a intentarse.
-          </p>
+    <main className="marco space-y-6 py-8 sm:py-10 lg:space-y-8 lg:py-12">
+      <IdentityCard as="header" labelledBy="evaluacion-titulo">
+        <div className="mb-6 max-w-sm">
+          <ButtonLink href={base} variant="light" fullWidth icon={<ArrowLeft size={18} />}>
+            Volver a la sesión
+          </ButtonLink>
         </div>
+        <Eyebrow tone="dark" icon={<ClipboardCheck size={16} />}>
+          Sesión {sesion.numero} · Autoevaluación
+        </Eyebrow>
+        <AccentTitle tone="dark" size="course" id="evaluacion-titulo" className="mt-2">
+          {evaluacion.title || 'Autoevaluación de la sesión'}
+        </AccentTitle>
+        <p className="mt-4 max-w-3xl text-cuerpo text-white/85">{sesion.title}</p>
+        <ul className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            { icon: <ListOrdered size={20} />, label: 'Preguntas', value: String(preguntas.length) },
+            ...(aprobacion !== null
+              ? [{ icon: <Target size={20} />, label: 'Aprobación', value: `${aprobacion} % de respuestas correctas` }]
+              : []),
+            { icon: <ClipboardCheck size={20} />, label: 'Estado', value: sesion.evaluacion.aprobada ? 'Aprobada' : 'Pendiente' },
+            {
+              icon: <History size={20} />,
+              label: 'Intentos registrados',
+              value: totalDeIntentos === null ? 'No disponible' : String(totalDeIntentos),
+            },
+          ].map((dato) => (
+            <li key={dato.label}>
+              <DataTile icon={dato.icon} label={dato.label} value={dato.value} />
+            </li>
+          ))}
+        </ul>
+      </IdentityCard>
 
-        {certificate?.status === 'issued' && (
-          <div className="mt-6 rounded-2xl border border-[#BFD3CE] bg-white p-5 shadow-sm">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E7F0EE] text-[#1E4C45]">
-                <Award size={26} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#1E6B60]">Diplomado acreditado</p>
-                <h2 className="mt-1 text-lg font-semibold text-slate-900">Tu certificado ya está disponible</h2>
-                <p className="mt-1 text-sm text-slate-600">Folio: {certificate.certificate_number}</p>
-              </div>
-              <Link
-                href={`/certificado/${certificate.verification_token}`}
-                className="inline-flex shrink-0 items-center justify-center rounded-lg bg-[#1E4C45] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#173d37]"
-              >
-                Ver y descargar certificado
-              </Link>
-            </div>
-          </div>
-        )}
+      {preguntas.length === 0 ? (
+        <SectionCard>
+          <EmptyState dashed icon={<ClipboardCheck />} title="La autoevaluación todavía no tiene preguntas disponibles" />
+        </SectionCard>
+      ) : (
+        <AssessmentForm assessmentId={evaluacion.id} questions={preguntas} />
+      )}
 
-        {attempts?.length ? (
-          <div className="my-6 rounded-xl border border-slate-200 bg-white p-4">
-            <div className="text-sm font-semibold text-slate-800">Intentos recientes</div>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {attempts.map((a: any) => (
-                <span
-                  key={a.attempt_number}
-                  className={`rounded-full px-3 py-1 text-xs font-medium ${a.passed ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}
-                >
-                  #{a.attempt_number} · {a.score}% {a.passed ? '✓' : ''}
-                </span>
+      <SectionCard labelledBy="intentos-titulo">
+        <AccentTitle as="h2" size="section" accent={false} id="intentos-titulo" className="mb-4">
+          Historial de intentos
+        </AccentTitle>
+        {intentos === null ? (
+          <p role="alert" className="text-cuerpo text-red-800">
+            No se pudo consultar tu historial de intentos. Esto no significa que no existan registros.
+          </p>
+        ) : intentos.length === 0 ? (
+          <p className="text-cuerpo text-slate-600">Aún no hay intentos registrados.</p>
+        ) : (
+          <>
+            <ol className="divide-y divide-slate-200">
+              {intentos.map((intento, i) => (
+                <li key={intento.attempt_number ?? i} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                  <span className="text-etiqueta text-slate-700">
+                    <span className="font-semibold text-verde-950">Intento {intento.attempt_number ?? '—'}</span>
+                    {intento.score !== null ? ` · ${intento.score} %` : ''}
+                    {fecha(intento.submitted_at) ? ` · ${fecha(intento.submitted_at)}` : ''}
+                  </span>
+                  <StatusPill tone={intento.passed ? 'achievement' : 'neutral'}>{intento.passed ? 'Aprobado' : 'No aprobado'}</StatusPill>
+                </li>
               ))}
-            </div>
-          </div>
-        ) : null}
+            </ol>
+            {totalDeIntentos !== null && totalDeIntentos > intentos.length ? (
+              <p className="mt-3 text-auxiliar text-slate-600">
+                Se muestran los {intentos.length} intentos más recientes de {totalDeIntentos}.
+              </p>
+            ) : null}
+          </>
+        )}
+      </SectionCard>
 
-        <AssessmentForm
-          assessmentId={assessment.id}
-          questions={parsed.questions}
-          passingScore={Number(assessment.passing_score || 60)}
-        />
-
-        {previousResource ? (
-          <nav aria-label="Navegación de la evaluación" className="mt-6 border-t border-slate-200 pt-6">
-            <Link
-              href={`/formacion/${course.slug}/${module.slug}/recurso/${previousResource.slug}`}
-              className="group inline-flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left shadow-sm transition hover:border-[#7BA69E] hover:bg-[#F8FBFA]"
-            >
-              <ArrowLeft size={20} className="shrink-0 text-[#1E6B60] transition group-hover:-translate-x-0.5" />
-              <span className="min-w-0">
-                <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Anterior</span>
-                <span className="block max-w-[220px] truncate text-sm font-semibold text-slate-800">{previousResource.title}</span>
-              </span>
-            </Link>
-          </nav>
-        ) : null}
-      </div>
+      <NavegacionSecuencial
+        etiqueta="Navegación de la autoevaluación"
+        anterior={anterior ? { href: `${base}/recurso/${anterior.slug}`, titulo: tituloVisible(anterior.title) } : { href: base, titulo: `Sesión ${sesion.numero} · ${sesion.title}` }}
+        siguiente={null}
+      />
     </main>
   );
 }

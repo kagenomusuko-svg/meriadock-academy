@@ -1,9 +1,13 @@
 import '@fontsource/eb-garamond/400.css';
 import '@fontsource/eb-garamond/700.css';
 import { notFound } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { createCertificateQrDataUri } from '@/lib/certificates/qr';
+import { EscalaDelCertificado } from '@/components/formation/EscalaDelCertificado';
+import { EstadoDeFormacion } from '@/components/formation/Formacion';
 import { PrintCertificateButton } from '@/components/formation/PrintCertificateButton';
+import { ButtonLink } from '@/components/ui/Button';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,8 +17,26 @@ export default async function CertificatePage({ params }: { params: { token: str
     p_verification_token: params.token,
   });
 
+  // Fase 05 (O-03-04): un error al consultar el registro no equivale a la
+  // inexistencia del certificado. La verificación es la vigente.
+  if (error)
+    return (
+      <EstadoDeFormacion
+        variante="fallo"
+        antetitulo="Certificado"
+        titulo="No se pudo consultar el certificado"
+        mensaje="Ocurrió un error al consultar el registro de certificados. Esto no significa que el certificado no exista: inténtalo de nuevo en un momento."
+        reintentar
+      />
+    );
   const certificate = Array.isArray(data) ? data[0] : null;
-  if (error || !certificate) notFound();
+  if (!certificate) notFound();
+
+  // Sólo para ofrecer el regreso a Formación a quien tiene sesión; la
+  // consulta del certificado no depende de ello.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
 
   const qrDataUri = await createCertificateQrDataUri(params.token);
   const year = new Intl.DateTimeFormat('es-MX', {
@@ -31,12 +53,24 @@ export default async function CertificatePage({ params }: { params: { token: str
           body{background:#fff!important}
           .certificate-actions{display:none!important}
           .certificate-shell{margin:0!important;box-shadow:none!important}
+          .certificate-scale-frame{height:auto!important;max-width:none!important}
+          .certificate-scale{transform:none!important;width:auto!important}
         }
       `}</style>
-      <main className="min-h-screen bg-[#ececec] py-6 print:bg-white print:py-0">
-        <div className="certificate-actions mx-auto mb-4 flex w-[8.5in] justify-end">
+      <main className="min-h-screen overflow-x-hidden bg-[#ececec] px-3 py-6 print:overflow-visible print:bg-white print:p-0 sm:px-6">
+        <div className="certificate-actions mx-auto mb-5 flex max-w-[8.5in] flex-col gap-3 rounded-tarjeta border border-slate-200/80 bg-white p-4 shadow-tarjeta sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            {user ? (
+              <ButtonLink href="/formacion" variant="outline" icon={<ArrowLeft size={18} />}>
+                Volver a Formación
+              </ButtonLink>
+            ) : null}
+            <p className="text-auxiliar text-slate-600">Para guardarlo como PDF, elige «Guardar como PDF» en el diálogo de impresión.</p>
+          </div>
           <PrintCertificateButton />
         </div>
+
+        <EscalaDelCertificado>
 
         <section
           className="certificate-shell relative mx-auto bg-white text-[#111] shadow-xl"
@@ -98,6 +132,7 @@ export default async function CertificatePage({ params }: { params: { token: str
             </div>
           </footer>
         </section>
+        </EscalaDelCertificado>
       </main>
     </>
   );
