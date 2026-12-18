@@ -214,7 +214,45 @@ test.describe('Fase 04 · Resumen académico: composición (CAP-02)', () => {
       });
       expect(desborde, `«${etiqueta}» rebasa su tarjeta`).toBe(0);
     }
+    // Ajuste autorizado con el cierre de la fase 04: desde 360 px ninguna
+    // palabra de las etiquetas se parte; en móvil el mosaico va encima.
+    if (ancho >= 360) {
+      for (const etiqueta of INDICADORES) {
+        const partidas = await page.getByText(etiqueta, { exact: true }).evaluate((p) => {
+          const t = p.firstChild as Text;
+          let i = 0;
+          const res: string[] = [];
+          for (const w of t.data.split(' ')) {
+            const r = document.createRange();
+            r.setStart(t, i);
+            r.setEnd(t, i + w.length);
+            if (new Set(Array.from(r.getClientRects()).map((c) => Math.round(c.top))).size > 1) res.push(w);
+            i += w.length + 1;
+          }
+          return res;
+        });
+        expect(partidas, `«${etiqueta}» se parte`).toEqual([]);
+      }
+    }
+    const caja = indicador(page, 'Programas inscritos');
+    const icono = (await caja.locator('span[aria-hidden="true"]').first().boundingBox())!;
+    const cifra = (await caja.locator('p').first().boundingBox())!;
+    if (ancho < 640) expect(cifra.y).toBeGreaterThan(icono.y + icono.height - 1);
+    else expect(cifra.x).toBeGreaterThan(icono.x + icono.width - 1);
     await expectNoHorizontalOverflow(page);
+  });
+
+  test('escritorio: las tarjetas complementarias no se estiran', async ({ page }) => {
+    test.skip(page.viewportSize()!.width < 1024, 'Dos columnas sólo desde 1024 px');
+    await login(page, CUENTAS.acreditado);
+    for (const nombre of ['Mis programas', 'Certificados', 'Roles y ámbitos']) {
+      const hueco = await page.getByRole('region', { name: nombre }).evaluate((s) => {
+        const b = s.getBoundingClientRect();
+        const ultimo = s.lastElementChild!.getBoundingClientRect();
+        return b.bottom - ultimo.bottom - parseFloat(getComputedStyle(s).paddingBottom);
+      });
+      expect(hueco, `«${nombre}» estirada`).toBeLessThan(2);
+    }
   });
 
   test('accesibilidad del resumen (con datos y con errores)', async ({ page }) => {

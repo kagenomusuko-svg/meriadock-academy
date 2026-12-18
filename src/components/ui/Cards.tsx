@@ -90,16 +90,20 @@ export function StatCard({
   detail?: string;
 }) {
   return (
-    // Ícono a la izquierda (CAP-02); por debajo de 400 px pasa encima
-    // del texto para que las etiquetas no se partan en cada sílaba.
-    <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-tarjeta min-[400px]:flex-row lg:p-5">
+    // Ícono a la izquierda (CAP-02) desde 640 px. En móvil, con dos
+    // indicadores por fila, el mosaico pasa encima del texto para que las
+    // etiquetas dispongan de toda la anchura de la tarjeta y no se partan
+    // innecesariamente («Autoevaluaciones»).
+    <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white px-3 py-4 shadow-tarjeta min-[400px]:px-4 sm:flex-row lg:p-5">
       <IconTile tint={tint}>{icon}</IconTile>
       <div className="min-w-0">
         <p className="text-cifra font-extrabold text-verde-950 lg:text-cifra-lg">{value}</p>
-        {/* Fase 04: palabras largas («Autoevaluaciones») no rebasan la
-            tarjeta en móvil: guiones del idioma y, si faltan, corte. */}
-        <p className="mt-1 hyphens-auto text-etiqueta font-semibold text-slate-700 [overflow-wrap:anywhere] lg:text-etiqueta-lg">{label}</p>
-        {detail ? <p className="mt-1 hyphens-auto text-auxiliar text-slate-500 [overflow-wrap:anywhere]">{detail}</p> : null}
+        {/* Palabras largas («Autoevaluaciones») no rebasan la tarjeta: en
+            móvil estrecho, guiones del idioma y, si faltan, corte. Desde
+            640 px caben enteras y no se parten (Firefox partía «aprobadas»
+            aunque cupiera en la línea siguiente). */}
+        <p className="mt-1 hyphens-auto text-etiqueta font-semibold text-slate-700 [overflow-wrap:anywhere] sm:hyphens-manual lg:text-etiqueta-lg">{label}</p>
+        {detail ? <p className="mt-1 hyphens-auto text-auxiliar text-slate-500 [overflow-wrap:anywhere] sm:hyphens-manual">{detail}</p> : null}
       </div>
     </div>
   );

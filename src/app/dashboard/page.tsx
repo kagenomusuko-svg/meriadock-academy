@@ -504,7 +504,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Re
 
       <ContinuarRecorrido programas={resumen.programas} />
 
-      <div className="reticula grid grid-cols-1 lg:grid-cols-2">
+      <div className="reticula grid grid-cols-1 lg:grid-cols-2 lg:items-start">
         <MisProgramas programas={resumen.programas} />
         <div className="reticula grid min-w-0 grid-cols-1 content-start">
           <MisCertificados certificados={resumen.certificados} />
