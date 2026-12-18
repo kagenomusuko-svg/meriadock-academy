@@ -16,9 +16,12 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-}
+/*
+ * Sin desplazamiento suave global (fase 06, ampliación correctiva 01,
+ * RG-26 A / A-2): el desplazamiento programático asociado al enfoque y a la
+ * activación de controles es inmediato. El salto suave se limita a los
+ * enlaces de ancla de la misma página (DesplazamientoDeAnclas).
+ */
 
 body {
   font-family: var(--meriadock-font);
@@ -96,7 +99,7 @@ samp {
 
 @media (prefers-reduced-motion: reduce) {
   html {
-    scroll-behavior: auto;
+    scroll-behavior: auto !important;
   }
 
   *,

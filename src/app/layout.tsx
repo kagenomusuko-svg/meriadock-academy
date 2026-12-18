@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { SiteFooter } from '@/components/navigation/SiteFooter';
 import { SiteHeader } from '@/components/navigation/SiteHeader';
+import { DesplazamientoDeAnclas } from '@/components/navigation/DesplazamientoDeAnclas';
 import '@fontsource/eb-garamond/400.css';
 import '@fontsource/eb-garamond/500.css';
 import '@fontsource/eb-garamond/600.css';
@@ -26,6 +27,7 @@ export default function RootLayout({
           <div className="flex-1">{children}</div>
           <SiteFooter />
         </div>
+        <DesplazamientoDeAnclas />
       </body>
     </html>
   );
