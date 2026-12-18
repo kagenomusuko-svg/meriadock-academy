@@ -18,6 +18,9 @@
 // texto de los recursos ni contenido de las autoevaluaciones).
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const { crearApiSimulada } = createRequire(import.meta.url)('../e2e/api-github-simulada.cjs');
 
 const REPOSITORIO = 'kagenomusuko-svg/diplomados';
 const raiz = path.resolve(process.argv[2] || '../diplomados');
@@ -25,27 +28,17 @@ const salida = process.argv[3];
 if (!fs.existsSync(raiz)) throw new Error(`No existe la copia de contenidos: ${raiz}`);
 
 // --- Simulación de la API de contenidos sobre la copia local -------------
-const PREFIJO = `https://api.github.com/repos/${REPOSITORIO}/contents/`;
+// Misma forma de respuesta que e2e/github-simulado.cjs, incluidos los blobs
+// de git por SHA (fase 06, ampliación correctiva 01, RG-24).
+const PREFIJO = `https://api.github.com/repos/${REPOSITORIO}/`;
+const responderApi = crearApiSimulada({ [REPOSITORIO]: raiz });
 let solicitudes = 0;
 globalThis.fetch = async (entrada) => {
   const url = typeof entrada === 'string' ? entrada : entrada.url;
   if (!url.startsWith(PREFIJO)) return new Response('{}', { status: 404 });
   solicitudes += 1;
-  const relativa = new URL(url).pathname
-    .slice(`/repos/${REPOSITORIO}/contents/`.length)
-    .split('/')
-    .map(decodeURIComponent)
-    .join('/');
-  const absoluta = path.resolve(raiz, relativa);
-  if (!absoluta.startsWith(raiz) || !fs.existsSync(absoluta)) return new Response('{}', { status: 404 });
-  const cuerpo = fs.statSync(absoluta).isDirectory()
-    ? fs.readdirSync(absoluta, { withFileTypes: true }).map((e) => ({
-        name: e.name,
-        path: `${relativa}/${e.name}`,
-        type: e.isDirectory() ? 'dir' : 'file',
-      }))
-    : { encoding: 'base64', content: fs.readFileSync(absoluta).toString('base64') };
-  return new Response(JSON.stringify(cuerpo), { status: 200 });
+  const { estado, cuerpo } = responderApi(url);
+  return new Response(JSON.stringify(cuerpo), { status: estado });
 };
 
 const contenido = await import('../src/lib/content/github.ts');

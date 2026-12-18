@@ -12,6 +12,8 @@ interface GitHubEntry {
   name: string;
   path: string;
   type: 'file' | 'dir';
+  /** SHA del blob de git (archivos): identifica el contenido, no la ruta. */
+  sha?: string;
 }
 
 export interface ContentResource {
@@ -34,42 +36,125 @@ function encodePath(path: string) {
     .join('/');
 }
 
-async function githubRequest<T>(repository: string, path: string, ref = DEFAULT_REF): Promise<T> {
+/**
+ * Fase 06, ampliación correctiva 01 (RG-24). Mecanismo de lectura de la API
+ * de contenidos de GitHub:
+ *
+ * 1. Listados de directorio con la caché de datos de Next.js y
+ *    revalidación cada 300 s (sin cambio): detectan altas, bajas y cambios
+ *    de contenido, porque cada entrada trae el SHA del blob.
+ * 2. Contenido de los archivos leído por su SHA (`git/blobs/{sha}`), con
+ *    caché permanente: un blob de git es inmutable (el SHA identifica el
+ *    contenido), así que nunca hay que revalidarlo. Al revalidar sólo se
+ *    vuelven a pedir los listados; un archivo modificado cambia de SHA y se
+ *    lee de nuevo.
+ * 3. Solicitudes idénticas simultáneas comparten una sola consulta
+ *    (deduplicación en curso), y los recursos independientes de una sesión
+ *    se leen en paralelo con un límite de concurrencia.
+ *
+ * Todo lo que se guarda o comparte es contenido académico del repositorio,
+ * igual para todas las cuentas: no interviene ningún dato de la persona ni
+ * su sesión. El token, los permisos y el repositorio no cambian.
+ */
+const REVALIDACION_DE_LISTADOS = 300;
+const CONCURRENCIA_DE_LECTURA = 6;
+
+type LecturaDeGitHub = { url: string; cache: 'revalidar' | 'permanente' };
+
+const enCurso = new Map<string, Promise<unknown>>();
+
+function errorDeLectura(status: number, token: string | undefined) {
+  const hint = token ? '' : ' Configura GITHUB_CONTENT_TOKEN con acceso de lectura al repositorio privado.';
+  return new Error(`No fue posible leer el contenido académico (${status}).${hint}`);
+}
+
+async function consultarGitHub<T>({ url, cache }: LecturaDeGitHub): Promise<T> {
+  const pendiente = enCurso.get(url);
+  if (pendiente) return pendiente as Promise<T>;
+
   const token = process.env.GITHUB_CONTENT_TOKEN;
   const headers: HeadersInit = {
     Accept: 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28',
   };
-
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  const response = await fetch(
-    `https://api.github.com/repos/${repository}/contents/${encodePath(path)}?ref=${encodeURIComponent(ref)}`,
-    { headers, next: { revalidate: 300 } }
-  );
-
-  if (!response.ok) {
-    const hint = token
-      ? ''
-      : ' Configura GITHUB_CONTENT_TOKEN con acceso de lectura al repositorio privado.';
-    throw new Error(`No fue posible leer el contenido académico (${response.status}).${hint}`);
+  const consulta = (async () => {
+    const response = await fetch(
+      url,
+      cache === 'permanente' ? { headers, cache: 'force-cache' } : { headers, next: { revalidate: REVALIDACION_DE_LISTADOS } },
+    );
+    if (!response.ok) throw errorDeLectura(response.status, token);
+    return (await response.json()) as T;
+  })();
+  enCurso.set(url, consulta);
+  try {
+    return await consulta;
+  } finally {
+    enCurso.delete(url);
   }
+}
 
-  return response.json() as Promise<T>;
+async function githubRequest<T>(repository: string, path: string, ref = DEFAULT_REF): Promise<T> {
+  return consultarGitHub<T>({
+    url: `https://api.github.com/repos/${repository}/contents/${encodePath(path)}?ref=${encodeURIComponent(ref)}`,
+    cache: 'revalidar',
+  });
+}
+
+/** Aplica `fn` a cada elemento con un máximo de `limite` en curso; conserva el orden. */
+async function conLimite<E, R>(elementos: E[], limite: number, fn: (elemento: E) => Promise<R>): Promise<R[]> {
+  const resultados = new Array<R>(elementos.length);
+  let siguiente = 0;
+  const trabajador = async () => {
+    while (siguiente < elementos.length) {
+      const i = siguiente++;
+      resultados[i] = await fn(elementos[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limite, elementos.length) }, trabajador));
+  return resultados;
 }
 
 export async function listDirectory(repository: string, path: string): Promise<GitHubEntry[]> {
   const result = await githubRequest<GitHubEntry[]>(repository, path);
   if (!Array.isArray(result)) throw new Error('La ruta académica no es un directorio.');
-  return result.sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  // Copia: el listado puede compartirse entre solicitudes simultáneas.
+  return [...result].sort((a, b) => a.name.localeCompare(b.name, 'es'));
 }
 
-export async function readMarkdown(repository: string, path: string): Promise<string> {
-  const result = await githubRequest<{ content?: string; encoding?: string }>(repository, path);
+function decodificar(result: { content?: string; encoding?: string }) {
   if (!result.content || result.encoding !== 'base64') {
     throw new Error('El recurso académico no contiene Markdown legible.');
   }
   return Buffer.from(result.content.replace(/\n/g, ''), 'base64').toString('utf8');
+}
+
+async function leerBlob(repository: string, sha: string): Promise<string> {
+  return decodificar(
+    await consultarGitHub<{ content?: string; encoding?: string }>({
+      url: `https://api.github.com/repos/${repository}/git/blobs/${encodeURIComponent(sha)}`,
+      cache: 'permanente',
+    }),
+  );
+}
+
+/**
+ * Markdown de un archivo. Se localiza su SHA en el listado de la carpeta
+ * (el mismo listado, ya en caché, que usa el descubrimiento de la sesión) y
+ * se lee el blob inmutable; si el listado no lo trae, se lee por ruta.
+ */
+export async function readMarkdown(repository: string, path: string): Promise<string> {
+  const corte = path.lastIndexOf('/');
+  if (corte > 0) {
+    const entrada = (await listDirectory(repository, path.slice(0, corte))).find((e) => e.path === path);
+    if (entrada?.type === 'file' && entrada.sha) return leerBlob(repository, entrada.sha);
+  }
+  return decodificar(await githubRequest<{ content?: string; encoding?: string }>(repository, path));
+}
+
+async function markdownDeEntrada(repository: string, entrada: GitHubEntry): Promise<string> {
+  return entrada.sha ? leerBlob(repository, entrada.sha) : readMarkdown(repository, entrada.path);
 }
 
 function stripOrder(name: string) {
@@ -367,14 +452,14 @@ function extractContentTitle(markdown: string) {
 
 async function titleForResource(
   repository: string,
-  path: string,
-  name: string,
+  entrada: GitHubEntry,
   kind: GitHubContentKind,
 ) {
+  const { path, name } = entrada;
   const fallback = humanize(name);
   if (kind === 'assessment') return fallback;
 
-  const markdown = await readMarkdown(repository, path);
+  const markdown = await markdownDeEntrada(repository, entrada);
   if (kind === 'reading' || enCarpetaDeLecturas(path)) {
     return identificarLectura(markdown)?.titulo || fallback;
   }
@@ -417,38 +502,38 @@ function groupFor(kind: GitHubContentKind) {
 
 export async function discoverResources(repository: string, directory: string): Promise<ContentResource[]> {
   const entries = await listDirectory(repository, directory);
-  const resources: ContentResource[] = [];
 
-  for (const entry of entries) {
+  // Archivos de primer nivel y de cada subcarpeta (las subcarpetas se listan
+  // en paralelo); el orden y la clasificación no cambian.
+  type Pendiente = { entrada: GitHubEntry; kind: GitHubContentKind; slug: string; order: number };
+  const porCarpeta = await conLimite(entries, CONCURRENCIA_DE_LECTURA, async (entry): Promise<Pendiente[]> => {
     if (entry.type === 'file' && entry.name.toLowerCase().endsWith('.md')) {
-      const kind = classify(entry.name);
-      resources.push({
-        slug: slugify(entry.name),
-        title: await titleForResource(repository, entry.path, entry.name, kind),
-        kind,
-        path: entry.path,
-        group: groupFor(kind),
-        order: orderFromName(entry.name),
-      });
-      continue;
+      return [{ entrada: entry, kind: classify(entry.name), slug: slugify(entry.name), order: orderFromName(entry.name) }];
     }
-
     if (entry.type === 'dir') {
       const children = await listDirectory(repository, entry.path);
-      for (const child of children) {
-        if (child.type !== 'file' || !child.name.toLowerCase().endsWith('.md')) continue;
-        const kind = classify(child.name, entry.name);
-        resources.push({
+      return children
+        .filter((child) => child.type === 'file' && child.name.toLowerCase().endsWith('.md'))
+        .map((child) => ({
+          entrada: child,
+          kind: classify(child.name, entry.name),
           slug: slugify(`${entry.name}-${child.name}`),
-          title: await titleForResource(repository, child.path, child.name, kind),
-          kind,
-          path: child.path,
-          group: groupFor(kind),
           order: orderFromName(entry.name) * 100 + orderFromName(child.name),
-        });
-      }
+        }));
     }
-  }
+    return [];
+  });
+  const pendientes = porCarpeta.flat();
+
+  const titulos = await conLimite(pendientes, CONCURRENCIA_DE_LECTURA, (p) => titleForResource(repository, p.entrada, p.kind));
+  const resources: ContentResource[] = pendientes.map((p, i) => ({
+    slug: p.slug,
+    title: titulos[i],
+    kind: p.kind,
+    path: p.entrada.path,
+    group: groupFor(p.kind),
+    order: p.order,
+  }));
 
   return resources.sort((a, b) => a.order - b.order || a.title.localeCompare(b.title, 'es'));
 }
