@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { readMarkdown } from '@/lib/content/github';
 import { parseAssessmentMarkdown } from '@/lib/content/assessment';
 import { esFalloTransitorio } from '@/lib/fallos';
+import { comprobarResultado, type RegistroDelIntento } from '@/lib/formation/calificacion';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -18,23 +19,44 @@ export const dynamic = 'force-dynamic';
  *   del servicio (400), sin reenviar mensajes técnicos;
  * - devuelve sólo los campos del contrato de presentación (lista blanca):
  *   ninguna clave de calificación, respuesta correcta ni explicación de una
- *   respuesta incorrecta llega al navegador.
+ *   respuesta incorrecta llega al navegador;
+ * - (AC05-04) comprueba los campos indispensables del resultado antes de
+ *   presentarlo: una respuesta del servicio incompleta, nula o incoherente
+ *   no se convierte en «no aprobada» (502 `respuesta-incompleta` o
+ *   `resultado-no-comprobable`);
+ * - (AC05-04) cada fallo indica si el intento no llegó a registrarse
+ *   (`registro: 'no-registrado'`: el fallo ocurrió antes de invocar la
+ *   calificación, o el servicio la rechazó con un código, lo que revierte la
+ *   transacción) o si su registro no puede confirmarse (`'incierto'`: la
+ *   calificación se invocó y no hay un resultado comprobable). Ante la
+ *   incertidumbre no se reenvía nada: quien responde consulta su historial.
  */
-type Codigo = 'solicitud' | 'sesion' | 'red' | 'no-disponible' | 'fuente' | 'rechazo';
+type Codigo =
+  | 'solicitud'
+  | 'sesion'
+  | 'red'
+  | 'no-disponible'
+  | 'fuente'
+  | 'rechazo'
+  | 'registro-incierto'
+  | 'respuesta-incompleta'
+  | 'resultado-no-comprobable';
 
-function fallo(status: number, codigo: Codigo, error: string) {
-  return NextResponse.json({ error, codigo }, { status, headers: { 'Cache-Control': 'no-store' } });
+function fallo(status: number, codigo: Codigo, error: string, registro: RegistroDelIntento = 'no-registrado') {
+  return NextResponse.json({ error, codigo, registro }, { status, headers: { 'Cache-Control': 'no-store' } });
 }
 
 const MENSAJE_RED = 'No fue posible comunicarse con el servicio. Tu intento no se registró: inténtalo de nuevo.';
+const MENSAJE_INCIERTO =
+  'No fue posible confirmar si tu intento se registró. Revisa el historial de intentos de esta página antes de enviar otro.';
+const MENSAJE_INCOMPLETO =
+  'El servicio no devolvió un resultado completo, por lo que no se muestra ninguna calificación. Tu intento pudo haberse registrado: revisa el historial de intentos de esta página antes de enviar otro.';
+const MENSAJE_NO_COMPROBABLE =
+  'El resultado devuelto por el servicio no pudo comprobarse, por lo que no se muestra ninguna calificación. Tu intento pudo haberse registrado: revisa el historial de intentos de esta página antes de enviar otro.';
 
 function esRespuestas(valor: unknown): valor is Record<string, string> {
   if (!valor || typeof valor !== 'object' || Array.isArray(valor)) return false;
   return Object.entries(valor).every(([clave, v]) => /^q\d{1,3}$/.test(clave) && typeof v === 'string' && v.length <= 4);
-}
-
-function numero(valor: unknown): number | null {
-  return typeof valor === 'number' && Number.isFinite(valor) ? valor : null;
 }
 
 export async function POST(request: Request) {
@@ -49,6 +71,9 @@ export async function POST(request: Request) {
     return fallo(400, 'solicitud', 'Solicitud incompleta.');
   }
 
+  // La calificación ya se invocó: a partir de aquí un fallo sin resultado
+  // comprobable deja el registro del intento sin confirmar.
+  let calificacionInvocada = false;
   try {
     const supabase = createClient();
     const {
@@ -94,45 +119,45 @@ export async function POST(request: Request) {
       return fallo(502, 'fuente', 'No fue posible cargar la autoevaluación desde la fuente académica. Tu intento no se registró.');
     }
 
+    calificacionInvocada = true;
     const { data, error } = await supabase.rpc('submit_assessment', {
       p_assessment_id: assessmentId,
       p_responses: responses,
     });
     if (error) {
       const codigo = String(error.code ?? '');
-      if (!codigo) return fallo(503, 'red', MENSAJE_RED);
+      // Sin código de PostgREST ni de PostgreSQL: la solicitud pudo llegar al
+      // servicio (tiempo de espera, intermediario, conexión interrumpida).
+      if (!codigo) return fallo(503, 'registro-incierto', MENSAJE_INCIERTO, 'incierto');
       if (codigo === 'PGRST301' || codigo === 'PGRST302') {
         return fallo(401, 'sesion', 'Tu sesión ya no es válida. Vuelve a iniciar sesión para continuar.');
       }
       return fallo(400, 'rechazo', 'El servicio no registró el intento. Si el problema continúa, comunícate con la Academia.');
     }
 
-    const resultado = (data ?? {}) as Record<string, unknown>;
-    const feedback = Array.isArray(resultado.feedback) ? resultado.feedback : [];
+    const comprobacion = comprobarResultado(data);
+    if (comprobacion.estado === 'incompleto') return fallo(502, 'respuesta-incompleta', MENSAJE_INCOMPLETO, 'incierto');
+    if (comprobacion.estado === 'inconsistente') return fallo(502, 'resultado-no-comprobable', MENSAJE_NO_COMPROBABLE, 'incierto');
+    const resultado = comprobacion.resultado;
     return NextResponse.json(
       {
-        attempt_number: numero(resultado.attempt_number),
-        score: numero(resultado.score),
-        correct_count: numero(resultado.correct_count),
-        total_questions: numero(resultado.total_questions),
-        passed: resultado.passed === true,
-        feedback: feedback
-          .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object')
-          .map((item) => {
-            const id = typeof item.id === 'string' ? item.id : '';
-            const correct = item.correct === true;
-            return {
-              id,
-              correct,
-              selected: typeof item.selected === 'string' ? item.selected : null,
-              // Explicación sólo de las respuestas correctas (contrato vigente).
-              explanation: correct ? explicaciones[id] ?? null : null,
-            };
-          }),
+        attempt_number: resultado.attempt_number,
+        score: resultado.score,
+        correct_count: resultado.correct_count,
+        total_questions: resultado.total_questions,
+        passed: resultado.passed,
+        // Lista blanca: id, acierto y opción elegida; la explicación, sólo
+        // de las respuestas correctas (contrato vigente).
+        feedback: resultado.feedback.map(({ id, correct, selected }) => ({
+          id,
+          correct,
+          selected,
+          explanation: correct ? explicaciones[id] ?? null : null,
+        })),
       },
       { headers: { 'Cache-Control': 'no-store' } },
     );
   } catch {
-    return fallo(503, 'red', MENSAJE_RED);
+    return calificacionInvocada ? fallo(503, 'registro-incierto', MENSAJE_INCIERTO, 'incierto') : fallo(503, 'red', MENSAJE_RED);
   }
 }

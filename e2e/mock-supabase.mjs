@@ -179,6 +179,34 @@ function send(req, res, status, body, extra = {}) {
   res.end(body === undefined ? '' : JSON.stringify(body));
 }
 
+/** AC05-04: respuestas defectuosas de submit_assessment (sólo pruebas). */
+function enviarCalificacionAlterada(req, res, modo, datos) {
+  const d = { ...datos };
+  switch (modo) {
+    case 'nula':
+      return send(req, res, 200, null);
+    case 'vacia':
+      return send(req, res, 200, {});
+    case 'incompleta':
+      delete d.passed;
+      delete d.score;
+      return send(req, res, 200, d);
+    case 'aprobacion-nula':
+      return send(req, res, 200, { ...d, passed: null });
+    case 'inconsistente':
+      return send(req, res, 200, { ...d, correct_count: d.total_questions + 1 });
+    case 'tipos':
+      return send(req, res, 200, { ...d, passed: String(d.passed), score: String(d.score) });
+    case 'retroalimentacion':
+      return send(req, res, 200, { ...d, feedback: d.feedback.map((f) => ({ ...f, correct: !f.correct })) });
+    case 'sin-codigo':
+      res.writeHead(504, { 'Content-Type': 'text/html', 'Access-Control-Allow-Origin': req.headers.origin || '*' });
+      return res.end('<html>Gateway Timeout</html>');
+    default:
+      return send(req, res, 200, d);
+  }
+}
+
 function readBody(req) {
   return new Promise((resolve) => {
     let data = '';
@@ -215,6 +243,15 @@ const server = http.createServer(async (req, res) => {
   if (path === '/__fallo-servidor') {
     const cuenta = USERS[url.searchParams.get('email')];
     if (cuenta?.dinamico) cuenta.falloServidor = url.searchParams.get('activo') === '1';
+    return send(req, res, 200, { ok: Boolean(cuenta?.dinamico) });
+  }
+  // AC05-04: respuesta alterada de submit_assessment por cuenta dinámica. El
+  // intento se registra y después se altera la respuesta (resultado nulo,
+  // incompleto, incoherente o fallo sin código), como en un servicio que
+  // responde de forma defectuosa después de calificar.
+  if (path === '/__modo-de-calificacion') {
+    const cuenta = USERS[url.searchParams.get('email')];
+    if (cuenta?.dinamico) cuenta.modoDeCalificacion = url.searchParams.get('modo') || null;
     return send(req, res, 200, { ok: Boolean(cuenta?.dinamico) });
   }
   if (path === '/__vencer-codigo') {
@@ -391,6 +428,7 @@ const server = http.createServer(async (req, res) => {
               : calificar(user.id, titular, body.p_assessment_id, body.p_responses);
         registrar('operacion-academica', { fn, email: user.email, ok: !r.error });
         if (r.error) return send(req, res, r.error.status, { code: r.error.code, message: r.error.message, details: null, hint: null });
+        if (fn === 'submit_assessment' && user.modoDeCalificacion) return enviarCalificacionAlterada(req, res, user.modoDeCalificacion, r.data);
         return send(req, res, 200, r.data);
       }
       case 'verify_certificate':

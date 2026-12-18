@@ -3,8 +3,9 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, CheckCircle2, Info, Send } from 'lucide-react';
-import type { AssessmentFeedbackItem, AssessmentQuestion } from '@/types/formation';
+import type { AssessmentQuestion } from '@/types/formation';
 import { Button } from '@/components/ui/Button';
+import { comprobarResultado, type RegistroDelIntento, type ResultadoComprobado } from '@/lib/formation/calificacion';
 import { enLinea } from './MarkdownArticle';
 
 /**
@@ -13,17 +14,19 @@ import { enLinea } from './MarkdownArticle';
  * servicio a través de /api/formation/assessment. Retroalimentación con el
  * contrato vigente: explicación de las respuestas correctas; en las
  * incorrectas, un aviso neutral que no revela la respuesta esperada.
+ *
+ * AC05-04: un resultado sólo se muestra si supera la comprobación de sus
+ * campos indispensables (lib/formation/calificacion.ts). Se distinguen:
+ * evaluación aprobada, evaluación no aprobada, resultado no comprobable,
+ * respuesta incompleta, error de comunicación e intento cuyo registro no
+ * puede confirmarse. Ante la incertidumbre no se reenvía nada: se actualiza
+ * el historial de intentos y un nuevo envío es siempre una acción expresa.
  */
-interface Resultado {
-  attempt_number: number | null;
-  score: number | null;
-  correct_count: number | null;
-  total_questions: number | null;
-  passed: boolean;
-  feedback: AssessmentFeedbackItem[];
-}
+type Resultado = ResultadoComprobado;
 
-type Fallo = { codigo: string; mensaje: string };
+type Fallo = { codigo: string; mensaje: string; registro: RegistroDelIntento | 'desconocido' };
+
+const REVISA_EL_HISTORIAL = 'revisa el historial de intentos de esta página antes de enviar otro.';
 
 const RUTA = '/academia/api/formation/assessment';
 
@@ -83,23 +86,44 @@ export function AssessmentForm({ assessmentId, questions }: { assessmentId: stri
       } catch {
         cuerpo = null;
       }
-      const datos = (cuerpo ?? {}) as Record<string, unknown>;
-      if (!respuesta.ok || !cuerpo) {
-        nuevoFallo = {
-          codigo: typeof datos.codigo === 'string' ? datos.codigo : 'red',
-          mensaje:
-            typeof datos.error === 'string'
-              ? datos.error
-              : 'No fue posible obtener la calificación. Tu intento pudo no registrarse: revisa tu historial e inténtalo de nuevo.',
-        };
+      const datos = (cuerpo && typeof cuerpo === 'object' ? cuerpo : {}) as Record<string, unknown>;
+      if (!respuesta.ok) {
+        const registro = datos.registro === 'no-registrado' || datos.registro === 'incierto' ? datos.registro : 'incierto';
+        nuevoFallo =
+          typeof datos.error === 'string' && typeof datos.codigo === 'string'
+            ? { codigo: datos.codigo, mensaje: datos.error, registro }
+            : {
+                // Respuesta ajena a la ruta (p. ej., un intermediario).
+                codigo: 'registro-incierto',
+                mensaje: `No fue posible obtener la calificación ni confirmar si tu intento se registró: ${REVISA_EL_HISTORIAL}`,
+                registro: 'incierto',
+              };
       } else {
-        nuevoResultado = datos as unknown as Resultado;
+        // Segunda comprobación en el navegador: un 200 sin resultado completo
+        // y coherente tampoco se presenta como calificación.
+        const comprobacion = comprobarResultado(cuerpo, questions.length);
+        if (comprobacion.estado === 'valido') nuevoResultado = comprobacion.resultado;
+        else
+          nuevoFallo =
+            comprobacion.estado === 'incompleto'
+              ? {
+                  codigo: 'respuesta-incompleta',
+                  mensaje: `La respuesta recibida está incompleta, por lo que no se muestra ninguna calificación. Tu intento pudo haberse registrado: ${REVISA_EL_HISTORIAL}`,
+                  registro: 'incierto',
+                }
+              : {
+                  codigo: 'resultado-no-comprobable',
+                  mensaje: `El resultado recibido no pudo comprobarse, por lo que no se muestra ninguna calificación. Tu intento pudo haberse registrado: ${REVISA_EL_HISTORIAL}`,
+                  registro: 'incierto',
+                };
       }
     } catch {
       if (controlador.signal.aborted) return;
+      // Sin respuesta del servidor: el envío pudo no salir o pudo procesarse.
       nuevoFallo = {
         codigo: 'red',
-        mensaje: 'No fue posible comunicarse con el servicio. Revisa tu conexión e inténtalo de nuevo.',
+        mensaje: `No fue posible comunicarse con el servicio. Revisa tu conexión; si el envío llegó a procesarse, el intento aparecerá en el historial: ${REVISA_EL_HISTORIAL}`,
+        registro: 'desconocido',
       };
     }
     if (controlador.signal.aborted) return;
@@ -107,6 +131,9 @@ export function AssessmentForm({ assessmentId, questions }: { assessmentId: stri
     setEnviando(false);
     if (nuevoFallo) {
       setFallo(nuevoFallo);
+      // El servidor respondió, pero el registro no puede confirmarse: se
+      // actualiza el historial (sin reenviar el intento).
+      if (nuevoFallo.registro === 'incierto') router.refresh();
       return;
     }
     setResultado(nuevoResultado);
@@ -192,12 +219,16 @@ export function AssessmentForm({ assessmentId, questions }: { assessmentId: stri
           {respondidas} de {questions.length} {questions.length === 1 ? 'pregunta respondida' : 'preguntas respondidas'}
         </p>
         <Button type="submit" disabled={enviando || questions.length === 0 || respondidas < questions.length} icon={<Send size={18} />}>
-          {enviando ? 'Calificando…' : resultado ? 'Enviar un nuevo intento' : 'Enviar autoevaluación'}
+          {enviando
+            ? 'Calificando…'
+            : resultado || fallo?.registro === 'incierto' || fallo?.registro === 'desconocido'
+              ? 'Enviar un nuevo intento'
+              : 'Enviar autoevaluación'}
         </Button>
       </div>
 
       {fallo ? (
-        <div role="alert" data-codigo={fallo.codigo} className="flex gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-cuerpo text-red-900">
+        <div role="alert" data-codigo={fallo.codigo} data-registro={fallo.registro} className="flex gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-cuerpo text-red-900">
           <AlertCircle aria-hidden="true" size={20} className="mt-0.5 shrink-0" />
           <p>{fallo.mensaje}</p>
         </div>
@@ -209,11 +240,10 @@ export function AssessmentForm({ assessmentId, questions }: { assessmentId: stri
             className={`rounded-tarjeta border p-5 sm:p-6 ${resultado.passed ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50'}`}
           >
             <p className="text-antetitulo font-bold uppercase text-verde-700">
-              {resultado.attempt_number ? `Intento ${resultado.attempt_number}` : 'Intento registrado'}
+              Intento {resultado.attempt_number}
             </p>
             <p className="mt-1 text-seccion font-bold text-verde-950">
-              {resultado.correct_count ?? '—'} de {resultado.total_questions ?? questions.length} respuestas correctas
-              {resultado.score !== null ? ` · ${resultado.score} %` : ''}
+              {resultado.correct_count} de {resultado.total_questions} respuestas correctas · {resultado.score} %
             </p>
             <p className="mt-2 text-cuerpo text-slate-700">
               {resultado.passed
