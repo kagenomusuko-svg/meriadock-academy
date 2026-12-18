@@ -82,7 +82,7 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 
 ### Fase 04 — Portal académico, resumen y perfil
 
-- **Estado:** **AUTORIZADA** (en ejecución) desde el 2026-12-17 (instrucción «Cierre de la fase 03 y autorización de la fase 04»).
+- **Estado:** **EN_REVISION** (2026-12-17). Autorizada el 2026-12-17 (instrucción «Cierre de la fase 03 y autorización de la fase 04»); entrega publicada en `main` con el informe [`08_INFORME_FASE_04.md`](./08_INFORME_FASE_04.md). El cierre corresponde a la dirección.
 - **Indicaciones de la autorización:**
   - el sistema visual de la fase 02 y las capturas de referencia conservan su autoridad; sin nueva propuesta estética ni dashboard administrativo convencional;
   - resumen académico conforme a CAP-02: antetítulo institucional, fecha, gran tarjeta con antetítulo «Portal académico», título «Resumen académico», identificación del estudiante, descripción y acciones hacia funciones existentes; cuatro indicadores de D-08 (2 × 2 en móvil y tableta, 4 en una fila en escritorio); tarjetas complementarias sólo con datos con fuente efectiva; un error de consulta no se presenta como cero ni como ausencia de registros;
