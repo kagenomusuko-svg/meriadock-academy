@@ -3,6 +3,8 @@
 // representan personas, programas, calificaciones ni certificados reales
 // (D-11). Sólo se usan con el servidor local de e2e/mock-supabase.mjs.
 
+import fs from 'node:fs';
+
 const id = (prefijo, n) => `${prefijo}-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
 // ---- Cuentas de escenario (contraseña común de prueba) ---------------------
@@ -160,6 +162,48 @@ agregarModulo(CURSO_FALLO, 320, 1, 'published', {
   ruta: 'fallo-github/Sesion_01',
   evaluacion: { archivo: 'fallo-github/Sesion_01/01_Evaluacion.md', clave: 'ab', aprobacion: 50 },
 });
+
+// ---- Fase 06: registro de prueba de los tres diplomados (apartado V) --------
+// Sólo con MOCK_DIPLOMADOS_COTEJO=<salida JSON de scripts/cotejo-de-fuentes.mjs>
+// (desactivado en la regresión). Los programas apuntan al repositorio
+// kagenomusuko-svg/diplomados, que e2e/github-simulado.cjs sirve desde la
+// copia local de sólo lectura (GITHUB_SIMULADO_DIPLOMADOS). El registro es
+// FICTICIO: títulos de programa y de sesión derivados de los nombres de las
+// carpetas, claves de calificación ficticias (todas «a») y criterio de
+// aprobación ficticio (80 %). No reproduce las claves reales, que pertenecen
+// a private.assessment_answer_keys, ni el registro de producción.
+export const DIPLOMADOS_DE_PRUEBA = [];
+if (process.env.MOCK_DIPLOMADOS_COTEJO) {
+  const cotejo = JSON.parse(fs.readFileSync(process.env.MOCK_DIPLOMADOS_COTEJO, 'utf8'));
+  cotejo.cursos.forEach((c, i) => {
+    const curso = id('c0000000', 100 + i);
+    const slug = `diplomado-de-prueba-${c.curso}`;
+    cursos.push({
+      id: curso,
+      title: `Diplomado de prueba ${i + 1} (${c.curso})`,
+      slug,
+      status: 'published',
+      access_mode: 'free',
+      description: 'Registro ficticio de pruebas sobre la copia local del repositorio de contenidos.',
+      created_at: `2026-02-0${i + 1}T00:00:00Z`,
+      source_repository: 'kagenomusuko-svg/diplomados',
+      source_root: c.curso,
+    });
+    const sesiones = c.sesiones.map((s, j) => ({
+      carpeta: s.sesion,
+      visibles: s.visibles,
+      preguntas: s.preguntas,
+      ...agregarModulo(curso, 5000 + i * 100 + j, j + 1, 'published', {
+        titulo: `Sesión ${j + 1} (${s.sesion.replace(/^Sesion_\d+_?/, '').replace(/_/g, ' ')})`,
+        ruta: `${c.curso}/${s.sesion}`,
+        evaluacion: s.evaluaciones.length
+          ? { archivo: `${c.curso}/${s.sesion}/${s.evaluaciones[0]}`, clave: 'a'.repeat(s.preguntas), aprobacion: 80 }
+          : null,
+      }),
+    }));
+    DIPLOMADOS_DE_PRUEBA.push({ curso: c.curso, id: curso, slug, presentacion: c.presentacion?.descubiertos ?? 0, sesiones });
+  });
+}
 
 // ---- Registros por cuenta ----------------------------------------------------
 const U = Object.fromEntries(Object.entries(USUARIOS_DE_ESCENARIO).map(([correo, u]) => [correo, u.id]));

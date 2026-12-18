@@ -12,6 +12,15 @@
 // - Una ruta que contiene «fallo-github» responde 500 (error de la fuente).
 // - Una ruta inexistente responde 404.
 // Cualquier otra URL sigue su curso normal.
+//
+// Fase 06 (desactivado salvo que se indique; sin efecto en la regresión):
+// - GITHUB_SIMULADO_DIPLOMADOS=<copia local>: sirve también el repositorio
+//   kagenomusuko-svg/diplomados desde una copia local de sólo lectura
+//   (recorridos académicos, apartado V).
+// - GITHUB_SIMULADO_REGISTRO=<archivo>: anota en JSONL cada solicitud que
+//   llega al simulador, es decir, cada una que la caché de datos de Next.js
+//   no resolvió y que habría llegado a la API de GitHub (RG-24, apartado VI).
+// - GITHUB_SIMULADO_LATENCIA=<ms>: demora simulada por solicitud (RG-24).
 'use strict';
 
 const fs = require('node:fs');
@@ -19,6 +28,12 @@ const path = require('node:path');
 
 const REPOSITORIO = 'prueba/contenido-ficticio';
 const RAIZ = path.join(__dirname, 'contenido-simulado');
+const RAICES = { [REPOSITORIO]: RAIZ };
+if (process.env.GITHUB_SIMULADO_DIPLOMADOS) {
+  RAICES['kagenomusuko-svg/diplomados'] = path.resolve(process.env.GITHUB_SIMULADO_DIPLOMADOS);
+}
+const REGISTRO = process.env.GITHUB_SIMULADO_REGISTRO || null;
+const LATENCIA = Number(process.env.GITHUB_SIMULADO_LATENCIA || 0);
 const PREFIJO = 'https://api.github.com/repos/';
 const original = globalThis.fetch;
 
@@ -35,11 +50,12 @@ function responder(url) {
   const repositorio = `${partes[0]}/${partes[1]}`;
   if (partes[2] !== 'contents') return json(404, { message: 'Not Found' });
   const relativa = partes.slice(3).map(decodeURIComponent).join('/');
-  if (repositorio !== REPOSITORIO) return json(404, { message: 'Not Found' });
+  const raiz = RAICES[repositorio];
+  if (!raiz) return json(404, { message: 'Not Found' });
   if (relativa.includes('fallo-github')) return json(500, { message: 'Error simulado de la fuente' });
 
-  const absoluta = path.resolve(RAIZ, relativa);
-  if (!absoluta.startsWith(RAIZ) || !fs.existsSync(absoluta)) return json(404, { message: 'Not Found' });
+  const absoluta = path.resolve(raiz, relativa);
+  if (!absoluta.startsWith(raiz) || !fs.existsSync(absoluta)) return json(404, { message: 'Not Found' });
 
   const estado = fs.statSync(absoluta);
   if (estado.isDirectory()) {
@@ -63,6 +79,18 @@ function responder(url) {
 
 globalThis.fetch = async function fetchConContenidoSimulado(entrada, opciones) {
   const url = typeof entrada === 'string' ? entrada : entrada instanceof URL ? entrada.href : entrada.url;
-  if (typeof url === 'string' && url.startsWith(PREFIJO)) return responder(url);
+  if (typeof url === 'string' && url.startsWith(PREFIJO)) {
+    const inicio = Date.now();
+    if (LATENCIA > 0) await new Promise((r) => setTimeout(r, LATENCIA));
+    const respuesta = responder(url);
+    if (REGISTRO) {
+      const { pathname, search } = new URL(url);
+      fs.appendFileSync(
+        REGISTRO,
+        JSON.stringify({ t: inicio, ms: Date.now() - inicio, ruta: pathname + search, estado: respuesta.status }) + '\n',
+      );
+    }
+    return respuesta;
+  }
   return original(entrada, opciones);
 };
