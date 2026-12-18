@@ -58,8 +58,8 @@ def comprobaciones(s):
         '7': ok if len(s['evaluaciones']) == 1 and s['preguntas'] and recursos and recursos[-1]['siguiente'] == AUTOEVALUACION else '✘',
         '8': (ok if all(r['categoria'] == 'Trabajo privado' for r in herramientas) else '✘') if herramientas else '—',
         '9': ok if not s['omitidos'] and not s['duplicados'] else '✘',
-        '10': ok if 'metadatos-visibles' not in inc and 'nombre-tecnico' not in inc else '✘',
-        'excepcion': 'E-1' if 'ruta-tecnica-en-el-texto' in inc else '',
+        '10': ok if not any(i.startswith('metadatos-visibles') or i in ('nombre-tecnico', 'ruta-tecnica-en-el-texto', 'control-editorial-visible') for i in inc) else '✘',
+        'excepcion': 'E-1' if ('ruta-tecnica-en-el-texto' in inc or 'control-editorial-visible' in inc) else '',
     }
 
 
@@ -72,7 +72,7 @@ def main():
     previo = indice_previo(cargar(sys.argv[2])) if len(sys.argv) > 2 else {}
     out = []
     w = out.append
-    w('# Matriz de cotejo de los diplomados — Fase 05, ampliación correctiva 01')
+    w('# Matriz de cotejo de los diplomados — Fase 05, ampliaciones correctivas 01 y 02')
     w('')
     w(f"Fuente: `{despues['fuente']}` (solo lectura). Generada con `scripts/cotejo-de-fuentes.mjs` y "
       '`scripts/matriz-de-cotejo.py`. Contiene sólo títulos, nombres de archivo, categorías y recuentos: '
@@ -81,8 +81,10 @@ def main():
     w('Comprobaciones por sesión: **1** recursos descubiertos · **2** visibles · **3** categoría · '
       '**4** título visible · **5** orden académico · **6** navegación anterior/siguiente · '
       '**7** acceso a la autoevaluación (posición terminal) · **8** herramientas en «Trabajo privado» '
-      '(— sin herramientas) · **9** sin omitidos ni duplicados · **10** sin nombres técnicos ni metadatos editoriales. '
-      '**Exc.**: excepción documentada en el informe 10 (E-1: ruta interna del corpus escrita en el propio texto).')
+      '(— sin herramientas) · **9** sin omitidos ni duplicados · **10** sin nombres técnicos, metadatos editoriales, '
+      'rutas internas del corpus ni control editorial visibles. '
+      '**Exc.**: E-1 sin resolver (ruta interna del corpus o control editorial visible en el texto); '
+      'resuelta en la ampliación correctiva 02 (informe 11): con el código vigente la columna queda vacía.')
     w('')
     total = {'sesiones': 0, 'recursos': 0}
     for c in despues['cursos']:
@@ -92,6 +94,12 @@ def main():
         p = c['presentacion']
         w(f"Presentación del programa: {p['descubiertos']}/{p['archivos']} recursos descubiertos, "
           f"{len(p['omitidos'])} omitidos; incidencias: {sum(len(r['incidencias']) for r in p['recursos'])}.")
+        w('')
+        carpetas = [x for s_ in c['sesiones'] for x in s_['carpetasDeLecturas']]
+        numeradas = [x for x in carpetas if x[:1].isdigit()]
+        sin_carpeta = sorted(numero_de_sesion(s_['sesion']) for s_ in c['sesiones'] if not s_['carpetasDeLecturas'])
+        w(f"Carpetas de lecturas: {len(carpetas)} ({len(numeradas)} numeradas, {len(carpetas) - len(numeradas)} sin número); "
+          f"sesiones sin carpeta de lecturas: {', '.join(map(str, sin_carpeta)) or 'ninguna'}.")
         w('')
         w('| Sesión | Archivos | Visibles (C/L/A/P) | Preg. | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Exc. |')
         w('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|')

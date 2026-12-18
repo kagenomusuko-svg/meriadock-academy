@@ -106,7 +106,11 @@ function metadatosIniciales(markdown) {
 }
 
 const NOMBRE_TECNICO = /_|[a-záéíóúñ][A-ZÁÉÍÓÚÑ]|\.md\b|\bGuia\b/;
-const RUTA_TECNICA = /`[^`\n]*\/[^`\n]*\.md`|\bSesion_\d+|\bcorpus\/[\w/-]+/;
+// Ampliación correctiva 02: también rutas `Paradigma/…` (p. ej.
+// `Paradigma/corpus/fuentes/`) y secciones o etiquetas de control editorial.
+// Las URL (enlaces de acceso) no cuentan como rutas técnicas.
+const RUTA_TECNICA = /`[^`\n]*\/[^`\n]*\.md`|`Paradigma\/[^`\n]*`|\bSesion_\d+|(?<![\w/:.])(?:Paradigma\/)?corpus\/[\w/-]+/;
+const CONTROL_EDITORIAL = /control\s+editorial/i;
 
 function incidencias({ recurso, tarjeta, h1s, preparado, carpeta, identidad }) {
   const lista = [];
@@ -123,6 +127,7 @@ function incidencias({ recurso, tarjeta, h1s, preparado, carpeta, identidad }) {
   const meta = metadatosIniciales(preparado);
   if (meta.length) lista.push(`metadatos-visibles(${meta.join(', ')})`);
   if (RUTA_TECNICA.test(preparado)) lista.push('ruta-tecnica-en-el-texto');
+  if (CONTROL_EDITORIAL.test(preparado)) lista.push('control-editorial-visible');
   if (/^(?:Lectura|Sesi[oó]n)\s+\d+\b/i.test(h1s[0] || '')) lista.push('encabezado-organizativo');
   if (/^(?:Acceso al texto|Instrucci[oó]n de lectura|Por qu[eé] se lee)$/i.test(limpiar(tarjeta))) lista.push('titulo-de-seccion-interna');
   return lista;

@@ -1,28 +1,30 @@
-# Matriz de cotejo de los diplomados — Fase 05, ampliación correctiva 01
+# Matriz de cotejo de los diplomados — Fase 05, ampliaciones correctivas 01 y 02
 
 Fuente: `kagenomusuko-svg/diplomados` (solo lectura). Generada con `scripts/cotejo-de-fuentes.mjs` y `scripts/matriz-de-cotejo.py`. Contiene sólo títulos, nombres de archivo, categorías y recuentos: ningún texto académico, pregunta, opción, clave ni explicación.
 
-Comprobaciones por sesión: **1** recursos descubiertos · **2** visibles · **3** categoría · **4** título visible · **5** orden académico · **6** navegación anterior/siguiente · **7** acceso a la autoevaluación (posición terminal) · **8** herramientas en «Trabajo privado» (— sin herramientas) · **9** sin omitidos ni duplicados · **10** sin nombres técnicos ni metadatos editoriales. **Exc.**: excepción documentada en el informe 10 (E-1: ruta interna del corpus escrita en el propio texto).
+Comprobaciones por sesión: **1** recursos descubiertos · **2** visibles · **3** categoría · **4** título visible · **5** orden académico · **6** navegación anterior/siguiente · **7** acceso a la autoevaluación (posición terminal) · **8** herramientas en «Trabajo privado» (— sin herramientas) · **9** sin omitidos ni duplicados · **10** sin nombres técnicos, metadatos editoriales, rutas internas del corpus ni control editorial visibles. **Exc.**: E-1 sin resolver (ruta interna del corpus o control editorial visible en el texto); resuelta en la ampliación correctiva 02 (informe 11): con el código vigente la columna queda vacía.
 
 ## Autodeterminación causal
 
 Presentación del programa: 12/12 recursos descubiertos, 0 omitidos; incidencias: 0.
 
+Carpetas de lecturas: 14 (14 numeradas, 0 sin número); sesiones sin carpeta de lecturas: 10, 16.
+
 | Sesión | Archivos | Visibles (C/L/A/P) | Preg. | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Exc. |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 11 | 10 (5/3/2/0) | 5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | — | ✔ | ✔ | E-1 |
+| 1 | 11 | 10 (5/3/2/0) | 5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | — | ✔ | ✔ |  |
 | 2 | 12 | 11 (5/3/3/0) | 5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | — | ✔ | ✔ |  |
 | 3 | 12 | 11 (5/3/2/1) | 5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |  |
-| 4 | 13 | 12 (5/3/3/1) | 5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | E-1 |
+| 4 | 13 | 12 (5/3/3/1) | 5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |  |
 | 5 | 12 | 11 (5/4/2/0) | 5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | — | ✔ | ✔ |  |
 | 6 | 12 | 11 (5/3/2/1) | 5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |  |
 | 7 | 11 | 10 (5/3/2/0) | 5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | — | ✔ | ✔ |  |
-| 8 | 12 | 11 (5/3/2/1) | 5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | E-1 |
-| 9 | 11 | 10 (5/3/2/0) | 5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | — | ✔ | ✔ | E-1 |
+| 8 | 12 | 11 (5/3/2/1) | 5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |  |
+| 9 | 11 | 10 (5/3/2/0) | 5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | — | ✔ | ✔ |  |
 | 10 | 10 | 9 (5/1/2/1) | 5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |  |
-| 11 | 11 | 10 (5/3/2/0) | 5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | — | ✔ | ✔ | E-1 |
-| 12 | 12 | 11 (5/3/2/1) | 5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | E-1 |
-| 13 | 11 | 10 (5/3/2/0) | 5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | — | ✔ | ✔ | E-1 |
+| 11 | 11 | 10 (5/3/2/0) | 5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | — | ✔ | ✔ |  |
+| 12 | 12 | 11 (5/3/2/1) | 5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |  |
+| 13 | 11 | 10 (5/3/2/0) | 5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | — | ✔ | ✔ |  |
 | 14 | 12 | 11 (5/3/2/1) | 5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |  |
 | 15 | 14 | 13 (7/3/3/0) | 5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | — | ✔ | ✔ |  |
 | 16 | 11 | 10 (6/1/2/1) | 5 | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |  |
@@ -30,6 +32,8 @@ Presentación del programa: 12/12 recursos descubiertos, 0 omitidos; incidencias
 ## Disforia de la identidad
 
 Presentación del programa: 4/4 recursos descubiertos, 0 omitidos; incidencias: 0.
+
+Carpetas de lecturas: 15 (0 numeradas, 15 sin número); sesiones sin carpeta de lecturas: 10.
 
 | Sesión | Archivos | Visibles (C/L/A/P) | Preg. | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Exc. |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -53,6 +57,8 @@ Presentación del programa: 4/4 recursos descubiertos, 0 omitidos; incidencias: 
 ## Disociación del ego
 
 Presentación del programa: 4/4 recursos descubiertos, 0 omitidos; incidencias: 0.
+
+Carpetas de lecturas: 14 (14 numeradas, 0 sin número); sesiones sin carpeta de lecturas: 10, 16.
 
 | Sesión | Archivos | Visibles (C/L/A/P) | Preg. | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Exc. |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|

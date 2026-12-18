@@ -4,10 +4,10 @@ import { parseAssessmentMarkdown } from '@/lib/content/assessment';
 import { ErrorDeFuente, cargarSesion, leerRecursosDeSesion } from '@/lib/formation/contexto';
 import { recursosEnOrdenDeLectura, tituloVisible } from '@/lib/formation/presentacion';
 import { AssessmentForm } from '@/components/formation/AssessmentForm';
+import { HistorialDeIntentos, SeguimientoDelIntento } from '@/components/formation/SeguimientoDelIntento';
 import { EstadoDeFormacion, FalloDeConsulta, NavegacionSecuencial, fecha } from '@/components/formation/Formacion';
 import { ButtonLink } from '@/components/ui/Button';
 import { DataTile, IdentityCard, SectionCard } from '@/components/ui/Cards';
-import { StatusPill } from '@/components/ui/Controls';
 import { EmptyState } from '@/components/ui/States';
 import { AccentTitle, Eyebrow } from '@/components/ui/Typography';
 
@@ -17,6 +17,10 @@ import { AccentTitle, Eyebrow } from '@/components/ui/Typography';
  * llegan enunciados y opciones (`questions`): la clave de calificación y
  * las explicaciones permanecen en el servidor. Número de preguntas y
  * criterio con datos registrados; sin criterio registrado no se infiere.
+ *
+ * Ampliación correctiva 02: el estado del encabezado y el historial se
+ * presentan como derivados de los intentos registrados; el resultado del
+ * formulario, como el del envío actual (SeguimientoDelIntento).
  */
 export const dynamic = 'force-dynamic';
 
@@ -111,7 +115,11 @@ export default async function EvaluacionPage({ params }: { params: { courseSlug:
             ...(aprobacion !== null
               ? [{ icon: <Target size={20} />, label: 'Aprobación', value: `${aprobacion} % de respuestas correctas` }]
               : []),
-            { icon: <ClipboardCheck size={20} />, label: 'Estado', value: sesion.evaluacion.aprobada ? 'Aprobada' : 'Pendiente' },
+            {
+              icon: <ClipboardCheck size={20} />,
+              label: 'Estado en el historial',
+              value: sesion.evaluacion.aprobada ? 'Aprobada' : 'Pendiente',
+            },
             {
               icon: <History size={20} />,
               label: 'Intentos registrados',
@@ -125,46 +133,29 @@ export default async function EvaluacionPage({ params }: { params: { courseSlug:
         </ul>
       </IdentityCard>
 
-      {preguntas.length === 0 ? (
-        <SectionCard>
-          <EmptyState dashed icon={<ClipboardCheck />} title="La autoevaluación todavía no tiene preguntas disponibles" />
-        </SectionCard>
-      ) : (
-        <AssessmentForm assessmentId={evaluacion.id} questions={preguntas} />
-      )}
-
-      <SectionCard labelledBy="intentos-titulo">
-        <AccentTitle as="h2" size="section" accent={false} id="intentos-titulo" className="mb-4">
-          Historial de intentos
-        </AccentTitle>
-        {intentos === null ? (
-          <p role="alert" className="text-cuerpo text-red-800">
-            No se pudo consultar tu historial de intentos. Esto no significa que no existan registros.
-          </p>
-        ) : intentos.length === 0 ? (
-          <p className="text-cuerpo text-slate-600">Aún no hay intentos registrados.</p>
+      <SeguimientoDelIntento>
+        {preguntas.length === 0 ? (
+          <SectionCard>
+            <EmptyState dashed icon={<ClipboardCheck />} title="La autoevaluación todavía no tiene preguntas disponibles" />
+          </SectionCard>
         ) : (
-          <>
-            <ol className="divide-y divide-slate-200">
-              {intentos.map((intento, i) => (
-                <li key={intento.attempt_number ?? i} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                  <span className="text-etiqueta text-slate-700">
-                    <span className="font-semibold text-verde-950">Intento {intento.attempt_number ?? '—'}</span>
-                    {intento.score !== null ? ` · ${intento.score} %` : ''}
-                    {fecha(intento.submitted_at) ? ` · ${fecha(intento.submitted_at)}` : ''}
-                  </span>
-                  <StatusPill tone={intento.passed ? 'achievement' : 'neutral'}>{intento.passed ? 'Aprobado' : 'No aprobado'}</StatusPill>
-                </li>
-              ))}
-            </ol>
-            {totalDeIntentos !== null && totalDeIntentos > intentos.length ? (
-              <p className="mt-3 text-auxiliar text-slate-600">
-                Se muestran los {intentos.length} intentos más recientes de {totalDeIntentos}.
-              </p>
-            ) : null}
-          </>
+          <AssessmentForm assessmentId={evaluacion.id} questions={preguntas} />
         )}
-      </SectionCard>
+
+        <HistorialDeIntentos
+          intentos={
+            intentos === null
+              ? null
+              : intentos.map((intento) => ({
+                  numero: intento.attempt_number,
+                  puntaje: intento.score,
+                  aprobado: intento.passed,
+                  fecha: fecha(intento.submitted_at),
+                }))
+          }
+          total={totalDeIntentos}
+        />
+      </SeguimientoDelIntento>
 
       <NavegacionSecuencial
         etiqueta="Navegación de la autoevaluación"

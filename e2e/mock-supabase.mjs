@@ -222,6 +222,14 @@ function enviarCalificacionAlterada(req, res, modo, datos) {
       return send(req, res, 200, { ...d, passed: String(d.passed), score: String(d.score) });
     case 'retroalimentacion':
       return send(req, res, 200, { ...d, feedback: d.feedback.map((f) => ({ ...f, correct: !f.correct })) });
+    // Ampliación correctiva 02: retroalimentación parcial (sólo la primera
+    // pregunta), válida o contradictoria con los recuentos del servicio.
+    case 'retro-parcial':
+      return send(req, res, 200, { ...d, feedback: d.feedback.slice(0, 1) });
+    case 'retro-exceso-aciertos':
+      return send(req, res, 200, { ...d, correct_count: 0, feedback: [{ ...d.feedback[0], correct: true }] });
+    case 'retro-exceso-errores':
+      return send(req, res, 200, { ...d, correct_count: d.total_questions, feedback: [{ ...d.feedback[0], correct: false }] });
     case 'sin-codigo':
       res.writeHead(504, { 'Content-Type': 'text/html', 'Access-Control-Allow-Origin': req.headers.origin || '*' });
       return res.end('<html>Gateway Timeout</html>');

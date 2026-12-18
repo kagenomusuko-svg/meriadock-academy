@@ -86,9 +86,16 @@ export function comprobarResultado(datos: unknown, preguntas?: number): Comproba
   if (new Set(feedback.map((f) => f.id)).size !== feedback.length || feedback.length > total_questions) {
     return { estado: 'inconsistente', motivo: 'feedback' };
   }
-  // Con retroalimentación de todas las preguntas, su recuento de aciertos
-  // debe coincidir con el del servicio.
-  if (feedback.length === total_questions && feedback.filter((f) => f.correct).length !== correct_count) {
+  // Retroalimentación parcial o completa (ampliación correctiva 02): los
+  // aciertos informados no pueden superar `correct_count` ni los errores
+  // informados el número de respuestas no acertadas. Con retroalimentación
+  // de todas las preguntas, el recuento de aciertos debe coincidir.
+  const aciertos = feedback.filter((f) => f.correct).length;
+  const errores = feedback.length - aciertos;
+  if (aciertos > correct_count || errores > total_questions - correct_count) {
+    return { estado: 'inconsistente', motivo: 'feedback' };
+  }
+  if (feedback.length === total_questions && aciertos !== correct_count) {
     return { estado: 'inconsistente', motivo: 'feedback' };
   }
 

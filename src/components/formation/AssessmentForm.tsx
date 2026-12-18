@@ -6,6 +6,7 @@ import { AlertCircle, CheckCircle2, Info, Send } from 'lucide-react';
 import type { AssessmentQuestion } from '@/types/formation';
 import { Button } from '@/components/ui/Button';
 import { comprobarResultado, type RegistroDelIntento, type ResultadoComprobado } from '@/lib/formation/calificacion';
+import { useEnvioActual } from './SeguimientoDelIntento';
 import { enLinea } from './MarkdownArticle';
 
 /**
@@ -27,6 +28,24 @@ type Resultado = ResultadoComprobado;
 type Fallo = { codigo: string; mensaje: string; registro: RegistroDelIntento | 'desconocido' };
 
 const REVISA_EL_HISTORIAL = 'revisa el historial de intentos de esta página antes de enviar otro.';
+
+/** Ampliación correctiva 02: desenlace del envío actual, por código. */
+function desenlaceDelEnvio(codigo: string): string {
+  switch (codigo) {
+    case 'respuesta-incompleta':
+      return 'respuesta incompleta';
+    case 'resultado-no-comprobable':
+      return 'resultado no comprobable';
+    case 'registro-incierto':
+      return 'registro sin confirmar';
+    case 'red':
+      return 'sin comunicación con el servicio';
+    case 'sesion':
+      return 'sesión no válida';
+    default:
+      return 'intento no registrado';
+  }
+}
 
 const RUTA = '/academia/api/formation/assessment';
 
@@ -52,6 +71,7 @@ export function AssessmentForm({ assessmentId, questions }: { assessmentId: stri
   const [enviando, setEnviando] = useState(false);
   const [fallo, setFallo] = useState<Fallo | null>(null);
   const router = useRouter();
+  const { setEnvio } = useEnvioActual();
   const solicitud = useRef<AbortController | null>(null);
   const resumen = useRef<HTMLDivElement>(null);
 
@@ -70,6 +90,7 @@ export function AssessmentForm({ assessmentId, questions }: { assessmentId: stri
     setEnviando(true);
     setFallo(null);
     setResultado(null);
+    setEnvio(null);
 
     let nuevoFallo: Fallo | null = null;
     let nuevoResultado: Resultado | null = null;
@@ -131,12 +152,14 @@ export function AssessmentForm({ assessmentId, questions }: { assessmentId: stri
     setEnviando(false);
     if (nuevoFallo) {
       setFallo(nuevoFallo);
+      setEnvio({ estado: 'sin-resultado', registro: nuevoFallo.registro });
       // El servidor respondió, pero el registro no puede confirmarse: se
       // actualiza el historial (sin reenviar el intento).
       if (nuevoFallo.registro === 'incierto') router.refresh();
       return;
     }
     setResultado(nuevoResultado);
+    if (nuevoResultado) setEnvio({ estado: 'resultado', intento: nuevoResultado.attempt_number, aprobado: nuevoResultado.passed });
     requestAnimationFrame(() => resumen.current?.focus());
     // Actualiza el historial de intentos y los estados de la página.
     router.refresh();
@@ -178,7 +201,10 @@ export function AssessmentForm({ assessmentId, questions }: { assessmentId: stri
                       disabled={enviando}
                       onChange={() => {
                         setRespuestas((actuales) => ({ ...actuales, [pregunta.id]: opcion.key }));
-                        if (resultado) setResultado(null);
+                        if (resultado) {
+                          setResultado(null);
+                          setEnvio(null);
+                        }
                       }}
                       className="mt-1 h-5 w-5 shrink-0 accent-verde-900 focus-visible:outline-none"
                     />
@@ -230,7 +256,17 @@ export function AssessmentForm({ assessmentId, questions }: { assessmentId: stri
       {fallo ? (
         <div role="alert" data-codigo={fallo.codigo} data-registro={fallo.registro} className="flex gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-cuerpo text-red-900">
           <AlertCircle aria-hidden="true" size={20} className="mt-0.5 shrink-0" />
-          <p>{fallo.mensaje}</p>
+          <div>
+            <p data-envio="actual" className="font-semibold">
+              Este envío: {desenlaceDelEnvio(fallo.codigo)}.
+            </p>
+            <p className="mt-1">{fallo.mensaje}</p>
+            {fallo.registro !== 'no-registrado' ? (
+              <p className="mt-2">
+                El estado del encabezado y el historial de intentos proceden de los intentos registrados; no son el resultado de este envío.
+              </p>
+            ) : null}
+          </div>
         </div>
       ) : null}
 
@@ -239,8 +275,8 @@ export function AssessmentForm({ assessmentId, questions }: { assessmentId: stri
           <div
             className={`rounded-tarjeta border p-5 sm:p-6 ${resultado.passed ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50'}`}
           >
-            <p className="text-antetitulo font-bold uppercase text-verde-700">
-              Intento {resultado.attempt_number}
+            <p data-envio="actual" className="text-antetitulo font-bold uppercase text-verde-700">
+              Resultado de este envío · Intento {resultado.attempt_number}
             </p>
             <p className="mt-1 text-seccion font-bold text-verde-950">
               {resultado.correct_count} de {resultado.total_questions} respuestas correctas · {resultado.score} %
