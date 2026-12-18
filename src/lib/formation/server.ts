@@ -189,6 +189,8 @@ export interface ProgramaDelResumen {
 }
 
 export interface CertificadoDelResumen {
+  /** Programa de la inscripción certificada, si pudo determinarse (fase 05). */
+  courseId: string | null;
   certificateNumber: string | null;
   verificationToken: string | null;
   status: string;
@@ -430,6 +432,9 @@ export async function getResumenAcademico(supabase: Cliente, userId: string): Pr
       ? inscripciones.valor.map((e) => [e.id, cursoPorId.get(e.course_id)?.title ?? null])
       : [],
   );
+  const cursoPorInscripcion = new Map(
+    inscripciones.estado === 'ok' ? inscripciones.valor.map((e) => [e.id, e.course_id]) : [],
+  );
   const listaCertificados: Lectura<CertificadoDelResumen[]> =
     certificados.estado === 'ok'
       ? {
@@ -440,6 +445,7 @@ export async function getResumenAcademico(supabase: Cliente, userId: string): Pr
             status: c.status,
             issuedAt: c.issued_at,
             courseTitle: c.enrollment_id ? tituloPorInscripcion.get(c.enrollment_id) ?? null : null,
+            courseId: c.enrollment_id ? cursoPorInscripcion.get(c.enrollment_id) ?? null : null,
           })),
         }
       : { estado: 'error' };
@@ -449,4 +455,259 @@ export async function getResumenAcademico(supabase: Cliente, userId: string): Pr
     programas,
     certificados: listaCertificados,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Formación (fase 05): lecturas agrupadas del catálogo, del programa y de sus
+// sesiones. Mismo criterio que el resumen académico: cada lectura informa su
+// propio resultado y un error de consulta nunca se presenta como ausencia
+// de registros, inexistencia del recurso ni falta de sesión. La regla de
+// avance es la de getCourseProgress y getResumenAcademico. Cliente de
+// servidor con la sesión del usuario: rigen RLS y permisos vigentes.
+// ---------------------------------------------------------------------------
+
+/** Resultado de buscar un registro por su identificador público. */
+export type Busqueda<T> =
+  | { estado: 'ok'; valor: T }
+  | { estado: 'inexistente' }
+  | { estado: 'no-publicado' }
+  | { estado: 'error' };
+
+export interface ProgramaDelCatalogo {
+  id: string;
+  title: string;
+  description: string | null;
+  slug: string;
+  access_mode: string | null;
+}
+
+/** Programas publicados (todas las páginas), en el orden de alta. */
+export async function leerCatalogo(supabase: Cliente): Promise<Lectura<ProgramaDelCatalogo[]>> {
+  return intentar(() =>
+    leerTodo<ProgramaDelCatalogo>((desde, hasta) =>
+      supabase
+        .from('courses')
+        .select('id,title,description,slug,access_mode', { count: 'exact' })
+        .eq('status', 'published')
+        .order('created_at', { ascending: true })
+        .order('id', { ascending: true })
+        .range(desde, hasta),
+    ),
+  );
+}
+
+/**
+ * Programa por su slug. Se consulta sin filtrar la publicación para
+ * distinguir «no publicado» de «inexistente»; en ningún caso se ofrece un
+ * programa no publicado (se conserva la restricción de getCourseBySlug).
+ */
+export async function leerPrograma(supabase: Cliente, slug: string): Promise<Busqueda<FormationCourse>> {
+  const { data, error } = await supabase
+    .from('courses')
+    .select('id,title,description,status,access_mode,slug,source_repository,source_root')
+    .eq('slug', slug)
+    .limit(1);
+  if (error || !Array.isArray(data)) return { estado: 'error' };
+  const curso = data[0] as FormationCourse | undefined;
+  if (!curso) return { estado: 'inexistente' };
+  if (curso.status !== 'published') return { estado: 'no-publicado' };
+  return { estado: 'ok', valor: curso };
+}
+
+export interface InscripcionPropia {
+  id: string;
+  status: string;
+  started_at: string | null;
+  completed_at: string | null;
+  accredited_at: string | null;
+}
+
+/** Inscripción del titular en el programa (la primera, si hubiera más). */
+export async function leerInscripcion(supabase: Cliente, userId: string, courseId: string): Promise<Lectura<InscripcionPropia | null>> {
+  const { data, error } = await supabase
+    .from('enrollments')
+    .select('id,status,started_at,completed_at,accredited_at')
+    .eq('course_id', courseId)
+    .eq('user_id', userId)
+    .order('started_at', { ascending: true })
+    .order('id', { ascending: true })
+    .limit(1);
+  if (error || !Array.isArray(data)) return { estado: 'error' };
+  return { estado: 'ok', valor: (data[0] as InscripcionPropia | undefined) ?? null };
+}
+
+export interface SesionDelPrograma {
+  id: string;
+  title: string;
+  description: string | null;
+  slug: string;
+  position: number;
+  source_path: string | null;
+  /** Número de orden entre las sesiones publicadas (1…total). */
+  numero: number;
+  /** Lección requerida «recorrido-completo» y si el titular la registró. */
+  recorrido: { leccionId: string; registrado: boolean } | null;
+  /** Autoevaluación «evaluacion» de la sesión y su resultado. */
+  evaluacion: {
+    id: string;
+    publicada: boolean;
+    aprobada: boolean;
+    /** Porcentaje de aprobación registrado (`passing_score`), si existe. */
+    aprobacion: number | null;
+    /** Reactivos de la definición registrada, si consta. */
+    preguntas: number | null;
+  } | null;
+  /** Recorrido registrado y autoevaluación aprobada (regla de avance). */
+  completa: boolean;
+}
+
+type FilaSesion = Omit<SesionDelPrograma, 'numero' | 'recorrido' | 'evaluacion' | 'completa'>;
+type FilaEvaluacionDeSesion = {
+  id: string;
+  module_id: string;
+  status: string | null;
+  passing_score: number | null;
+  definition: { questions?: unknown[] } | null;
+};
+
+/**
+ * Sesiones publicadas del programa con el cumplimiento del titular. Cinco
+ * lecturas en tres rondas, independientes del número de sesiones (más
+ * bloques y páginas sólo por encima de IDS_POR_BLOQUE o FILAS_POR_PAGINA).
+ * Sin inscripción (`userId` nulo) no se consulta el cumplimiento.
+ */
+export async function leerSesionesDelPrograma(
+  supabase: Cliente,
+  courseId: string,
+  userId: string | null,
+): Promise<Lectura<SesionDelPrograma[]>> {
+  return intentar(async () => {
+    const modulos = await leerTodo<FilaSesion>((desde, hasta) =>
+      supabase
+        .from('course_modules')
+        .select('id,title,description,slug,position,source_path', { count: 'exact' })
+        .eq('course_id', courseId)
+        .eq('status', 'published')
+        .order('position')
+        .order('id')
+        .range(desde, hasta),
+    );
+    const moduleIds = modulos.map((m) => m.id);
+    const [lecciones, evaluaciones] = await Promise.all([
+      leerPorBloques<FilaLeccion>(moduleIds, (bloque, desde, hasta) =>
+        supabase
+          .from('lessons')
+          .select('id,module_id', { count: 'exact' })
+          .in('module_id', bloque)
+          .eq('slug', 'recorrido-completo')
+          .order('id')
+          .range(desde, hasta),
+      ),
+      leerPorBloques<FilaEvaluacionDeSesion>(moduleIds, (bloque, desde, hasta) =>
+        supabase
+          .from('assessments')
+          .select('id,module_id,status,passing_score,definition', { count: 'exact' })
+          .in('module_id', bloque)
+          .eq('slug', 'evaluacion')
+          .order('id')
+          .range(desde, hasta),
+      ),
+    ]);
+    const [hechas, aprobadas] = userId
+      ? await Promise.all([
+          leerPorBloques<{ lesson_id: string }>(lecciones.map((l) => l.id), (bloque, desde, hasta) =>
+            supabase
+              .from('lesson_completions')
+              .select('lesson_id', { count: 'exact' })
+              .eq('user_id', userId)
+              .in('lesson_id', bloque)
+              .order('lesson_id')
+              .range(desde, hasta),
+          ),
+          leerPorBloques<{ assessment_id: string }>(evaluaciones.map((a) => a.id), (bloque, desde, hasta) =>
+            supabase
+              .from('assessment_attempts')
+              .select('assessment_id', { count: 'exact' })
+              .eq('user_id', userId)
+              .eq('passed', true)
+              .in('assessment_id', bloque)
+              .order('assessment_id')
+              .range(desde, hasta),
+          ),
+        ])
+      : [[], []];
+
+    const leccionPorModulo = new Map(lecciones.map((l) => [l.module_id, l.id]));
+    const evaluacionPorModulo = new Map(evaluaciones.map((a) => [a.module_id, a]));
+    const registradas = new Set(hechas.map((h) => h.lesson_id));
+    const conAprobacion = new Set(aprobadas.map((a) => a.assessment_id));
+    return modulos.map((m, i) => {
+      const leccionId = leccionPorModulo.get(m.id);
+      const evaluacion = evaluacionPorModulo.get(m.id);
+      const recorrido = leccionId ? { leccionId, registrado: registradas.has(leccionId) } : null;
+      const preguntas = Array.isArray(evaluacion?.definition?.questions) ? evaluacion!.definition!.questions!.length : null;
+      const datosEvaluacion = evaluacion
+        ? {
+            id: evaluacion.id,
+            publicada: evaluacion.status === 'published',
+            aprobada: conAprobacion.has(evaluacion.id),
+            aprobacion: typeof evaluacion.passing_score === 'number' ? evaluacion.passing_score : null,
+            preguntas: preguntas && preguntas > 0 ? preguntas : null,
+          }
+        : null;
+      return {
+        ...m,
+        numero: i + 1,
+        recorrido,
+        evaluacion: datosEvaluacion,
+        completa: Boolean(recorrido?.registrado && datosEvaluacion?.aprobada),
+      };
+    });
+  });
+}
+
+/** Sesión del programa por su slug, distinguiendo «no publicada». */
+export async function leerSesion(
+  supabase: Cliente,
+  courseId: string,
+  slug: string,
+): Promise<Busqueda<{ id: string; title: string; slug: string; source_path: string | null }>> {
+  const { data, error } = await supabase
+    .from('course_modules')
+    .select('id,title,slug,status,source_path')
+    .eq('course_id', courseId)
+    .eq('slug', slug)
+    .limit(1);
+  if (error || !Array.isArray(data)) return { estado: 'error' };
+  const fila = data[0] as { id: string; title: string; slug: string; status: string; source_path: string | null } | undefined;
+  if (!fila) return { estado: 'inexistente' };
+  if (fila.status !== 'published') return { estado: 'no-publicado' };
+  return { estado: 'ok', valor: { id: fila.id, title: fila.title, slug: fila.slug, source_path: fila.source_path } };
+}
+
+export interface CertificadoPropio {
+  certificate_number: string | null;
+  verification_token: string | null;
+  status: string;
+  issued_at: string | null;
+}
+
+/** Certificados del titular para una inscripción, del más reciente al más antiguo. */
+export async function leerCertificadosDeInscripcion(
+  supabase: Cliente,
+  userId: string,
+  enrollmentId: string,
+): Promise<Lectura<CertificadoPropio[]>> {
+  return intentar(() =>
+    leerTodo<CertificadoPropio>((desde, hasta) =>
+      supabase
+        .from('certificates')
+        .select('certificate_number,verification_token,status,issued_at', { count: 'exact' })
+        .eq('enrollment_id', enrollmentId)
+        .eq('user_id', userId)
+        .order('issued_at', { ascending: false })
+        .order('certificate_number', { ascending: true })
+        .range(desde, hasta),
+    ),
+  );
 }
