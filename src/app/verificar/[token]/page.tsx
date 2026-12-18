@@ -1,3 +1,4 @@
+import { cifraDeHoras, horasAcademicas } from '@/lib/certificados/duracion';
 import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import {
@@ -53,6 +54,7 @@ export default async function VerifyCertificatePage({
   }
 
   const isIssued = certificate.status === 'issued';
+  const horas = horasAcademicas(certificate.academic_hours);
 
   return (
     <VerificationCard
@@ -67,7 +69,8 @@ export default async function VerifyCertificatePage({
         </VerificationRow>
         <VerificationRow label="Titular">{certificate.holder_name}</VerificationRow>
         <VerificationRow label="Programa">{certificate.course_title}</VerificationRow>
-        <VerificationRow label="Carga académica">{certificate.academic_hours} horas</VerificationRow>
+        {/* Fase 06, ampliación correctiva 01 (V-11): criterio único de duración. */}
+        {horas !== null ? <VerificationRow label="Carga académica">{cifraDeHoras(horas)} horas</VerificationRow> : null}
         <VerificationRow label="Emisión">
           {certificate.issued_place || 'Guanajuato'}, {formatIssuedAt(certificate.issued_at)}
         </VerificationRow>

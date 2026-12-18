@@ -190,7 +190,14 @@ test.describe('Fase 06 · recorridos de los tres diplomados (apartado V)', () =>
       const token = page.url().split('/').pop()!;
       await ir(page, `verificar/${token}`);
       await expect(page.locator('main')).toContainText('Certificado válido');
-      evidencia.verificacion = (await page.locator('main').innerText()).includes('Carga académica\nhoras') ? 'carga académica sin cifra' : 'con cifra';
+      // AC01 de la fase 06: tres estados (antes sólo se distinguía la fila sin
+      // cifra; la ausencia de la fila se clasificaba como «con cifra»).
+      const textoDeVerificacion = await page.locator('main').innerText();
+      evidencia.verificacion = /Carga académica\s*\n\s*horas/.test(textoDeVerificacion)
+        ? 'carga académica sin cifra'
+        : /Carga académica\s*\n\s*[\d.,]+ horas/.test(textoDeVerificacion)
+          ? 'con cifra'
+          : 'sin mención de horas';
 
       // Resumen académico: acreditación reflejada.
       await ir(page, 'dashboard');

@@ -120,6 +120,32 @@ const CERTIFICADOS_VERIFICACION = {
   },
 };
 
+// Fase 06, ampliación correctiva 01 (apartado IV): duración académica
+// presente, ausente, nula, cero e inválida, para comprobar el criterio único
+// de las tres vistas del certificado. Registros ficticios.
+const DURACIONES_DE_PRUEBA = {
+  d0000000000000000000000000000001: { academic_hours: 40 },
+  d0000000000000000000000000000002: { academic_hours: null },
+  d0000000000000000000000000000003: {},
+  d0000000000000000000000000000004: { academic_hours: 0 },
+  d0000000000000000000000000000005: { academic_hours: -8 },
+  d0000000000000000000000000000006: { academic_hours: 'doce' },
+  d0000000000000000000000000000007: { academic_hours: 7.5 },
+  d0000000000000000000000000000008: { academic_hours: '36' },
+  d0000000000000000000000000000009: { academic_hours: 'NaN' },
+};
+for (const [token, duracion] of Object.entries(DURACIONES_DE_PRUEBA)) {
+  CERTIFICADOS_VERIFICACION[token] = {
+    certificate_number: `PRUEBA-H-${token.slice(-2)}`,
+    holder_name: 'CUENTA DE PRUEBA',
+    course_title: 'PROGRAMA DE PRUEBA',
+    issued_place: null,
+    issued_at: '2026-01-01T18:00:00Z',
+    status: 'issued',
+    ...duracion,
+  };
+}
+
 const b64url = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
 
 // Ampliación correctiva 01: cada sesión lleva `session_id` y el método de

@@ -1,3 +1,4 @@
+import { cifraDeHoras, horasAcademicas } from '@/lib/certificados/duracion';
 import '@fontsource/eb-garamond/400.css';
 import '@fontsource/eb-garamond/700.css';
 import { notFound } from 'next/navigation';
@@ -31,6 +32,7 @@ export default async function CertificatePage({ params }: { params: { token: str
     );
   const certificate = Array.isArray(data) ? data[0] : null;
   if (!certificate) notFound();
+  const horas = horasAcademicas(certificate.academic_hours);
 
   // Sólo para ofrecer el regreso a Formación a quien tiene sesión; la
   // consulta del certificado no depende de ello.
@@ -106,9 +108,17 @@ export default async function CertificatePage({ params }: { params: { token: str
           <div className="mt-4 text-center text-[22px]">A</div>
           <div className="mt-[.55in] text-center text-[25px]">{certificate.holder_name}</div>
           <div className="mx-auto mt-[.58in] w-[86%] text-center text-[17px] not-italic leading-[1.45] text-[#444]">
+            {/* Fase 06, ampliación correctiva 01 (V-06): sin cifra sustitutiva;
+                sin duración válida registrada se omite la mención a las horas. */}
             Por haber concluido el Diplomado en<br/>
-            {certificate.course_title} en línea con una carga académica de<br/>
-            {certificate.academic_hours || 120} horas
+            {horas !== null ? (
+              <>
+                {certificate.course_title} en línea con una carga académica de<br/>
+                {cifraDeHoras(horas)} horas
+              </>
+            ) : (
+              <>{certificate.course_title} en línea</>
+            )}
           </div>
 
           <footer className="absolute bottom-[.56in] left-[.60in] right-[.60in] grid grid-cols-[1fr_1.15fr_1fr] items-end gap-[18px]">

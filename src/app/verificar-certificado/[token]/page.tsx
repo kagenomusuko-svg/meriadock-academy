@@ -1,3 +1,4 @@
+import { cifraDeHoras, horasAcademicas } from '@/lib/certificados/duracion';
 import { createClient } from '@/lib/supabase/server';
 import { VerificationCard, VerificationData, VerificationRow } from '../../verificar/VerificationView';
 
@@ -24,6 +25,7 @@ export default async function VerifyCertificatePage({ params }: { params: { toke
   }
 
   const isIssued = certificate.status === 'issued';
+  const horas = horasAcademicas(certificate.academic_hours);
 
   return (
     <VerificationCard
@@ -38,9 +40,8 @@ export default async function VerifyCertificatePage({ params }: { params: { toke
         </VerificationRow>
         <VerificationRow label="Titular">{certificate.holder_name}</VerificationRow>
         <VerificationRow label="Programa">{certificate.course_title}</VerificationRow>
-        {Number(certificate.academic_hours) > 0 ? (
-          <VerificationRow label="Carga académica">{certificate.academic_hours} horas</VerificationRow>
-        ) : null}
+        {/* Fase 06, ampliación correctiva 01 (V-11): criterio único de duración. */}
+        {horas !== null ? <VerificationRow label="Carga académica">{cifraDeHoras(horas)} horas</VerificationRow> : null}
         <VerificationRow label="Fecha de emisión">
           {new Intl.DateTimeFormat('es-MX', {
             day: 'numeric',
