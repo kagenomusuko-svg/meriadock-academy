@@ -1,4 +1,4 @@
-import type { GitHubContentKind } from '@/lib/content/github';
+import { enCarpetaDeLecturas, identificarLectura, type GitHubContentKind } from '@/lib/content/github';
 
 /**
  * Presentación de los recursos académicos (fase 05). Transformaciones de la
@@ -7,8 +7,15 @@ import type { GitHubContentKind } from '@/lib/content/github';
  * permanece intacto en su repositorio.
  */
 
-const INSTITUTIONAL_AUTHOR = 'Miguel Hilario Olvera Aguilar';
-const READING_METADATA_LINE = /^\*\*(?:Sesión|Estatuto|Estatus|Tipo|Autor|Obra|Edición de referencia|Selección(?: del diplomado)?|Versión(?: de lectura)?|Tramo sugerido|Lectura requerida|Tema de lectura|Fuente(?: doctrinal)?|Función):\*\*/i;
+/**
+ * Metadatos editoriales de la cabecera de una lectura (§5.3), con sus
+ * variantes de género, número y precisión («Autora», «Obras», «Edición de
+ * lectura», «Fuente doctrinal»…) y los identificadores bibliográficos.
+ */
+const ETIQUETA_EDITORIAL = /^(?:Sesi[oó]n|Estatuto|Estatus|Tipo|Autor(?:a|as|es)?|Obras?|Edici[oó]n(?:\s[^:]*)?|Selecci[oó]n(?:\s[^:]*)?|Versi[oó]n(?:\s[^:]*)?|Tramo sugerido|Lectura requerida|Tema de lectura|Fuente(?:\s[^:]*)?|Funci[oó]n|ISBN(?:\s[^:]*)?|DOI(?:\s[^:]*)?)$/i;
+/** Rótulos pedagógicos que nunca forman parte de la ficha editorial. */
+const ETIQUETA_PEDAGOGICA = /^(?:Pregunta|Instrucci[oó]n|Tarea|Consigna|Objetivo|Prop[oó]sito)/i;
+const LINEA_CON_ETIQUETA = /^\*\*([^*\r\n]{1,60}?):\*\*/;
 
 /** Prefijos organizativos que no forman parte del nombre del recurso (§2, §4). */
 const PREFIJO_ORGANIZATIVO = /^(?:Bloque|Actividad|Herramienta(?:\s+de\s+aplicaci[oó]n)?)\s+\d+\s*(?:[·:—–-]\s*)?/i;
@@ -31,14 +38,14 @@ export const ETIQUETA_DE_TIPO: Record<GitHubContentKind, string> = {
 /** Categorías vigentes de la sesión, en su orden académico. */
 export const GRUPOS_DE_SESION = ['Contenido', 'Lecturas', 'Actividades', 'Trabajo privado'] as const;
 
-function isInstitutionalReading(markdown: string) {
-  const metadataAuthor = markdown.match(/^\*\*Autor:\*\*[ \t]*([^\r\n]+)$/im)?.[1]?.trim();
-  if (metadataAuthor === INSTITUTIONAL_AUTHOR) return true;
-
-  const headingAuthor = markdown.match(/^#\s+Lectura\s+\d+\s*·\s*(.+?)\s*$/im)?.[1]?.trim();
-  return headingAuthor === INSTITUTIONAL_AUTHOR;
-}
-
+/**
+ * Retira la ficha editorial que sigue al título de una lectura: líneas
+ * «**Etiqueta:** …» contiguas cuya primera etiqueta es editorial (§5.3).
+ * Dentro de la ficha también se retiran las etiquetas complementarias
+ * (p. ej. la situación de derechos de cada obra), pero nunca un rótulo
+ * pedagógico como «Pregunta de lectura». Un separador «---» tras la ficha
+ * también se retira.
+ */
 function stripLeadingReadingMetadata(markdown: string) {
   const lines = markdown.split(/\r?\n/);
   const headingIndex = lines.findIndex((line) => /^#\s+\S/.test(line.trim()));
@@ -48,7 +55,10 @@ function stripLeadingReadingMetadata(markdown: string) {
   while (index < lines.length && !lines[index].trim()) index += 1;
 
   let removedMetadata = false;
-  while (index < lines.length && READING_METADATA_LINE.test(lines[index].trim())) {
+  while (index < lines.length) {
+    const etiqueta = lines[index].trim().match(LINEA_CON_ETIQUETA)?.[1]?.trim();
+    if (!etiqueta || ETIQUETA_PEDAGOGICA.test(etiqueta)) break;
+    if (!removedMetadata && !ETIQUETA_EDITORIAL.test(etiqueta)) break;
     lines.splice(index, 1);
     removedMetadata = true;
     while (index < lines.length && !lines[index].trim()) lines.splice(index, 1);
@@ -61,6 +71,47 @@ function stripLeadingReadingMetadata(markdown: string) {
 
   if (removedMetadata) lines.splice(index, 0, '');
   return lines.join('\n').replace(/\n{3,}/g, '\n\n');
+}
+
+/**
+ * Un solo título por página: los encabezados de primer nivel del cuerpo
+ * (p. ej. «# Lectura editorial del diplomado», «# Libro II») bajan un
+ * nivel, y con ellos los encabezados que les siguen, para conservar la
+ * jerarquía relativa. La fuente no se modifica.
+ */
+function unSoloTitulo(markdown: string) {
+  const lines = markdown.split(/\r?\n/);
+  const titulo = lines.findIndex((line) => /^#\s+\S/.test(line));
+  if (titulo < 0) return markdown;
+  let desplazar = false;
+  for (let i = titulo + 1; i < lines.length; i += 1) {
+    const match = lines[i].match(/^(#{1,6})(\s+\S.*)$/);
+    if (!match) continue;
+    if (match[1].length === 1) desplazar = true;
+    if (desplazar) lines[i] = `${'#'.repeat(Math.min(match[1].length + 1, 6))}${match[2]}`;
+  }
+  return lines.join('\n');
+}
+
+/**
+ * Lectura: el título de la página es el de su identidad (§5): la obra y
+ * su sección en las externas; el título conceptual en las propias y en las
+ * de autoría no comprobable (presentación neutral). Se retiran el
+ * encabezado organizativo «Lectura N · …» y el descriptor de la fuente,
+ * que el título sustituye.
+ */
+function prepararLectura(original: string, prepared: string) {
+  const identidad = identificarLectura(original);
+  let texto = prepared.replace(/^\s*#\s+Lectura\s+\d+\b[^\r\n]*(?:\r?\n)+/im, '');
+  if (!identidad) return texto.replace(/^##\s+(.+?)\s*$/m, '# $1');
+
+  if (identidad.lineaDelDescriptor) {
+    const lineas = texto.split(/\r?\n/);
+    const indice = lineas.findIndex((linea) => linea.trimEnd() === identidad.lineaDelDescriptor?.trimEnd());
+    if (indice >= 0) lineas.splice(indice, 1);
+    texto = lineas.join('\n');
+  }
+  return `# ${identidad.encabezado}\n\n${texto.replace(/^\s+/, '')}`;
 }
 
 /**
@@ -89,17 +140,7 @@ export function prepararRecursoDeSesion(markdown: string, kind: string) {
     .replace(/^(#{1,6})\s+Bloque\s+\d+\s*(?:·|:|-)\s*(.+?)\s*$/gim, '$1 $2');
 
   if (kind === 'reading') {
-    const institutional = isInstitutionalReading(markdown);
-    prepared = prepared.replace(
-      /^\s*#\s+Lectura\s+\d+\s*(?:·|:|-)?[^\r\n]*(?:\r?\n)+/i,
-      '',
-    );
-
-    prepared = institutional
-      ? prepared.replace(/^##\s+.*?\s+[—–-]\s+(.+?)\s*$/m, '# $1')
-      : prepared.replace(/^##\s+(.+?)\s*$/m, '# $1');
-
-    prepared = stripLeadingReadingMetadata(prepared);
+    prepared = stripLeadingReadingMetadata(prepararLectura(markdown, prepared));
   }
 
   if (kind === 'activity') {
@@ -109,7 +150,7 @@ export function prepararRecursoDeSesion(markdown: string, kind: string) {
     );
   }
 
-  return limpiarPrimerTitulo(promoverTitulo(prepared));
+  return unSoloTitulo(limpiarPrimerTitulo(promoverTitulo(prepared)));
 }
 
 /**
@@ -119,7 +160,23 @@ export function prepararRecursoDeSesion(markdown: string, kind: string) {
  */
 export function prepararRecursoDePresentacion(markdown: string) {
   const sinIdentidad = markdown.replace(/^\uFEFF?\s*#\s+Presentaci[oó]n\b[^\r\n]*(?:\r?\n)+/i, '');
-  return limpiarPrimerTitulo(promoverTitulo(sinIdentidad));
+  return unSoloTitulo(limpiarPrimerTitulo(promoverTitulo(sinIdentidad)));
+}
+
+/**
+ * Categoría visible (AC05-02). El descubrimiento clasifica por subcadenas
+ * del nombre: una lectura cuyo archivo contiene «actividad» (p. ej.
+ * «…_AmorComoActividad_Guia.md») dentro de una carpeta de lecturas queda
+ * como actividad. Sin modificar el descubrimiento, la capa de Academia
+ * presenta como lectura todo recurso de una carpeta de lecturas, salvo la
+ * autoevaluación. La ruta, el slug y el orden no cambian.
+ */
+export function presentarRecursos<T extends { kind: GitHubContentKind; group: string; path: string }>(recursos: T[]): T[] {
+  return recursos.map((recurso) =>
+    recurso.kind !== 'assessment' && recurso.kind !== 'reading' && enCarpetaDeLecturas(recurso.path)
+      ? { ...recurso, kind: 'reading' as GitHubContentKind, group: 'Lecturas' }
+      : recurso,
+  );
 }
 
 /**

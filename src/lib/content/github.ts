@@ -122,28 +122,6 @@ function extractActivityTitle(markdown: string) {
   return match?.[1] ? cleanHeadingText(match[1]) : null;
 }
 
-function extractReadingDescriptor(markdown: string) {
-  const headings = Array.from(markdown.matchAll(/^#{1,6}\s+(.+?)\s*$/gm));
-
-  for (const match of headings) {
-    const raw = match[1]?.trim();
-    if (!raw) continue;
-
-    const clean = cleanHeadingText(raw);
-    if (!clean) continue;
-    if (/^Lectura\s+\d+\b/i.test(clean)) continue;
-    if (/^Sesión\s+\d+\b/i.test(clean)) continue;
-    return raw;
-  }
-
-  return null;
-}
-
-function extractReadingTitle(markdown: string) {
-  const descriptor = extractReadingDescriptor(markdown);
-  return descriptor ? cleanHeadingText(descriptor) : null;
-}
-
 function extractMarkedWork(value: string) {
   const italic = value.match(/\*([^*\r\n]+)\*/);
   if (italic?.[1]) return cleanHeadingText(italic[1]);
@@ -171,27 +149,6 @@ function stripAuthorPrefix(value: string, author: string | null) {
   return rest || value;
 }
 
-function extractReadingAuthor(markdown: string) {
-  const metadata = markdown.match(/^\*\*Autor:\*\*[ \t]*([^\r\n]+)$/im);
-  if (metadata?.[1]) return cleanHeadingText(metadata[1]);
-
-  const heading = markdown.match(/^#\s+Lectura\s+\d+\s*·\s*(.+?)\s*$/im);
-  if (heading?.[1]) return cleanHeadingText(heading[1]);
-
-  const descriptor = extractReadingDescriptor(markdown);
-  if (!descriptor) return null;
-
-  const markerIndex = descriptor.search(/\*[^*\r\n]+\*|«[^»\r\n]+»|“[^”\r\n]+”/);
-  if (markerIndex > 0) {
-    const prefix = cleanHeadingText(descriptor.slice(0, markerIndex))
-      .replace(/[,\s·:—–-]+$/g, '')
-      .trim();
-    if (prefix) return prefix;
-  }
-
-  return null;
-}
-
 function simplifyWorkLabel(value: string, author: string | null) {
   let work = stripAuthorPrefix(cleanHeadingText(value), author)
     .replace(/\s*\(\d{4}(?:\s*[–-]\s*\d{4})?\)\s*$/, '')
@@ -205,25 +162,6 @@ function simplifyWorkLabel(value: string, author: string | null) {
   return work || null;
 }
 
-function extractReadingWork(markdown: string, author: string | null) {
-  const descriptor = extractReadingDescriptor(markdown);
-  if (descriptor) {
-    const marked = extractMarkedWork(descriptor);
-    if (marked) return marked;
-
-    const simplified = simplifyWorkLabel(descriptor, author);
-    if (simplified) return simplified;
-  }
-
-  const metadata = markdown.match(/^\*\*Obra:\*\*[ \t]*([^\r\n]+)$/im);
-  if (!metadata?.[1]) return null;
-
-  const marked = extractMarkedWork(metadata[1]);
-  if (marked) return marked;
-
-  return simplifyWorkLabel(metadata[1], author);
-}
-
 function isInstitutionalAuthor(author: string | null) {
   return Boolean(
     author &&
@@ -231,25 +169,200 @@ function isInstitutionalAuthor(author: string | null) {
   );
 }
 
-function extractInstitutionalReadingLabel(markdown: string) {
-  const author = extractReadingAuthor(markdown);
-  if (!isInstitutionalAuthor(author)) return null;
+// ---------------------------------------------------------------------------
+// Identidad de las lecturas (ampliación correctiva 01 de la fase 05, AC05-03).
+//
+// Criterio general, sin condiciones por archivo:
+// 1. El «descriptor» de la lectura es su primer encabezado que no sea
+//    organizativo («Lectura N · …», «Sesión N · …») ni una sección interna
+//    genérica («Acceso al texto», «Instrucción de lectura», «Por qué se lee»…).
+// 2. La «cabecera» es el texto anterior al primer encabezado posterior al
+//    descriptor; sólo sus metadatos (**Autor:**, **Obra:**) describen la
+//    lectura (una compilación puede citar otros autores más abajo).
+// 3. La identidad de «# Lectura N · X» es la obra, no el autor, cuando
+//    coincide con la obra de los metadatos, cuando el propio documento la
+//    marca como título (*X* o «X»), o cuando el descriptor designa una parte
+//    de una obra (Presentación, Prólogo, Capítulo…): «X · Capítulo I» lee
+//    una parte de X.
+// 4. El autor es el de los metadatos o, si no los hay, la identidad cuando no
+//    es la obra. Sin autor comprobable, la presentación es neutral: sólo el
+//    título conceptual, sin atribuir autoría.
+// 5. Lectura externa: «Obra · Autor». Lectura propia (autor institucional) o
+//    neutral: el título conceptual de la sección, pasaje o núcleo leído
+//    (docs/CONVENCIONES_DE_PRESENTACION_DE_CURSOS.md, §5).
+// ---------------------------------------------------------------------------
 
-  const title = extractReadingTitle(markdown);
-  if (!title) return null;
+export type TipoDeLectura = 'externa' | 'propia' | 'neutral';
 
-  const chapterTitle = title.replace(/^.*?\s+[—–-]\s+/, '').trim();
-  return chapterTitle || title;
+export interface IdentidadDeLectura {
+  tipo: TipoDeLectura;
+  autor: string | null;
+  obra: string | null;
+  /** Título de tarjetas y navegación. */
+  titulo: string;
+  /** Título de la página del recurso (Markdown en línea). */
+  encabezado: string;
+  /** Línea completa del descriptor en la fuente, si existe. */
+  lineaDelDescriptor: string | null;
 }
 
-function extractExternalReadingLabel(markdown: string) {
-  const author = extractReadingAuthor(markdown);
-  if (!author || isInstitutionalAuthor(author)) return null;
+const SECCION_INTERNA = /^(?:Acceso al texto|Instrucci[oó]n de lectura|Por qu[eé] se lee|Pregunta de lectura|Unidad de lectura)$/i;
+const PARTE_DE_OBRA = /^(?:Presentaci[oó]n|Pr[oó]logo|Ep[ií]logo|Introducci[oó]n|Cap[ií]tulo|Parte|Libro|Secci[oó]n|Apartado)\b/i;
+const ETIQUETA_DE_AUTOR = /^\*\*Autor(?:a|as|es)?:\*\*[ \t]*([^\r\n]+)$/im;
+const ETIQUETA_DE_OBRA = /^\*\*Obras?:\*\*[ \t]*([^\r\n]+)$/im;
+const IDENTIDAD_DE_LECTURA = /^#\s+Lectura\s+\d+\s*(?:·|:|—|–|-)\s*(.+?)\s*$/im;
 
-  const work = extractReadingWork(markdown, author);
-  if (!work) return null;
+/** Carpeta de lecturas: «Lecturas», «06_Lecturas», «08_Lecturas»… */
+const CARPETA_DE_LECTURAS = /^(?:\d+[_-]?)?lecturas?$/i;
 
-  return `${work} · ${author}`;
+/** El recurso está dentro de una carpeta de lecturas de la sesión. */
+export function enCarpetaDeLecturas(path: string): boolean {
+  const partes = path.split('/');
+  return partes.length > 1 && CARPETA_DE_LECTURAS.test(partes[partes.length - 2] || '');
+}
+
+function normalizarComparable(value: string) {
+  return cleanHeadingText(value)
+    .replace(/[«»“”"]/g, '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('es-MX')
+    .trim();
+}
+
+function encabezadosDe(lineas: string[]) {
+  return lineas.flatMap((linea, indice) => {
+    const match = linea.match(/^(#{1,6})\s+(\S.*?)\s*$/);
+    return match ? [{ indice, linea, texto: match[2] }] : [];
+  });
+}
+
+function esDescriptor(texto: string) {
+  const limpio = cleanHeadingText(texto);
+  return Boolean(limpio) && !/^Lectura\s+\d+\b/i.test(limpio) && !/^Sesi[oó]n\s+\d+\b/i.test(limpio) && !SECCION_INTERNA.test(limpio);
+}
+
+function marcadaComoObra(markdown: string, valor: string) {
+  const buscado = normalizarComparable(valor);
+  if (!buscado) return false;
+  // Cursiva (no negrita), comillas latinas o inglesas.
+  const marcas = markdown.matchAll(/(?<!\*)\*(?!\*)([^*\r\n]+)(?<!\*)\*(?!\*)|«([^»\r\n]+)»|“([^”\r\n]+)”/g);
+  for (const marca of marcas) {
+    if (normalizarComparable(marca[1] || marca[2] || marca[3] || '') === buscado) return true;
+  }
+  return false;
+}
+
+/** Autor visible: sin fechas ni aclaraciones entre paréntesis; varios autores con «y». */
+function limpiarAutor(valor: string) {
+  const nombres = cleanHeadingText(valor.replace(/\s*\([^)]*\)/g, ''))
+    .split(/\s+(?:·|\/)\s+|\s*;\s*/)
+    .map((nombre) => nombre.trim())
+    .filter(Boolean);
+  if (nombres.length <= 1) return nombres[0] || null;
+  return `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}`;
+}
+
+/** Título conceptual de una lectura propia o neutral (§5.2). */
+function tituloConceptual(descriptor: string, obras: string[]) {
+  let texto = descriptor.trim();
+  const sinObraMarcada = texto.replace(/^(?:\*[^*\r\n]+\*|«[^»\r\n]+»|“[^”\r\n]+”)\s*(?:[·,:—–-]\s*)?/, '');
+  if (sinObraMarcada.trim() && sinObraMarcada !== texto) texto = sinObraMarcada;
+  for (const obra of obras) {
+    const limpio = cleanHeadingText(texto);
+    if (obra && normalizarComparable(limpio).startsWith(normalizarComparable(obra))) {
+      const resto = limpio.slice(cleanHeadingText(obra).length).replace(/^\s*[·,:—–-]\s*/, '');
+      if (resto) texto = resto;
+    }
+  }
+
+  const citado = texto.match(/«([^»\r\n]+)»(.*)$/);
+  if (citado) {
+    const resto = cleanHeadingText(citado[2].replace(/^\s*[—–-]\s*/, ''));
+    return `${cleanHeadingText(citado[1])}${resto ? ` — ${resto}` : ''}`;
+  }
+
+  const limpio = cleanHeadingText(texto);
+  const parte = limpio.match(/^(?:Presentaci[oó]n|Pr[oó]logo|Ep[ií]logo|Introducci[oó]n|Cap[ií]tulo|Parte|Libro)\b[^—–]*?\s[—–]\s+(.+)$/i);
+  if (parte?.[1] && !/^(?:Secci|Apartado|Complet)/i.test(parte[1])) return parte[1].trim();
+  return limpio;
+}
+
+export function identificarLectura(markdown: string): IdentidadDeLectura | null {
+  const lineas = markdown.split(/\r?\n/);
+  const encabezados = encabezadosDe(lineas);
+  const descriptor = encabezados.find((encabezado) => esDescriptor(encabezado.texto)) || null;
+  const siguiente = descriptor ? encabezados.find((encabezado) => encabezado.indice > descriptor.indice) : null;
+  const cabecera = lineas.slice(0, siguiente ? siguiente.indice : lineas.length).join('\n');
+
+  const identidad = cabecera.match(IDENTIDAD_DE_LECTURA)?.[1];
+  const identidadLimpia = identidad ? cleanHeadingText(identidad) : null;
+  const autorDeMetadatos = cabecera.match(ETIQUETA_DE_AUTOR)?.[1] || null;
+  const obraDeMetadatosBruta = cabecera.match(ETIQUETA_DE_OBRA)?.[1] || null;
+  const obraDeMetadatos = obraDeMetadatosBruta
+    ? extractMarkedWork(obraDeMetadatosBruta) || cleanHeadingText(obraDeMetadatosBruta)
+    : null;
+  const descriptorLimpio = descriptor ? cleanHeadingText(descriptor.texto) : null;
+
+  const identidadEsObra = Boolean(
+    identidadLimpia &&
+      ((obraDeMetadatos && normalizarComparable(obraDeMetadatos) === normalizarComparable(identidadLimpia)) ||
+        marcadaComoObra(markdown, identidadLimpia) ||
+        (descriptorLimpio && PARTE_DE_OBRA.test(descriptorLimpio))),
+  );
+
+  const autor = limpiarAutor(autorDeMetadatos || (identidadLimpia && !identidadEsObra ? identidadLimpia : '')) || null;
+  const tipo: TipoDeLectura = !autor ? 'neutral' : isInstitutionalAuthor(autor) ? 'propia' : 'externa';
+  const obrasConocidas = [identidadEsObra ? identidadLimpia : null, obraDeMetadatos].filter(Boolean) as string[];
+
+  if (!descriptor) {
+    if (!identidadLimpia) return null;
+    const titulo = tipo === 'externa' && autor ? autor : identidadLimpia;
+    return { tipo, autor, obra: obraDeMetadatos, titulo, encabezado: titulo, lineaDelDescriptor: null };
+  }
+
+  if (tipo === 'externa' && autor) {
+    const marcada = extractMarkedWork(descriptor.texto);
+    const obra = marcada || simplifyWorkLabel(descriptor.texto, autor) || (obraDeMetadatosBruta ? simplifyWorkLabel(obraDeMetadatosBruta, autor) : null);
+    return {
+      tipo,
+      autor,
+      obra,
+      titulo: obra ? `${obra} · ${autor}` : autor,
+      encabezado: descriptor.texto,
+      lineaDelDescriptor: descriptor.linea,
+    };
+  }
+
+  const titulo = tituloConceptual(descriptor.texto, obrasConocidas) || cleanHeadingText(descriptor.texto);
+  return {
+    tipo,
+    autor,
+    obra: obrasConocidas[0] || null,
+    titulo,
+    encabezado: titulo,
+    lineaDelDescriptor: descriptor.linea,
+  };
+}
+
+/**
+ * Título de un recurso que no es lectura, bloque ni actividad: su primer
+ * encabezado propio, tras la identidad estructural («# Sesión N · …»,
+ * «# Presentación del …»). Evita títulos derivados del nombre del archivo
+ * (sin acentos ni artículos) en tarjetas y navegación (§2).
+ */
+function extractContentTitle(markdown: string) {
+  const encabezados = encabezadosDe(markdown.split(/\r?\n/));
+  const propio = encabezados.find((encabezado, indice) => {
+    const limpio = cleanHeadingText(encabezado.texto);
+    if (!limpio) return false;
+    const estructural =
+      /^#\s/.test(encabezado.linea) &&
+      (/^Sesi[oó]n\s+\d+\s*[·:—–-]/i.test(limpio) || /^Presentaci[oó]n del?\b/i.test(limpio)) &&
+      indice < encabezados.length - 1;
+    return !estructural;
+  });
+  return propio ? cleanHeadingText(propio.texto) : null;
 }
 
 async function titleForResource(
@@ -259,17 +372,19 @@ async function titleForResource(
   kind: GitHubContentKind,
 ) {
   const fallback = humanize(name);
-  const isBlock = /^Bloque\s+\d+$/i.test(fallback);
-  if (!isBlock && kind !== 'reading' && kind !== 'activity') return fallback;
+  if (kind === 'assessment') return fallback;
 
   const markdown = await readMarkdown(repository, path);
-  if (kind === 'reading') {
-    return extractExternalReadingLabel(markdown) || extractInstitutionalReadingLabel(markdown) || extractReadingTitle(markdown) || fallback;
+  if (kind === 'reading' || enCarpetaDeLecturas(path)) {
+    return identificarLectura(markdown)?.titulo || fallback;
   }
   if (kind === 'activity') {
-    return extractActivityTitle(markdown) || fallback;
+    return extractActivityTitle(markdown) || extractContentTitle(markdown) || fallback;
   }
-  return extractBlockTitle(markdown) || fallback;
+  if (/^Bloque\s+\d+$/i.test(fallback)) {
+    return extractBlockTitle(markdown) || extractContentTitle(markdown) || fallback;
+  }
+  return extractContentTitle(markdown) || fallback;
 }
 
 function slugify(value: string) {

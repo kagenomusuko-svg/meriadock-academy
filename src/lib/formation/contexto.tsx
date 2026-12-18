@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import type { User } from '@supabase/supabase-js';
 import { discoverResources, type ContentResource } from '@/lib/content/github';
 import { comprobarAccesoAFormacion } from '@/lib/formation/acceso';
+import { presentarRecursos } from '@/lib/formation/presentacion';
 import {
   leerInscripcion,
   leerPrograma,
@@ -129,7 +130,7 @@ export type RecursosDeSesion = { estado: 'ok'; valor: ContentResource[] } | { es
 export async function leerRecursosDeSesion(curso: FormationCourse, sesion: SesionDelPrograma): Promise<RecursosDeSesion> {
   if (!curso.source_repository || !sesion.source_path) return { estado: 'sin-fuente' };
   try {
-    return { estado: 'ok', valor: await discoverResources(curso.source_repository, sesion.source_path) };
+    return { estado: 'ok', valor: presentarRecursos(await discoverResources(curso.source_repository, sesion.source_path)) };
   } catch {
     return { estado: 'error' };
   }
