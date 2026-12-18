@@ -13,7 +13,7 @@ Este directorio debe poder leerse sin el contexto de conversaciones previas. Es 
 | 03 | Portal público, autenticación y registro | **CERRADA_POSITIVA** (2026-12-17); se conservan los pendientes de validación con el servicio real |
 | 04 | Portal académico, resumen y perfil | **CERRADA_POSITIVA** (2026-12-18); se conservan los pendientes de validación con el servicio real |
 | 05 | Formación, cursos, sesiones, recursos y evaluaciones | **CERRADA_POSITIVA** (2026-12-18, sobre `b6dc056`); RG-26 trasladado a la fase 06; se conservan los pendientes de validación con el servicio real |
-| 06 | Validación integral y control de regresiones | **AUTORIZADA** (2026-12-18, en ejecución) |
+| 06 | Validación integral y control de regresiones | **EN_REVISION** (2026-12-18; informe `12_INFORME_FASE_06.md`). Pendiente de dictamen expreso; la condición obligatoria de autenticación real, correo, recuperación y RLS **no está cumplida** por falta de entorno aislado de Supabase |
 | 07 | Ampliación funcional posterior | BLOQUEADA (requiere autorización específica) |
 
 > **El cierre de las fases de implementación no autoriza la puesta en producción.** La apertura de Academia al público requiere una decisión expresa de la dirección, posterior a la fase 06.
@@ -36,6 +36,7 @@ Autoridad de transición: **la dirección del proyecto**, mediante autorización
 10. [`09_INFORME_FASE_05.md`](./09_INFORME_FASE_05.md) — informe de entrega de la fase 05: Formación («Catálogo académico» y «Mis programas»), programa con pestañas, sesión, lectura editorial, autoevaluaciones con protección de respuestas, entorno del certificado, O-03-04 en Formación, trazabilidad, rendimiento de consultas, pruebas, desviaciones, pendientes y capturas ([`capturas-fase-05/`](./capturas-fase-05/)).
 11. [`10_AMPLIACION_CORRECTIVA_01_FASE_05.md`](./10_AMPLIACION_CORRECTIVA_01_FASE_05.md) — ampliación correctiva 01 de la fase 05: estabilidad de la prueba del resumen, cotejo de los tres diplomados ([matriz de 48 sesiones](./ampliacion-correctiva-01-fase-05/MATRIZ_DE_COTEJO_DIPLOMADOS.md)), identidad y títulos de las lecturas, integridad del resultado de la autoevaluación, protección evaluativa, excepciones académicas, pendientes del servicio real y capturas complementarias ([`capturas-fase-05-ac01/`](./capturas-fase-05-ac01/)).
 12. [`11_AMPLIACION_CORRECTIVA_02_FASE_05.md`](./11_AMPLIACION_CORRECTIVA_02_FASE_05.md) — ampliación correctiva 02 de la fase 05: integridad de la retroalimentación parcial, distinción entre el estado del historial y el envío actual, ocultación general del control editorial y de las rutas internas del corpus (E-1), criterios E-2 a E-6 y rectificación del inventario de E-6, riesgo de consumo de GitHub como comprobación obligatoria de la fase 06, pruebas y capturas complementarias ([`capturas-fase-05-ac02/`](./capturas-fase-05-ac02/)).
+13. [`12_INFORME_FASE_06.md`](./12_INFORME_FASE_06.md) — informe de la fase 06: regresión completa por clase de resultado, RG-26 caracterizado, validación integral, recorridos de los tres diplomados, consumo de GitHub (RG-24, simulado), servicios reales, hallazgos consolidados, condiciones del dictamen y valoración de la preparación operativa. Anexos en [`fase-06/`](./fase-06/) (00 a 05) y evidencia gráfica en [`capturas-fase-06/`](./capturas-fase-06/).
 
 ## Reglas permanentes del proyecto
 
