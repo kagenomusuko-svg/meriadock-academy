@@ -101,7 +101,15 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 
 ### Fase 05 — Formación, cursos, sesiones, recursos y evaluaciones
 
-- **Estado:** **EN_REVISION** (2026-12-18). Autorizada el 2026-12-18 (instrucción «Cierre de la fase 04 y autorización de la fase 05»); entrega publicada en `main` e informe [`09_INFORME_FASE_05.md`](./09_INFORME_FASE_05.md) con capturas. No se declara aprobada: queda a dictamen de la dirección.
+- **Estado:** **EN_REVISION — Ampliación correctiva 01** (2026-12-18). Autorizada el 2026-12-18 (instrucción «Cierre de la fase 04 y autorización de la fase 05»); entrega publicada en `main` e informe [`09_INFORME_FASE_05.md`](./09_INFORME_FASE_05.md) con capturas. No se declara aprobada: queda a dictamen de la dirección.
+- **Ampliación correctiva 01** (instrucción «Academia Meriadock — Fase 05 — Ampliación correctiva 01», 2026-12-18): dictamen favorable sobre la composición visual; desviaciones aceptadas (la organización por categorías, provisionalmente, sujeta al cotejo académico); sin rediseño general. Objeto:
+  - AC05-01: estabilidad de la prueba del resumen con consultas lentas;
+  - AC05-02: cotejo de los 3 diplomados y sus 48 sesiones;
+  - AC05-03: identidad y títulos de las lecturas (corrección acotada autorizada de las funciones de títulos de `src/lib/content/github.ts` y `src/lib/formation/presentacion.ts`);
+  - AC05-04: integridad del resultado de la autoevaluación (ruta y formulario, sin tocar `submit_assessment`, RPC, esquema, RLS ni criterios);
+  - AC05-05: protección evaluativa y pendientes del servicio real.
+
+  Informe: [`10_AMPLIACION_CORRECTIVA_01_FASE_05.md`](./10_AMPLIACION_CORRECTIVA_01_FASE_05.md), con la matriz de cotejo y capturas complementarias. No cierra la fase.
 - **Indicaciones de la autorización:**
   - el sistema visual aprobado y las capturas originales conservan su autoridad; experiencia académica elegante, clara, continua y profesional, no de archivos Markdown ni de panel administrativo;
   - Formación: distinguir «Catálogo académico» y «Mis programas»; sólo información comprobada; denominación neutral «programa» cuando el tipo no conste; respetar `access_mode`, `course_access_grants` y `start_course`; sin cobros, precios, licencias ni autorizaciones nuevas; reutilizar las lecturas agrupadas de la fase 04 y documentar consultas, solicitudes, paginación y límites;
@@ -211,3 +219,5 @@ Leyenda: **M** = modificación prevista; **N** = archivo nuevo previsto; **L** =
 ### Archivos que ninguna fase visual debe modificar sin autorización expresa
 
 `next.config.js`, `src/middleware.ts`, `src/lib/supabase/client.ts`, `src/lib/supabase/server.ts`, `src/lib/content/github.ts`, `src/lib/content/assessment.ts`, `src/app/api/formation/assessment/route.ts`, `src/lib/certificates/*`, `src/components/certificates/*`, `public/firma.svg`, `.env.example`, y cualquier objeto de Supabase.
+
+Autorizaciones expresas concedidas hasta ahora sobre esta lista (ampliación correctiva 01 de la fase 05): en `src/lib/content/github.ts`, sólo las funciones de extracción de títulos (no la autenticación de GitHub, el descubrimiento ni los repositorios de origen); en `src/app/api/formation/assessment/route.ts`, sólo la comprobación del resultado y la clasificación de los fallos (sin cambiar la llamada a `submit_assessment`, la lista blanca ni la regla de las explicaciones).
