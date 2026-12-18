@@ -2,9 +2,11 @@
 
 import { createClient } from '@/lib/supabase/client';
 import { Loading } from '@/components/Loading';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import type { User } from '@supabase/supabase-js';
+import { useAccesoPortal } from '@/components/portal/useAccesoPortal';
+import { AvisoAcceso } from '@/components/portal/AvisoAcceso';
 import { UserRole, UserStatus, UserProfile } from '@/types';
 import { getMyRoles, getMyAccountStatus } from '@/lib/authorization';
 import { AvisoAlta } from '@/components/portal/AvisoAlta';
@@ -58,9 +60,17 @@ const modules = [
   },
 ];
 
+// O-03-04: el acceso (sesión, estado de la cuenta) lo resuelve
+// useAccesoPortal; esta parte sólo se monta con el acceso comprobado.
 export default function DashboardPage() {
-  const router = useRouter();
-  const [user, setUser] = useState<any>(null);
+  const { acceso, reintentar } = useAccesoPortal();
+  if (acceso.estado !== 'autorizado') {
+    return <AvisoAcceso acceso={acceso} reintentar={reintentar} />;
+  }
+  return <Contenido user={acceso.user} />;
+}
+
+function Contenido({ user }: { user: User }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [roles, setRoles] = useState<UserRole[]>([]);
   const [status, setStatus] = useState<UserStatus | null>(null);
@@ -77,32 +87,9 @@ export default function DashboardPage() {
   useEffect(() => {
     const checkAuth = async () => {
       const supabase = createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) {
-        router.push('/login');
-        return;
-      }
-
-      setUser(user);
-
-      // Obtener status
+      // El estado de la cuenta (suspendida o inactiva) ya se comprobó.
       const accountStatus = await getMyAccountStatus();
-      if (accountStatus) {
-        setStatus(accountStatus.status as UserStatus);
-
-        // Si la cuenta no está activa, redirigir
-        if (accountStatus.status === 'suspended') {
-          router.push('/account-suspended');
-          return;
-        }
-        if (accountStatus.status === 'inactive') {
-          router.push('/account-inactive');
-          return;
-        }
-      }
+      if (accountStatus) setStatus(accountStatus.status as UserStatus);
 
       // Obtener perfil
       const { data: profileData } = await supabase
@@ -124,7 +111,7 @@ export default function DashboardPage() {
     };
 
     checkAuth();
-  }, [router]);
+  }, [user]);
 
   if (loading) {
     return <Loading />;

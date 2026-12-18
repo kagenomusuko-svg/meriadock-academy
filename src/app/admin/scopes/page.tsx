@@ -2,38 +2,31 @@
 
 import { createClient } from '@/lib/supabase/client';
 import { Loading } from '@/components/Loading';
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import type { User } from '@supabase/supabase-js';
+import { useAccesoPortal } from '@/components/portal/useAccesoPortal';
+import { AvisoAcceso } from '@/components/portal/AvisoAcceso';
 import { Scope } from '@/types';
 import { EmptyState } from '@/components/EmptyState';
 import { Database } from 'lucide-react';
 
+// O-03-04: el acceso (sesión, estado de la cuenta, permiso) lo resuelve
+// useAccesoPortal; esta parte sólo se monta con el acceso comprobado.
 export default function AdminScopesPage() {
-  const router = useRouter();
+  const { acceso, reintentar } = useAccesoPortal({ permiso: 'permissions.view' });
+  if (acceso.estado !== 'autorizado') {
+    return <AvisoAcceso acceso={acceso} reintentar={reintentar} nombreFuncion='consultar los ámbitos' />;
+  }
+  return <Contenido user={acceso.user} />;
+}
+
+function Contenido({ user }: { user: User }) {
   const [loading, setLoading] = useState(true);
   const [scopes, setScopes] = useState<Scope[]>([]);
 
   useEffect(() => {
     const checkAuth = async () => {
       const supabase = createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) {
-        router.push('/login');
-        return;
-      }
-
-      // Verificar permisos
-      const hasPermission = await supabase.rpc('can_do', {
-        p_permission_name: 'permissions.view',
-      });
-
-      if (!hasPermission?.data) {
-        router.push('/dashboard');
-        return;
-      }
 
       // Obtener scopes
       const { data: scopesData } = await supabase
@@ -49,7 +42,7 @@ export default function AdminScopesPage() {
     };
 
     checkAuth();
-  }, [router]);
+  }, [user]);
 
   if (loading) {
     return <Loading />;

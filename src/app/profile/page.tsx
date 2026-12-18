@@ -2,14 +2,24 @@
 
 import { createClient } from '@/lib/supabase/client';
 import { Loading } from '@/components/Loading';
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import type { User as UsuarioAuth } from '@supabase/supabase-js';
+import { useAccesoPortal } from '@/components/portal/useAccesoPortal';
+import { AvisoAcceso } from '@/components/portal/AvisoAcceso';
 import { UserProfile } from '@/types';
 import { User, Mail, Phone, Briefcase } from 'lucide-react';
 
+// O-03-04: el acceso (sesión, estado de la cuenta) lo resuelve
+// useAccesoPortal; esta parte sólo se monta con el acceso comprobado.
 export default function ProfilePage() {
-  const router = useRouter();
-  const [user, setUser] = useState<any>(null);
+  const { acceso, reintentar } = useAccesoPortal();
+  if (acceso.estado !== 'autorizado') {
+    return <AvisoAcceso acceso={acceso} reintentar={reintentar} />;
+  }
+  return <Contenido user={acceso.user} />;
+}
+
+function Contenido({ user }: { user: UsuarioAuth }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -26,16 +36,6 @@ export default function ProfilePage() {
   useEffect(() => {
     const fetchData = async () => {
       const supabase = createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) {
-        router.push('/login');
-        return;
-      }
-
-      setUser(user);
 
       // Obtener perfil
       const { data: profileData } = await supabase
@@ -61,7 +61,7 @@ export default function ProfilePage() {
     };
 
     fetchData();
-  }, [router]);
+  }, [user]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -97,10 +97,6 @@ export default function ProfilePage() {
 
   if (loading) {
     return <Loading />;
-  }
-
-  if (!user) {
-    return null;
   }
 
   return (

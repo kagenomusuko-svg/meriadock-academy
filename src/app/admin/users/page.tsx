@@ -2,17 +2,28 @@
 
 import { createClient } from '@/lib/supabase/client';
 import { Loading } from '@/components/Loading';
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import type { User } from '@supabase/supabase-js';
+import { useAccesoPortal } from '@/components/portal/useAccesoPortal';
+import { AvisoAcceso } from '@/components/portal/AvisoAcceso';
 import { UserWithProfile } from '@/types';
 import { AlertCircle, CheckCircle } from 'lucide-react';
 
+// O-03-04: el acceso (sesión, estado de la cuenta, permiso) lo resuelve
+// useAccesoPortal; esta parte sólo se monta con el acceso comprobado.
 export default function AdminUsersPage() {
-  const router = useRouter();
+  const { acceso, reintentar } = useAccesoPortal({ permiso: 'users.view_all' });
+  if (acceso.estado !== 'autorizado') {
+    return <AvisoAcceso acceso={acceso} reintentar={reintentar} nombreFuncion='administrar usuarios' />;
+  }
+  return <Contenido user={acceso.user} />;
+}
+
+function Contenido({ user }: { user: User }) {
   const [loading, setLoading] = useState(true);
   const [users, setUsers] = useState<any[]>([]);
   const [selectedUser, setSelectedUser] = useState<any>(null);
-  const [currentUser, setCurrentUser] = useState<any>(null);
+  const currentUser = user;
   const [newStatus, setNewStatus] = useState('');
   const [updating, setUpdating] = useState(false);
   const [message, setMessage] = useState('');
@@ -24,26 +35,6 @@ export default function AdminUsersPage() {
   useEffect(() => {
     const checkAuth = async () => {
       const supabase = createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) {
-        router.push('/login');
-        return;
-      }
-
-      setCurrentUser(user);
-
-      // Verificar permisos
-      const hasPermission = await supabase.rpc('can_do', {
-        p_permission_name: 'users.view_all',
-      });
-
-      if (!hasPermission?.data) {
-        router.push('/dashboard');
-        return;
-      }
 
       // Obtener usuarios
       const { data: usersData, error } = await supabase
@@ -74,7 +65,7 @@ export default function AdminUsersPage() {
     };
 
     checkAuth();
-  }, [router]);
+  }, [user]);
 
   const loadUserRoles = async (userId: string) => {
     const supabase = createClient();

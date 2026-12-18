@@ -2,14 +2,25 @@
 
 import { createClient } from '@/lib/supabase/client';
 import { Loading } from '@/components/Loading';
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import type { User } from '@supabase/supabase-js';
+import { useAccesoPortal } from '@/components/portal/useAccesoPortal';
+import { AvisoAcceso } from '@/components/portal/AvisoAcceso';
 import { AuditLog } from '@/types';
 import { EmptyState } from '@/components/EmptyState';
 import { FileText } from 'lucide-react';
 
+// O-03-04: el acceso (sesión, estado de la cuenta) lo resuelve
+// useAccesoPortal; esta parte sólo se monta con el acceso comprobado.
 export default function AdminAuditPage() {
-  const router = useRouter();
+  const { acceso, reintentar } = useAccesoPortal();
+  if (acceso.estado !== 'autorizado') {
+    return <AvisoAcceso acceso={acceso} reintentar={reintentar} />;
+  }
+  return <Contenido user={acceso.user} />;
+}
+
+function Contenido({ user }: { user: User }) {
   const [loading, setLoading] = useState(true);
   const [logs, setLogs] = useState<any[]>([]);
   const [canViewAll, setCanViewAll] = useState(false);
@@ -17,14 +28,6 @@ export default function AdminAuditPage() {
   useEffect(() => {
     const checkAuth = async () => {
       const supabase = createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) {
-        router.push('/login');
-        return;
-      }
 
       // Verificar permisos
       const { data: canView } = await supabase.rpc('can_do', {
@@ -57,7 +60,7 @@ export default function AdminAuditPage() {
     };
 
     checkAuth();
-  }, [router]);
+  }, [user]);
 
   if (loading) {
     return <Loading />;
