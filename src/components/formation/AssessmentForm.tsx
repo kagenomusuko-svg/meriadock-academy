@@ -276,10 +276,10 @@ export function AssessmentForm({ assessmentId, questions }: { assessmentId: stri
             className={`rounded-tarjeta border p-5 sm:p-6 ${resultado.passed ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50'}`}
           >
             <p data-envio="actual" className="text-antetitulo font-bold uppercase text-verde-700">
-              Resultado de este envío · Intento {resultado.attempt_number}
+              Resultado de este envío · <span className="whitespace-nowrap">Intento {resultado.attempt_number}</span>
             </p>
             <p className="mt-1 text-seccion font-bold text-verde-950">
-              {resultado.correct_count} de {resultado.total_questions} respuestas correctas · {resultado.score} %
+              {resultado.correct_count} de {resultado.total_questions} respuestas correctas · <span className="whitespace-nowrap">{resultado.score} %</span>
             </p>
             <p className="mt-2 text-cuerpo text-slate-700">
               {resultado.passed
