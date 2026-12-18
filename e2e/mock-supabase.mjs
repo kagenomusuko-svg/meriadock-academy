@@ -4,6 +4,14 @@
 // están marcados como de prueba; no representan personas ni registros.
 import http from 'node:http';
 import { createHash } from 'node:crypto';
+import {
+  TABLAS_ACADEMICAS,
+  TABLAS_DEL_TITULAR,
+  TABLAS_DE_ADMINISTRACION,
+  USUARIOS_DE_ESCENARIO,
+  consultar,
+  tablasDeAdministracion,
+} from './mock-datos.mjs';
 
 const PORT = Number(process.env.MOCK_SUPABASE_PORT || 54329);
 
@@ -35,6 +43,13 @@ const USERS = {
     status: 'inactive',
   },
 };
+
+// Fase 04: cuentas de escenario con datos académicos ficticios
+// (e2e/mock-datos.mjs).
+for (const [correo, datos] of Object.entries(USUARIOS_DE_ESCENARIO)) {
+  USERS[correo] = { password: 'clave-de-prueba', admin: false, ...datos };
+}
+const esperar = (ms) => new Promise((resolver) => setTimeout(resolver, ms));
 
 // Registro de solicitudes de escritura (fase 03): permite comprobar que
 // las páginas conservan los contratos de alta, recuperación y cambio de
@@ -144,7 +159,7 @@ function authUser(email, user) {
     email_confirmed_at: '2026-01-01T00:00:00Z',
     app_metadata: { provider: 'email', providers: ['email'] },
     user_metadata: {},
-    created_at: '2026-01-01T00:00:00Z',
+    created_at: user.creada ?? '2026-01-01T00:00:00Z',
     updated_at: '2026-01-01T00:00:00Z',
   };
 }
@@ -191,6 +206,13 @@ const server = http.createServer(async (req, res) => {
 
   if (path === '/__salud') return send(req, res, 200, { ok: true });
   if (path === '/__registro') return send(req, res, 200, REGISTRO);
+  // Fase 04: fallo de comunicación de Auth sólo para las solicitudes del
+  // servidor de Next (sin cabecera Origin), por cuenta dinámica.
+  if (path === '/__fallo-servidor') {
+    const cuenta = USERS[url.searchParams.get('email')];
+    if (cuenta?.dinamico) cuenta.falloServidor = url.searchParams.get('activo') === '1';
+    return send(req, res, 200, { ok: Boolean(cuenta?.dinamico) });
+  }
   if (path === '/__vencer-codigo') {
     const entrada = CODIGOS.get(url.searchParams.get('codigo'));
     if (entrada) entrada.vencido = true;
@@ -219,6 +241,10 @@ const server = http.createServer(async (req, res) => {
         admin: false,
         sinPerfil: String(body.email).includes('sin-fila'),
         errorPerfil: String(body.email).includes('perfil-error'),
+        // Fase 04: el perfil de las cuentas dinámicas se actualiza de verdad
+        // (sólo existen en este servidor y en una sola prueba).
+        dinamico: true,
+        creada: new Date().toISOString(),
       };
       return send(req, res, 200, sesionPara(body.email));
     }
@@ -307,6 +333,9 @@ const server = http.createServer(async (req, res) => {
   if (path === '/auth/v1/user') {
     const user = userFromAuth(req);
     if (!user) return send(req, res, 401, { code: 401, error_code: 'no_authorization', msg: 'No user' });
+    if (user.falloServidor && !req.headers.origin) {
+      return send(req, res, 503, { code: 503, msg: 'Servicio no disponible (simulado)' });
+    }
     if (req.method === 'PUT') {
       const body = await readBody(req);
       registrar('cambio-de-contrasena', { email: user.email, longitud: String(body.password ?? '').length });
@@ -338,6 +367,7 @@ const server = http.createServer(async (req, res) => {
           ? [{ role_name: 'system_admin', role_id: 'rol-prueba', scope_id: null, scope_code: null, scope_type: null }]
           : []);
       case 'get_my_account_status':
+        if (user?.errorEstado) return send(req, res, 500, { code: 'XX000', message: 'Error simulado', details: null, hint: null });
         return send(req, res, 200, user ? [{ id: user.id, status: user.status ?? 'active' }] : []);
       case 'can_do':
       case 'can_do_in_scope':
@@ -356,14 +386,42 @@ const server = http.createServer(async (req, res) => {
   if (path.startsWith('/rest/v1/')) {
     const table = path.slice('/rest/v1/'.length);
     const user = userFromAuth(req);
+    if (user?.retraso) await esperar(user.retraso);
+    if (user?.errores?.includes(table)) {
+      return send(req, res, 500, { code: 'XX000', message: 'Error simulado', details: null, hint: null });
+    }
+
+    // Fase 04: tablas académicas y de administración con datos ficticios.
+    if (table in TABLAS_ACADEMICAS || TABLAS_DE_ADMINISTRACION.has(table)) {
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        return send(req, res, 405, { message: 'Escritura no simulada' });
+      }
+      let base = [];
+      if (user && table in TABLAS_ACADEMICAS) {
+        base = TABLAS_ACADEMICAS[table];
+        if (TABLAS_DEL_TITULAR.has(table)) base = base.filter((fila) => fila.user_id === user.id);
+      }
+      if (user?.admin && TABLAS_DE_ADMINISTRACION.has(table)) base = tablasDeAdministracion(USERS)[table];
+      const { filas, rango } = consultar(base, url);
+      const cabeceras = { 'Content-Range': rango };
+      if (req.method === 'HEAD') return send(req, res, 200, undefined, cabeceras);
+      if (String(req.headers.accept || '').includes('vnd.pgrst.object')) {
+        if (filas.length !== 1) {
+          return send(req, res, 406, { code: 'PGRST116', details: `The result contains ${filas.length} rows`, hint: null, message: 'JSON object requested, multiple (or no) rows returned' });
+        }
+        return send(req, res, 200, filas[0], cabeceras);
+      }
+      return send(req, res, 200, filas, cabeceras);
+    }
+
     let rows = [];
     if (table === 'user_profiles' && user && !user.sinPerfil) {
       rows = [{
         id: `perfil-${user.id}`,
         user_id: user.id,
-        ...user.profile,
         phone: null,
         official_position: null,
+        ...user.profile,
         avatar_url: null,
         created_at: '2026-01-01T00:00:00Z',
         updated_at: '2026-01-01T00:00:00Z',
@@ -389,6 +447,10 @@ const server = http.createServer(async (req, res) => {
       // Filas afectadas: sólo la propia fila del perfil y sólo con sesión
       // (emulación de RLS; las políticas reales no están en el repositorio).
       const propias = rows.filter((row) => url.searchParams.get('user_id') === `eq.${row.user_id}`).length;
+      if (req.method === 'PATCH' && propias > 0 && user.dinamico) {
+        const permitidos = ['first_name', 'last_name', 'display_name', 'phone', 'official_position'];
+        for (const campo of permitidos) if (campo in body) USERS[user.email].profile[campo] = body[campo];
+      }
       const conteo = String(req.headers.prefer || '').includes('count=exact') ? { 'Content-Range': `*/${propias}` } : {};
       return send(req, res, req.method === 'PATCH' ? 204 : 201, req.method === 'PATCH' ? undefined : rows, conteo);
     }

@@ -90,12 +90,16 @@ export function StatCard({
   detail?: string;
 }) {
   return (
-    <div className="flex gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-tarjeta lg:p-5">
+    // Ícono a la izquierda (CAP-02); por debajo de 400 px pasa encima
+    // del texto para que las etiquetas no se partan en cada sílaba.
+    <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-tarjeta min-[400px]:flex-row lg:p-5">
       <IconTile tint={tint}>{icon}</IconTile>
       <div className="min-w-0">
         <p className="text-cifra font-extrabold text-verde-950 lg:text-cifra-lg">{value}</p>
-        <p className="mt-1 text-etiqueta font-semibold text-slate-700 lg:text-etiqueta-lg">{label}</p>
-        {detail ? <p className="mt-1 text-auxiliar text-slate-500">{detail}</p> : null}
+        {/* Fase 04: palabras largas («Autoevaluaciones») no rebasan la
+            tarjeta en móvil: guiones del idioma y, si faltan, corte. */}
+        <p className="mt-1 hyphens-auto text-etiqueta font-semibold text-slate-700 [overflow-wrap:anywhere] lg:text-etiqueta-lg">{label}</p>
+        {detail ? <p className="mt-1 hyphens-auto text-auxiliar text-slate-500 [overflow-wrap:anywhere]">{detail}</p> : null}
       </div>
     </div>
   );
@@ -114,20 +118,45 @@ export function DataTile({ icon, label, value }: { icon?: ReactNode; label: stri
   );
 }
 
-/** Ficha con banda sólida y pares etiqueta/valor (CAP-01, CAP-08). */
+/**
+ * Ficha con banda sólida y pares etiqueta/valor (CAP-01, CAP-08).
+ * `band="header"` (fase 04) coloca antetítulo y título dentro de la banda
+ * verde, como en CAP-01; la acción queda bajo la banda.
+ */
 export function DataSheet({
   eyebrow,
   title,
   children,
   action,
   id,
+  band = 'strip',
+  icon,
 }: {
   eyebrow: string;
   title: string;
   children: ReactNode;
   action?: ReactNode;
   id?: string;
+  band?: 'strip' | 'header';
+  icon?: ReactNode;
 }) {
+  if (band === 'header') {
+    return (
+      <section aria-labelledby={id} className="overflow-hidden rounded-tarjeta border border-slate-200/80 bg-white shadow-tarjeta">
+        <div className="bg-verde-900 px-6 py-5 text-white sm:px-8 lg:px-10">
+          <p className="flex items-center gap-2 text-antetitulo font-bold uppercase text-plata">
+            {icon ? <span aria-hidden="true">{icon}</span> : null}
+            {eyebrow}
+          </p>
+          <h2 id={id} className="mt-1 text-seccion font-bold text-white lg:text-seccion-lg">
+            {title}
+          </h2>
+        </div>
+        {action ? <div className="flex flex-wrap justify-end gap-3 px-6 pt-5 sm:px-8 lg:px-10">{action}</div> : null}
+        <dl className="grid px-6 pb-4 sm:px-8 lg:grid-cols-2 lg:gap-x-10 lg:px-10">{children}</dl>
+      </section>
+    );
+  }
   return (
     <section aria-labelledby={id} className="overflow-hidden rounded-tarjeta border border-slate-200/80 bg-white shadow-tarjeta">
       <div className="h-2 bg-verde-900" aria-hidden="true" />

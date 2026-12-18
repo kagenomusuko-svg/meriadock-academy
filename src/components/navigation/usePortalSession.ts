@@ -5,6 +5,7 @@ import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
 import { getMyRoles } from '@/lib/authorization';
 import { cerrarSesion, type ResultadoCierre } from '@/lib/cerrar-sesion';
+import { EVENTO_PERFIL_ACTUALIZADO } from '@/lib/eventos-portal';
 
 export interface PortalSession {
   /** `false` mientras no se ha consultado la sesión. */
@@ -25,7 +26,7 @@ const EMPTY: PortalSession = {
   isAdmin: false,
 };
 
-function initialsFrom(name: string | null, email: string | null): string {
+export function initialsFrom(name: string | null, email: string | null): string {
   const source = (name ?? '').trim();
   if (source) {
     const parts = source.split(/\s+/).filter(Boolean);
@@ -50,6 +51,8 @@ function initialsFrom(name: string | null, email: string | null): string {
  * - un fallo de red conserva el estado previo; un fallo al leer los roles
  *   deja el acceso de administración oculto (falla cerrado).
  * - signOut devuelve el resultado comprobado del cierre (cerrar-sesion.ts).
+ * - Fase 04: al anunciarse la actualización del perfil
+ *   (eventos-portal.ts) se vuelve a leer la identidad mostrada.
  */
 export function usePortalSession() {
   const [session, setSession] = useState<PortalSession>(EMPTY);
@@ -134,11 +137,16 @@ export function usePortalSession() {
       }
       // INITIAL_SESSION y TOKEN_REFRESHED no cambian la identidad mostrada.
     });
+    const alActualizarPerfil = () => {
+      void load();
+    };
+    window.addEventListener(EVENTO_PERFIL_ACTUALIZADO, alActualizarPerfil);
     return () => {
       mounted.current = false;
       generation.current += 1;
       timers.forEach(clearTimeout);
       subscription.unsubscribe();
+      window.removeEventListener(EVENTO_PERFIL_ACTUALIZADO, alActualizarPerfil);
     };
   }, [clear, load]);
 

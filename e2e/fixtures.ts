@@ -10,6 +10,14 @@ export const CUENTAS = {
   admin: { email: 'admin@prueba.test', password: 'clave-de-prueba', iniciales: 'AP' },
   suspendida: { email: 'suspendida@prueba.test', password: 'clave-de-prueba', iniciales: 'SP' },
   inactiva: { email: 'inactiva@prueba.test', password: 'clave-de-prueba', iniciales: 'IP' },
+  // Fase 04: escenarios con datos académicos ficticios (e2e/mock-datos.mjs).
+  avance: { email: 'avance@prueba.test', password: 'clave-de-prueba', iniciales: 'AP' },
+  acreditado: { email: 'acreditado@prueba.test', password: 'clave-de-prueba', iniciales: 'AC' },
+  errorIndicadores: { email: 'error-indicadores@prueba.test', password: 'clave-de-prueba', iniciales: 'EI' },
+  errorCertificados: { email: 'error-certificados@prueba.test', password: 'clave-de-prueba', iniciales: 'EC' },
+  lento: { email: 'lento@prueba.test', password: 'clave-de-prueba', iniciales: 'RL' },
+  volumen: { email: 'volumen@prueba.test', password: 'clave-de-prueba', iniciales: 'VP' },
+  errorEstado: { email: 'error-estado@prueba.test', password: 'clave-de-prueba', iniciales: 'EE' },
 } as const;
 
 export const MOCK_URL = 'http://127.0.0.1:54329';

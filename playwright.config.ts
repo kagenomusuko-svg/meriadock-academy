@@ -31,6 +31,9 @@ const build = process.env.E2E_SKIP_BUILD ? '' : 'npx next build && ';
 
 export default defineConfig({
   testDir: './e2e',
+  // Fase 04: las pruebas del servicio real tienen su propia configuración
+  // (playwright.servicio-real.config.ts) y nunca corren con el simulador.
+  testIgnore: ['**/servicio-real/**'],
   outputDir: './e2e/.resultados',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,

@@ -1,202 +1,152 @@
 'use client';
 
-import { createClient } from '@/lib/supabase/client';
-import { Loading } from '@/components/Loading';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import type { User } from '@supabase/supabase-js';
-import { useAccesoPortal } from '@/components/portal/useAccesoPortal';
+import { ArrowRight, Database, FileText, Lock, UserCheck, UserX, Users } from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
 import { AvisoAcceso } from '@/components/portal/AvisoAcceso';
-import { Users, Lock, Database, FileText } from 'lucide-react';
+import { MarcoAdministracion } from '@/components/portal/MarcoAdministracion';
+import { useAccesoPortal } from '@/components/portal/useAccesoPortal';
+import { SectionCard, StatCard } from '@/components/ui/Cards';
+import { Callout } from '@/components/ui/Controls';
+import { Loading } from '@/components/ui/States';
+
+/**
+ * Panel de administración (fase 04, D-09): marco y componentes comunes. Se
+ * conservan el permiso (`users.view_all`) y las consultas. Una cifra que no
+ * pudo consultarse se marca «Sin dato» en lugar de cero.
+ */
+type Cifra = number | null;
 
 interface AdminStats {
-  totalUsers: number;
-  activeUsers: number;
-  suspendedUsers: number;
-  totalRoles: number;
-  totalScopes: number;
-  recentAudits: number;
+  totalUsers: Cifra;
+  activeUsers: Cifra;
+  suspendedUsers: Cifra;
+  totalRoles: Cifra;
+  totalScopes: Cifra;
+  recentAudits: Cifra;
 }
 
-// O-03-04: el acceso (sesión, estado de la cuenta, permiso) lo resuelve
-// useAccesoPortal; esta parte sólo se monta con el acceso comprobado.
+const cifra = ({ count, error }: { count: number | null; error: unknown }): Cifra =>
+  error || typeof count !== 'number' ? null : count;
+
 export default function AdminPage() {
   const { acceso, reintentar } = useAccesoPortal({ permiso: 'users.view_all' });
-  if (acceso.estado !== 'autorizado') {
-    return <AvisoAcceso acceso={acceso} reintentar={reintentar} nombreFuncion='consultar el panel de administración' />;
-  }
-  return <Contenido user={acceso.user} />;
-}
-
-function Contenido({ user }: { user: User }) {
-  const [loading, setLoading] = useState(true);
-  const [stats, setStats] = useState<AdminStats>({
-    totalUsers: 0,
-    activeUsers: 0,
-    suspendedUsers: 0,
-    totalRoles: 0,
-    totalScopes: 0,
-    recentAudits: 0,
-  });
+  const [stats, setStats] = useState<AdminStats | null>(null);
 
   useEffect(() => {
-    const checkAuth = async () => {
+    if (acceso.estado !== 'autorizado') return;
+    let activo = true;
+    const cargar = async () => {
       const supabase = createClient();
-
-      // Obtener estadísticas
+      const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
       try {
-        // Usuarios
-        const { count: totalUsers } = await supabase
-          .from('users')
-          .select('*', { count: 'exact', head: true });
-
-        const { count: activeUsers } = await supabase
-          .from('users')
-          .select('*', { count: 'exact', head: true })
-          .eq('status', 'active');
-
-        const { count: suspendedUsers } = await supabase
-          .from('users')
-          .select('*', { count: 'exact', head: true })
-          .eq('status', 'suspended');
-
-        // Roles
-        const { count: totalRoles } = await supabase
-          .from('roles')
-          .select('*', { count: 'exact', head: true });
-
-        // Scopes
-        const { count: totalScopes } = await supabase
-          .from('scopes')
-          .select('*', { count: 'exact', head: true });
-
-        // Auditoría reciente (últimas 24 horas)
-        const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
-        const { count: recentAudits } = await supabase
-          .from('audit_logs')
-          .select('*', { count: 'exact', head: true })
-          .gte('created_at', yesterday.toISOString());
-
+        const [total, activos, suspendidos, roles, ambitos, auditorias] = await Promise.all([
+          supabase.from('users').select('*', { count: 'exact', head: true }),
+          supabase.from('users').select('*', { count: 'exact', head: true }).eq('status', 'active'),
+          supabase.from('users').select('*', { count: 'exact', head: true }).eq('status', 'suspended'),
+          supabase.from('roles').select('*', { count: 'exact', head: true }),
+          supabase.from('scopes').select('*', { count: 'exact', head: true }),
+          supabase
+            .from('audit_logs')
+            .select('*', { count: 'exact', head: true })
+            .gte('created_at', yesterday.toISOString()),
+        ]);
+        if (!activo) return;
         setStats({
-          totalUsers: totalUsers || 0,
-          activeUsers: activeUsers || 0,
-          suspendedUsers: suspendedUsers || 0,
-          totalRoles: totalRoles || 0,
-          totalScopes: totalScopes || 0,
-          recentAudits: recentAudits || 0,
+          totalUsers: cifra(total),
+          activeUsers: cifra(activos),
+          suspendedUsers: cifra(suspendidos),
+          totalRoles: cifra(roles),
+          totalScopes: cifra(ambitos),
+          recentAudits: cifra(auditorias),
         });
-      } catch (error) {
-        console.error('Error fetching stats:', error);
+      } catch {
+        if (!activo) return;
+        setStats({ totalUsers: null, activeUsers: null, suspendedUsers: null, totalRoles: null, totalScopes: null, recentAudits: null });
       }
-
-      setLoading(false);
     };
+    void cargar();
+    return () => {
+      activo = false;
+    };
+  }, [acceso.estado]);
 
-    checkAuth();
-  }, [user]);
-
-  if (loading) {
-    return <Loading />;
+  if (acceso.estado !== 'autorizado') {
+    return <AvisoAcceso acceso={acceso} reintentar={reintentar} nombreFuncion="el panel de administración" />;
   }
 
-  const statCards = [
-    {
-      label: 'Usuarios totales',
-      value: stats.totalUsers,
-      icon: Users,
-      href: '/admin/users',
-    },
-    {
-      label: 'Usuarios activos',
-      value: stats.activeUsers,
-      icon: Users,
-      href: '/admin/users',
-      color: 'text-green-600',
-    },
-    {
-      label: 'Usuarios suspendidos',
-      value: stats.suspendedUsers,
-      icon: Users,
-      href: '/admin/users',
-      color: 'text-red-600',
-    },
-    {
-      label: 'Roles definidos',
-      value: stats.totalRoles,
-      icon: Lock,
-      href: '/admin/roles',
-    },
-    {
-      label: 'Scopes',
-      value: stats.totalScopes,
-      icon: Database,
-      href: '/admin/scopes',
-    },
-    {
-      label: 'Auditorías (24h)',
-      value: stats.recentAudits,
-      icon: FileText,
-      href: '/admin/audit',
-    },
+  if (!stats) return <Loading label="Cargando el panel de administración…" />;
+
+  const tarjetas = [
+    { label: 'Usuarios totales', value: stats.totalUsers, icon: <Users size={20} />, href: '/admin/users' },
+    { label: 'Usuarios activos', value: stats.activeUsers, icon: <UserCheck size={20} />, href: '/admin/users' },
+    { label: 'Usuarios suspendidos', value: stats.suspendedUsers, icon: <UserX size={20} />, href: '/admin/users' },
+    { label: 'Roles definidos', value: stats.totalRoles, icon: <Lock size={20} />, href: '/admin/roles' },
+    { label: 'Ámbitos', value: stats.totalScopes, icon: <Database size={20} />, href: '/admin/scopes' },
+    { label: 'Auditorías (24 h)', value: stats.recentAudits, icon: <FileText size={20} />, href: '/admin/audit' },
   ];
+  const sinDato = tarjetas.some((t) => t.value === null);
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="flex">
-        <main className="flex-1">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
-              Panel de Administración
-            </h1>
-            <p className="text-gray-600 mb-8">
-              Gestión técnica del sistema
-            </p>
+    <MarcoAdministracion titulo="Panel de administración" descripcion="Gestión técnica del sistema.">
+      {sinDato ? (
+        <div role="alert">
+          <Callout eyebrow="Datos incompletos" tone="warning">
+            Algunas cifras no pudieron consultarse y se marcan «Sin dato»; no equivalen a cero.
+          </Callout>
+        </div>
+      ) : null}
 
-            {/* Tarjetas de estadísticas */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-              {statCards.map((card) => {
-                const Icon = card.icon;
-                return (
-                  <Link
-                    key={card.href}
-                    href={card.href}
-                    className="bg-white border border-gray-200 rounded-lg p-6 hover:border-institutional-dark hover:shadow-lg transition"
-                  >
-                    <div className="flex items-start justify-between mb-4">
-                      <Icon
-                        size={24}
-                        className={card.color || 'text-institutional-dark'}
-                      />
-                    </div>
-                    <div className="text-3xl font-bold text-gray-900 mb-2">
-                      {card.value}
-                    </div>
-                    <p className="text-sm text-gray-600">{card.label}</p>
-                    </Link>
-                );
-              })}
-            </div>
+      <ul className="reticula grid grid-cols-2 lg:grid-cols-3">
+        {tarjetas.map((t) => (
+          <li key={t.label}>
+            <Link href={t.href} className="block rounded-2xl transition hover:-translate-y-0.5">
+              <StatCard
+                icon={t.icon}
+                value={
+                  t.value === null ? (
+                    <>
+                      <span aria-hidden="true">—</span>
+                      <span className="sr-only">Sin dato</span>
+                    </>
+                  ) : (
+                    t.value
+                  )
+                }
+                label={t.label}
+              />
+            </Link>
+          </li>
+        ))}
+      </ul>
 
-            {/* Información */}
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-              <h3 className="font-semibold text-blue-900 mb-2">
-                Infraestructura del sistema
-              </h3>
-              <p className="text-sm text-blue-800 mb-4">
-                Este panel proporciona acceso a las funciones técnicas de
-                administración de Academia Meriadock. Utiliza los enlaces de
-                navegación para:
-              </p>
-              <ul className="text-sm text-blue-800 space-y-1 list-disc list-inside">
-                <li>Gestionar usuarios y sus estados</li>
-                <li>Administrar asignaciones de roles</li>
-                <li>Configurar ámbitos de autorización</li>
-                <li>Consultar registros de auditoría</li>
-              </ul>
-            </div>
-          </div>
-        </main>
-      </div>
-    </div>
+      <SectionCard labelledBy="admin-infraestructura">
+        <h2 id="admin-infraestructura" className="text-seccion font-bold text-verde-950 lg:text-seccion-lg">
+          Infraestructura del sistema
+        </h2>
+        <p className="mt-2 text-cuerpo text-slate-600">
+          Este panel proporciona acceso a las funciones técnicas de administración de Academia Meriadock:
+        </p>
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+          {[
+            { href: '/admin/users', label: 'Gestionar usuarios y sus estados' },
+            { href: '/admin/roles', label: 'Administrar asignaciones de roles' },
+            { href: '/admin/scopes', label: 'Configurar ámbitos de autorización' },
+            { href: '/admin/audit', label: 'Consultar registros de auditoría' },
+          ].map((e) => (
+            <li key={e.href}>
+              <Link
+                href={e.href}
+                className="flex min-h-[52px] items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-superficie px-4 py-3 text-etiqueta font-semibold text-verde-950 hover:border-verde-200 hover:bg-verde-50"
+              >
+                {e.label}
+                <ArrowRight aria-hidden="true" size={18} className="shrink-0 text-verde-700" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </SectionCard>
+    </MarcoAdministracion>
   );
 }
