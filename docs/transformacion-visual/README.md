@@ -12,9 +12,11 @@ Este directorio debe poder leerse sin el contexto de conversaciones previas. Es 
 | 02 | Sistema visual, componentes comunes y navegación | **CERRADA_POSITIVA** (2026-12-17) |
 | 03 | Portal público, autenticación y registro | **CERRADA_POSITIVA** (2026-12-17); se conservan los pendientes de validación con el servicio real |
 | 04 | Portal académico, resumen y perfil | **CERRADA_POSITIVA** (2026-12-18); se conservan los pendientes de validación con el servicio real |
-| 05 | Formación, cursos, sesiones, recursos y evaluaciones | **EN_REVISION — Ampliación correctiva 02** (2026-12-18), pendiente de dictamen expreso de la dirección |
-| 06 | Validación integral y control de regresiones | BLOQUEADA |
+| 05 | Formación, cursos, sesiones, recursos y evaluaciones | **CERRADA_POSITIVA** (2026-12-18, sobre `b6dc056`); RG-26 trasladado a la fase 06; se conservan los pendientes de validación con el servicio real |
+| 06 | Validación integral y control de regresiones | **AUTORIZADA** (2026-12-18, en ejecución) |
 | 07 | Ampliación funcional posterior | BLOQUEADA (requiere autorización específica) |
+
+> **El cierre de las fases de implementación no autoriza la puesta en producción.** La apertura de Academia al público requiere una decisión expresa de la dirección, posterior a la fase 06.
 
 Autoridad de transición: **la dirección del proyecto**, mediante autorización expresa. Ningún agente, operador, commit, documento o ejecución de CI promueve una fase por sí mismo (véase la regla transversal de fases de Ecosistema Meriadock).
 
