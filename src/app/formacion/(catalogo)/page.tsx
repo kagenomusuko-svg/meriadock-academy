@@ -86,7 +86,8 @@ function TarjetaDePrograma({
         <p className="mt-4 text-antetitulo font-bold uppercase text-verde-700">Programa</p>
         <h3 id={tituloId} className="mt-1 text-seccion font-bold text-verde-950 lg:text-seccion-lg">
           {enlace ? (
-            <Link href={enlace} className="underline-offset-4 hover:underline">
+            // V-04 (fase 06, ampliación correctiva 01): área activa de 44 × 44 px como mínimo.
+            <Link href={enlace} className="inline-flex min-h-[44px] min-w-[44px] items-center underline-offset-4 hover:underline">
               {titulo}
             </Link>
           ) : (
@@ -161,7 +162,7 @@ function TarjetaDelCatalogo({ programa }: { programa: ProgramaDelCatalogo }) {
         </div>
         <p className="mt-4 text-antetitulo font-bold uppercase text-verde-700">Programa</p>
         <h3 id={tituloId} className="mt-1 text-seccion font-bold text-verde-950 lg:text-seccion-lg">
-          <Link href={`/formacion/${programa.slug}`} className="underline-offset-4 hover:underline">
+          <Link href={`/formacion/${programa.slug}`} className="inline-flex min-h-[44px] min-w-[44px] items-center underline-offset-4 hover:underline">
             {programa.title}
           </Link>
         </h3>

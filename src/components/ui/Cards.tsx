@@ -204,8 +204,12 @@ export function RequirementCard({
   children?: ReactNode;
 }) {
   return (
+    // Fase 06, ampliación correctiva 01 (V-01): por debajo de 400 px el
+    // mosaico pasa encima del texto (como en StatCard) y las palabras largas
+    // del título («Autoevaluaciones») pueden partirse: la tarjeta no rebasa
+    // la vista desde 320 px.
     <div
-      className={`flex gap-4 rounded-2xl border p-5 ${
+      className={`flex flex-col gap-3 rounded-2xl border p-4 min-[400px]:flex-row min-[400px]:gap-4 min-[400px]:p-5 ${
         achieved ? 'border-emerald-200 bg-emerald-50/60' : 'border-slate-200/80 bg-superficie'
       }`}
     >
@@ -214,7 +218,7 @@ export function RequirementCard({
       </IconTile>
       <div className="min-w-0 flex-1">
         {eyebrow ? <p className="text-antetitulo font-bold uppercase text-verde-700">{eyebrow}</p> : null}
-        <p className="mt-1 text-seccion font-bold text-verde-950">{title}</p>
+        <p className="mt-1 hyphens-auto text-seccion font-bold text-verde-950 [overflow-wrap:anywhere] min-[400px]:hyphens-manual">{title}</p>
         {description ? <p className="mt-1 text-cuerpo text-slate-600">{description}</p> : null}
         {children}
       </div>

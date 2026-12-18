@@ -31,12 +31,11 @@ export function Seal({ size }: { size: number }) {
 export function InstitutionalLockup({
   sealSize = 40,
   compact = false,
-  wrap = false,
 }: {
   sealSize?: number;
-  /** Oculta la segunda línea en anchos muy estrechos. */
+  /** Oculta el subtítulo institucional por debajo de 400 px (encabezado). */
   compact?: boolean;
-  /** Permite que la denominación ocupe dos renglones (cajón). */
+  /** Conservado por compatibilidad: desde la ampliación correctiva 01 de la fase 06 la denominación nunca se recorta. */
   wrap?: boolean;
 }) {
   return (
@@ -46,13 +45,14 @@ export function InstitutionalLockup({
       aria-label={`${NOMBRE_ACADEMIA}, ${NOMBRE_CENTRO}: ir al sitio principal`}
     >
       <Seal size={sealSize} />
+      {/* Fase 06, ampliación correctiva 01 (V-02): la denominación nunca se
+          recorta con puntos suspensivos. «Academia Meriadock» puede ocupar dos
+          renglones; el subtítulo institucional se oculta en el encabezado por
+          debajo de 400 px y, donde se muestra, puede partirse en renglones.
+          La identificación accesible completa está en aria-label. */}
       <span className="min-w-0 leading-tight">
-        <span className="block truncate text-[1.0625rem] font-bold text-verde-900 sm:text-lg">{NOMBRE_ACADEMIA}</span>
-        <span
-          className={`block text-[0.8125rem] font-medium text-verde-700 sm:text-sm ${wrap ? '' : 'truncate'} ${
-            compact ? 'max-[359px]:hidden' : ''
-          }`}
-        >
+        <span className="block text-[1.0625rem] font-bold text-verde-900 sm:text-lg">{NOMBRE_ACADEMIA}</span>
+        <span className={`block text-[0.8125rem] font-medium text-verde-700 sm:text-sm ${compact ? 'max-[399px]:hidden' : ''}`}>
           {NOMBRE_CENTRO}
         </span>
       </span>

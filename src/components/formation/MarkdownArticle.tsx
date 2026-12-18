@@ -342,13 +342,20 @@ function bloques(lineas: string[], clave: string): ReactNode[] {
  * Artículo de lectura: superficie blanca la aporta la página; aquí, la
  * medida (≈ 62–72 caracteres), EB Garamond a 19/20 px e interlineado
  * 1,63/1,7 (F-READ-01).
+ *
+ * Fase 06, ampliación correctiva 01 (V-10): las cadenas sin punto de corte
+ * (direcciones web, términos unidos por barras) se parten sólo cuando no
+ * caben en el renglón (`overflow-wrap: break-word`), de modo que ni el
+ * artículo ni la página desbordan; el resto del texto no cambia. Las tablas
+ * conservan su desplazamiento horizontal interno. Los Markdown de origen no
+ * se modifican.
  */
 export function MarkdownArticle({ markdown, className = '' }: { markdown: string; className?: string }) {
   const lineas = markdown.replace(/\r/g, '').split('\n');
   return (
     <article
       lang="es"
-      className={`lectura mx-auto max-w-[27em] text-lectura text-slate-800 [hyphens:manual] lg:text-lectura-lg [&>*:first-child]:mt-0 ${className}`}
+      className={`lectura mx-auto max-w-[27em] text-lectura text-slate-800 [hyphens:manual] [overflow-wrap:break-word] lg:text-lectura-lg [&>*:first-child]:mt-0 ${className}`}
     >
       {bloques(lineas, 'b')}
     </article>

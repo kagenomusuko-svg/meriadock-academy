@@ -249,7 +249,7 @@ export default function AdminUsersPage() {
                             type="button"
                             onClick={() => handleSelectUser(user)}
                             aria-pressed={seleccionado}
-                            className="min-h-[44px] text-left font-semibold text-verde-950 underline-offset-4 hover:underline"
+                            className="min-h-[44px] min-w-[44px] text-left font-semibold text-verde-950 underline-offset-4 hover:underline"
                           >
                             {displayName}
                           </button>
