@@ -1,8 +1,8 @@
 # Fase 04 — Portal académico, resumen y perfil
 
-- **Estado al entregar:** **EN_REVISION**. Este informe no declara aprobada la entrega; el dictamen corresponde a la dirección.
+- **Estado de la fase:** **CERRADA_POSITIVA** (2026-12-18, dictamen favorable de la dirección sobre `06ce5c2`, instrucción «Cierre de la fase 04 y autorización de la fase 05»). Al entregar: EN_REVISION. Se aceptaron las desviaciones de la §11. **Se conservan los pendientes de validación con el servicio real (§12)**: las 1419 pruebas aprobadas corresponden al simulador y no acreditan por sí mismas la configuración efectiva de Supabase. Este informe conserva los resultados históricos de la entrega.
 - **Instrucción:** «Cierre de la fase 03 y autorización de la fase 04 — Academia Meriadock» (2026-12-17), apartados I a XI.
-- **Fases 05 a 07:** BLOQUEADAS. No se inició trabajo de la fase 05.
+- **Fases 05 a 07 (al entregar):** BLOQUEADAS. No se inició trabajo de la fase 05 en esta entrega.
 - **Rama:** `main`, sin ramas auxiliares ni pull requests. Antes de intervenir, `main` coincidía con `origin/main` (`595dd50`, cierre documental de la fase 03). Cada commit se publicó comprobando antes que `origin/main` seguía siendo antecesor de `HEAD` (sin force push).
 - **Sin cambios en:**
   - Supabase: esquema, funciones, RPC, triggers, políticas RLS, migraciones y configuración;

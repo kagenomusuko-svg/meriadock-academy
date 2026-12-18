@@ -83,5 +83,8 @@ Todas las decisiones quedaron resueltas por la dirección el **2026-12-17** (ins
 | 2026-12-17 | 05–07 | BLOQUEADA | BLOQUEADA (sin cambio) | — | — | — | — |
 | 2026-12-17 | 04 | AUTORIZADA | **EN_REVISION** | Entrega del operador (no promueve la fase) | Redirecciones, corrección O-03-04 e implementación publicadas en `main` en commits diferenciados; informe `08_INFORME_FASE_04.md` con capturas | — | Revisión y decisión de la dirección sobre el cierre; desviaciones (§11) y pendientes (§12) del informe; validación con el servicio real (fase 06) |
 | 2026-12-17 | 05–07 | BLOQUEADA | BLOQUEADA (sin cambio) | — | — | — | — |
+| 2026-12-18 | 04 | EN_REVISION | **CERRADA_POSITIVA** | Dictamen favorable de la dirección (autorización expresa, instrucción «Cierre de la fase 04 y autorización de la fase 05», sobre `06ce5c2`) | Implementación, informe, código de agregación, tratamiento del acceso y capturas revisados; desviaciones de la §11 aceptadas | Resumen académico, indicadores y su agregación, perfil, administración, O-03-04 en las pantallas intervenidas, redirecciones y configuración separada del servicio real pasan a **autoridad de implementación** | Pendientes de validación con el servicio real (§12 del informe 08), trasladados a la fase 06; dos ajustes visuales menores autorizados (commit diferenciado); O-03-04 en Formación (fase 05) |
+| 2026-12-18 | 05 | BLOQUEADA | **AUTORIZADA** (en ejecución) | Autorización expresa de la dirección (misma instrucción) | Fase 04 cerrada | — | Alcance de la fase 05 (`00_MAPA_RECTOR.md`) y O-03-04 en Formación |
+| 2026-12-18 | 06–07 | BLOQUEADA | BLOQUEADA (sin cambio) | — | — | — | — |
 
-Ninguna fase autorizada en ejecución: la fase 04 queda EN_REVISION. Las fases 05 a 07 requieren autorización expresa.
+Fase autorizada en ejecución: la fase 05. Las fases 06 y 07 requieren autorización expresa.

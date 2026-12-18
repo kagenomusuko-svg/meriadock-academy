@@ -11,8 +11,8 @@ Este directorio debe poder leerse sin el contexto de conversaciones previas. Es 
 | 01 | Inventario técnico y especificación de correspondencia visual | **CERRADA_POSITIVA** (2026-12-17) |
 | 02 | Sistema visual, componentes comunes y navegación | **CERRADA_POSITIVA** (2026-12-17) |
 | 03 | Portal público, autenticación y registro | **CERRADA_POSITIVA** (2026-12-17); se conservan los pendientes de validación con el servicio real |
-| 04 | Portal académico, resumen y perfil | **EN_REVISION** (2026-12-17): entrega publicada en `main`, pendiente del dictamen de la dirección |
-| 05 | Formación, cursos, sesiones, recursos y evaluaciones | BLOQUEADA |
+| 04 | Portal académico, resumen y perfil | **CERRADA_POSITIVA** (2026-12-18); se conservan los pendientes de validación con el servicio real |
+| 05 | Formación, cursos, sesiones, recursos y evaluaciones | **AUTORIZADA** (2026-12-18, en ejecución) |
 | 06 | Validación integral y control de regresiones | BLOQUEADA |
 | 07 | Ampliación funcional posterior | BLOQUEADA (requiere autorización específica) |
 
