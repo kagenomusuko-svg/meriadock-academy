@@ -55,6 +55,29 @@ for (const [correo, datos] of Object.entries(USUARIOS_DE_ESCENARIO)) {
 }
 const esperar = (ms) => new Promise((resolver) => setTimeout(resolver, ms));
 
+// AC05-01: consultas retrasadas por sesión (session_id del token) y origen
+// (servidor de Next: sin cabecera Origin; navegador: con ella). Permite a
+// las pruebas esperar hechos comprobables (consulta iniciada, consultas
+// terminadas) en lugar de pausas fijas. No cambia el retraso simulado.
+const CONSULTAS_LENTAS = new Map();
+function consultasDe(sesion) {
+  if (!CONSULTAS_LENTAS.has(sesion)) {
+    CONSULTAS_LENTAS.set(sesion, { servidor: { enCurso: 0, iniciadas: 0, terminadas: 0 }, navegador: { enCurso: 0, iniciadas: 0, terminadas: 0 } });
+  }
+  return CONSULTAS_LENTAS.get(sesion);
+}
+async function retrasar(req, user) {
+  const c = consultasDe(user.sesionDelToken ?? 'sin-sesion')[req.headers.origin ? 'navegador' : 'servidor'];
+  c.enCurso += 1;
+  c.iniciadas += 1;
+  try {
+    await esperar(user.retraso);
+  } finally {
+    c.enCurso -= 1;
+    c.terminadas += 1;
+  }
+}
+
 // Registro de solicitudes de escritura (fase 03): permite comprobar que
 // las páginas conservan los contratos de alta, recuperación y cambio de
 // contraseña. Nada se persiste: las contraseñas de prueba no cambian.
@@ -148,7 +171,7 @@ function userFromAuth(req) {
   try {
     const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString());
     const email = payload.email;
-    return USERS[email] ? { email, ...USERS[email] } : null;
+    return USERS[email] ? { email, ...USERS[email], sesionDelToken: payload.session_id ?? null } : null;
   } catch {
     return null;
   }
@@ -253,6 +276,9 @@ const server = http.createServer(async (req, res) => {
     const cuenta = USERS[url.searchParams.get('email')];
     if (cuenta?.dinamico) cuenta.modoDeCalificacion = url.searchParams.get('modo') || null;
     return send(req, res, 200, { ok: Boolean(cuenta?.dinamico) });
+  }
+  if (path === '/__consultas-lentas') {
+    return send(req, res, 200, consultasDe(url.searchParams.get('sesion') ?? 'sin-sesion'));
   }
   if (path === '/__vencer-codigo') {
     const entrada = CODIGOS.get(url.searchParams.get('codigo'));
@@ -417,7 +443,7 @@ const server = http.createServer(async (req, res) => {
       case 'mark_lesson_complete':
       case 'submit_assessment': {
         if (!user) return send(req, res, 401, { code: '42501', message: 'Not authenticated (simulado)' });
-        if (user.retraso) await esperar(user.retraso);
+        if (user.retraso) await retrasar(req, user);
         if (user.errores?.includes(fn)) return send(req, res, 500, { code: 'XX000', message: 'Error simulado', details: null, hint: null });
         const titular = [user.profile?.first_name, user.profile?.last_name].filter(Boolean).join(' ').toLocaleUpperCase('es-MX') || 'CUENTA DE PRUEBA';
         const r =
@@ -446,7 +472,7 @@ const server = http.createServer(async (req, res) => {
   if (path.startsWith('/rest/v1/')) {
     const table = path.slice('/rest/v1/'.length);
     const user = userFromAuth(req);
-    if (user?.retraso) await esperar(user.retraso);
+    if (user?.retraso) await retrasar(req, user);
     if (user?.errores?.includes(table)) {
       return send(req, res, 500, { code: 'XX000', message: 'Error simulado', details: null, hint: null });
     }

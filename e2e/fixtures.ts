@@ -120,8 +120,24 @@ export async function login(page: Page, cuenta: { email: string; password: strin
   // El panel termina sus consultas antes de que la prueba navegue a otra
   // ruta: en WebKit, salir con la consulta en curso la cancela y el panel
   // redirige a /login (observación O-03-04 del informe de la fase 03).
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  // AC05-01: tiempo de preparación del resumen medido con la cuenta de
+  // respuestas lentas (1500 ms por consulta, cuatro rondas): 6,2–6,8 s hasta
+  // el título en Chromium, WebKit y Firefox, aislado y con cuatro sesiones
+  // simultáneas. El límite general de 5 s, contado desde el avatar (≈1,9 s),
+  // dejaba un margen de 0,4–0,7 s que la carga de la batería completa
+  // agotaba. Se espera el mismo título con un límite de 15 s (más del doble
+  // del tiempo medido); la aserción no cambia.
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: PREPARACION_DEL_RESUMEN });
   await page.waitForLoadState('networkidle');
+}
+
+/** Límite de preparación del resumen académico (AC05-01; ver login()). */
+export const PREPARACION_DEL_RESUMEN = 15_000;
+
+/** Consultas retrasadas del Supabase simulado para una sesión (AC05-01). */
+export async function consultasLentas(page: Page, sesion: string) {
+  const r = await page.request.get(`${MOCK_URL}/__consultas-lentas?sesion=${encodeURIComponent(sesion)}`);
+  return (await r.json()) as Record<'servidor' | 'navegador', { enCurso: number; iniciadas: number; terminadas: number }>;
 }
 
 /**

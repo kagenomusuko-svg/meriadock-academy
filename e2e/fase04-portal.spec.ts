@@ -3,10 +3,13 @@ import type { Locator, Page } from '@playwright/test';
 import {
   CUENTAS,
   MOCK_URL,
+  PREPARACION_DEL_RESUMEN,
+  consultasLentas,
   correoUnico,
   expect,
   expectNoHorizontalOverflow,
   login,
+  sesionGuardada,
   test,
 } from './fixtures';
 
@@ -298,15 +301,36 @@ test.describe('Fase 04 · Acceso (O-03-04) en el resumen del servidor', () => {
   });
 
   test('resumen: navegar mientras el servidor consulta no altera el destino', async ({ page }) => {
+    // AC05-01: sin pausas fijas. Cada paso espera un hecho comprobable en el
+    // Supabase simulado (consultas retrasadas de esta sesión, 1500 ms cada
+    // una, sin reducir): la navegación al resumen ya consulta en el
+    // servidor cuando se abandona, y la comprobación final ocurre cuando
+    // todas sus consultas terminaron (el momento en que una respuesta
+    // tardía podría alterar el destino).
     await login(page, CUENTAS.lento);
+    const sesion = await sesionGuardada(page);
     await page.goto('profile');
-    await expect(page.getByRole('heading', { level: 1, name: 'Mi perfil' })).toBeVisible();
-    // Navegación al resumen (consultas lentas) y salida inmediata.
+    await expect(page.getByRole('heading', { level: 1, name: 'Mi perfil' })).toBeVisible({ timeout: PREPARACION_DEL_RESUMEN });
+    await page.waitForLoadState('networkidle');
+    const enCurso = async () => {
+      const c = await consultasLentas(page, sesion);
+      return c.servidor.enCurso + c.navegador.enCurso;
+    };
+    await expect.poll(enCurso, { timeout: PREPARACION_DEL_RESUMEN }).toBe(0);
+    const antes = (await consultasLentas(page, sesion)).servidor.iniciadas;
+
+    // Navegación al resumen y salida en cuanto el servidor consulta.
     void page.goto('dashboard').catch(() => undefined);
-    await page.waitForTimeout(300);
+    await expect.poll(async () => (await consultasLentas(page, sesion)).servidor.iniciadas, { timeout: PREPARACION_DEL_RESUMEN }).toBeGreaterThan(antes);
     await page.goto('formacion');
-    await page.waitForTimeout(4000);
     await expect(page).toHaveURL(/\/academia\/formacion$/);
+
+    // Todas las consultas de esta sesión terminaron, incluidas las de la
+    // navegación abandonada: el destino se conserva.
+    await expect.poll(enCurso, { timeout: 30_000 }).toBe(0);
+    await page.waitForLoadState('networkidle');
+    await expect(page).toHaveURL(/\/academia\/formacion$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Formación' })).toBeVisible({ timeout: PREPARACION_DEL_RESUMEN });
   });
 });
 
