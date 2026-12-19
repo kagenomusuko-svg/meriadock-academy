@@ -348,3 +348,70 @@ Sólo documentación (anexo 07):
 | 07 | BLOQUEADA |
 
 Ninguna fase autoriza por sí misma la puesta en producción.
+
+## 12. Adenda (2026-12-19): determinaciones de la dirección y comprobación previa a la publicación
+
+**Determinaciones de la dirección** (registradas como D-23 a D-28 en `04_RIESGOS_Y_DECISIONES.md`, §2):
+- **D-23.** Se autoriza la alternativa A de RG-27 y la publicación de los siete commits en `origin/main`, **previa comprobación de que el push no actualizará automáticamente la versión productiva de Academia**. Si el operador no puede garantizar esa separación, debe detenerse antes del push e informar qué configuración de Vercel requiere autorización.
+- **D-24.** Se conserva íntegramente el proyecto actual de Supabase: autenticación, usuarios, permisos y acceso a Prometeo.
+- **D-25.** No se modifican la base de datos, las políticas RLS, las funciones, las credenciales ni la configuración de autenticación de producción.
+- **D-26.** No se crea infraestructura adicional de Supabase por el momento.
+- **D-27.** La CSP se mantiene en modo informativo (`Content-Security-Policy-Report-Only`).
+- **D-28.** No se promueve todavía el nuevo despliegue a producción. La fase 06 sigue EN_REVISION y la fase 07, BLOQUEADA.
+
+### 12.1. Comprobación previa al push
+
+Todas las consultas fueron de sólo lectura.
+
+| Comprobación | Resultado |
+| --- | --- |
+| `origin/main` | `08a96b1`, sin cambios. `main` local en `a17a9e9`, 7 commits por delante, árbol limpio |
+| Producción en `www.meriadock.org.mx/academia` | ETag `"b7db7eb9049b1650ff479b32a19dab23"`, hoja `f685ad8b5e511efd.css`, `/academia/formacion` sin sesión → **200**. Sigue sirviendo `08a96b1` (despliegue `Dah4B3ippuxYvKgKM182DxEifP2G`) |
+| `vercel.json` en el repositorio | No existe: el comportamiento lo decide la configuración del proyecto en Vercel |
+| Configuración del proyecto en Vercel | **No verificable desde esta sesión.** `vercel.com` no está entre los hosts permitidos (tampoco se pudo leer su documentación), no hay token de Vercel, y la API de despliegues de GitHub rechaza la consulta (HTTP 403) |
+| Indicio de que la alternativa A ya está aplicada | Ninguno. El último push documentado (`08a96b1`) generó un despliegue que llegó a producción |
+
+**Resultado: no puede garantizarse la separación entre la publicación en GitHub y la actualización de producción. El push no se ejecutó.** Conforme a D-23, los siete commits siguen sólo en `main` local y en el paquete de git entregado.
+
+### 12.2. Configuración de Vercel que requiere autorización y comprobación
+
+El operador no tiene acceso al panel y no modificó nada en Vercel.
+
+1. **Ajuste de la alternativa A.**
+   - Proyecto `meriadock-academy`, equipo `hilario-olveras-projects`.
+   - Hay que desactivar la asignación automática de los dominios de producción a los nuevos despliegues de producción.
+   - Según el conocimiento previo del operador, **no verificado en esta sesión**, el ajuste se llama «Auto-assign Custom Production Domains» y está en la configuración del entorno de producción. **Hay que confirmar el nombre, la ubicación y si el plan del proyecto lo permite**: la documentación de Vercel no fue accesible desde esta sesión.
+2. **Alcance sobre el destino del rewrite.**
+   - El sitio institucional reescribe hacia `meriadock-academy-six.vercel.app`.
+   - Hay que confirmar que ese dominio tampoco se reasigna con el ajuste.
+   - Si el ajuste sólo cubre los dominios personalizados, **la alternativa A no basta**. Habría que elegir entre dos opciones, ambas con autorización expresa:
+     - la alternativa B: `vercel.json` con `{"git":{"deploymentEnabled":{"main":false}}}`, un cambio en el repositorio;
+     - un dominio asignado manualmente como destino del rewrite, lo que exigiría modificar `meriadock-site`, hoy excluido.
+3. **Evidencia que permite al operador proceder**, a elegir una:
+   - **(a)** confirmación de quien administra el proyecto, con una captura del ajuste y la lista de dominios asignados al despliegue vigente `Dah4B3ippuxYvKgKM182DxEifP2G`;
+   - **(b)** autorización para que esta sesión consulte Vercel en sólo lectura, con el host `api.vercel.com` y un token de lectura del proyecto, guardado como secreto del entorno y nunca en el repositorio.
+4. **Plan de reversión disponible.**
+   - Si tras el push la producción cambiara (ETag, hoja de estilos o `/academia/formacion` sin sesión → 307), habría que hacer de inmediato *Instant Rollback* a `Dah4B3ippuxYvKgKM182DxEifP2G`.
+   - Lo ejecuta quien administra el proyecto: el operador no tiene acceso.
+
+### 12.3. Procedimiento de publicación, una vez acreditado el ajuste
+
+1. Comprobar de nuevo que `origin/main` está en `08a96b1` y registrar las tres huellas de producción de §12.1.
+2. Hacer `git push origin main`, un avance rápido sin force push.
+3. Esperar el estado «Vercel» de `a17a9e9`.
+4. Comprobar que las tres huellas **no cambian**:
+   - si no cambian, la publicación queda hecha **sin promoción** (D-28);
+   - si cambian, se informa de inmediato y se pide la reversión de §12.2, punto 4.
+
+### 12.4. Consecuencias registradas
+
+- **Condición 5 del dictamen.** D-26 deja sin provisión DR-01 a DR-08 (anexo 07). Mientras D-26 esté vigente, la condición 5 (autenticación real, correo, recuperación y RLS) no puede cumplirse con un entorno aislado. La fase 06 no puede recibir dictamen positivo hasta que la dirección decida cómo satisfacerla.
+  - D-11 prevé, a falta de entorno de pruebas, comprobaciones no destructivas con cuentas autorizadas.
+  - En producción, esas comprobaciones requerirían una autorización específica compatible con D-24 y D-25.
+- **D-24 y D-25.** Ninguno de los siete commits modifica Supabase:
+  - B-1 usa las mismas llamadas que ya hacía la aplicación (`getUser`, `get_my_account_status`, la inscripción);
+  - los certificados sólo cambian su presentación.
+  - La gestión de las cookies de sesión no cambia: `src/middleware.ts` sigue intacto.
+  - El operador no conoce los mecanismos de acceso a Prometeo. Sólo puede afirmar que estos commits no tocan Supabase ni la gestión de la sesión. Una comprobación de Prometeo tras la publicación correspondería a quien lo administra.
+- **D-27.** `next.config.js` ya emite la CSP sólo en modo de informe; no requiere cambios.
+
