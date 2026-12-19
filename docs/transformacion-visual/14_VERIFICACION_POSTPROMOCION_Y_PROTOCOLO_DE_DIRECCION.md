@@ -87,6 +87,8 @@ limit 10;
 
 ### 3.3. Requieren una sesión autenticada (impedimento técnico)
 
+*Superado el 2026-12-19 (D-35): la dirección comprobó el acceso real con su cuenta. Las comprobaciones de este apartado pasan a ser complementarias (§4.3).*
+
 **Comprobaciones afectadas:**
 - persistencia de la sesión y cookies bajo `www.meriadock.org.mx`;
 - B-1 con sesión válida, sin redirección;
@@ -111,18 +113,88 @@ limit 10;
 | Prometeo tras iniciar y cerrar sesión en Academia (D-24) | El equipo no tiene acceso a Prometeo ni conoce su mecanismo de acceso | Operador o usuario habitual de Prometeo |
 | Dispositivos físicos (RG-06) | La emulación ya se ejecutó. La legibilidad en un iPhone y un Android reales exige el dispositivo | Cualquier persona con el dispositivo, unos minutos |
 
-## 4. Condiciones pendientes para el dictamen de cierre de la fase 06
+## 4. Cierre de la fase 06: comprobaciones indispensables y complementarias
 
-| # | Condición | Estado | Cómo se satisface |
+*Actualizado el 2026-12-19 (D-35). Sustituye a la tabla de condiciones de la versión anterior. La clasificación se hace **sólo** contra el criterio original del mapa rector (fase 06: alcance, condición de cierre y autorización de apertura), sin añadir criterios.*
+
+### 4.1. Evidencia nueva (2026-12-19)
+
+| Comprobación | Resultado |
+| --- | --- |
+| **Acceso real (dirección)** | La dirección comprobó personalmente que inicia sesión en Academia, en producción, con su cuenta existente. **Evidencia funcional de acceso real**. No se crea una cuenta técnica para verificar el inicio de sesión |
+| **Enlace real de recuperación, ruta de error (equipo)** | Un enlace de recuperación de Auth (`/auth/v1/verify`, `type=recovery`) con un token no válido, dirigido a `https://www.meriadock.org.mx/academia/reset-password`. Auth **acepta esa URL de retorno** y entrega `otp_expired`. La página de producción muestra «Enlace no válido» **sin campos de contraseña**. Lo mismo sin enlace. Sin cuenta, sin correo, sin escritura |
+
+### 4.2. Indispensables para el cierre (criterio original)
+
+| # | Criterio del mapa rector | Estado | Lo que falta |
 | --- | --- | --- | --- |
-| 1 | Protocolo visual sobre todas las pantallas | Cumplida en el simulador. Páginas públicas cumplidas en producción (§1) | Pantallas con sesión (§3.3) |
-| 2 | Regresión completa | **Cumplida**: 2293 aprobadas, 0 fallidas (informe 13, §4.1) | — |
-| 3 | RG-26 | **Resuelto y confirmado en producción** (307 en las 13 rutas) | — |
-| 4 | RG-24 medido | Cumplida en simulación. El mapa rector exige además la **medición con el token de producción** (RG-24-R1 a R4) | Autorizar esa medición, o que la dirección acepte expresamente la simulación con las mitigaciones publicadas |
-| 5 | **Autenticación real, confirmación por correo, recuperación y RLS** | **NO CUMPLIDA**: parcial. Configuración de Auth, rechazo de credenciales, solicitud de recuperación y RLS anónima comprobados (§3.1) | Sesión autenticada (§3.3) y llegada de correos (§3.4) |
-| 6 | Sin cambios en Supabase ni en la fuente académica | Cumplida | — |
-| — | CV-CERT-01 e INC-01 | INC-01 diagnosticado y corregido (`f99ee24`, sin promover). CV-CERT-01 pendiente | Consultas Q1 y Q2 (§3.2) y promoción de la corrección |
-| — | Dispositivos reales (RG-06) | Pendiente | §3.4 |
-| — | **Dictamen expreso de la dirección** | Pendiente | Tras los resultados del protocolo |
+| 1 | Protocolo sobre todas las pantallas, comparación con capturas y verificación bajo `www.meriadock.org.mx/academia` | **Cumplido**: protocolo completo en el simulador (informes 12 y 13); páginas públicas, 13 rutas protegidas e integración institucional en producción (§1) | — |
+| 2 | Criterios F-* y R-* aplicables; regresión | **Cumplido**: 3432 pruebas, 0 fallidas (§3.1) | — |
+| 3 | RG-26 resuelto o caracterizado | **Resuelto** y confirmado en producción | — |
+| 4 | RG-24: consumo de GitHub medido | **Cumplido como se autorizó**: la apertura de la fase lo ordenó «sin credenciales de producción»; medido en simulación y optimizado en la AC01 | — (la medición con el token real es complementaria, §4.3) |
+| 5a | **Autenticación real** | **Comprobada**: acceso real de la dirección (§4.1); rechazo de credenciales inválidas, 307 en rutas protegidas y cookie arbitraria rechazada (§1, §3.1) | — |
+| 5b | **Confirmación por correo** | Exigida por la configuración (`mailer_autoconfirm: false`). La confirmación la completa íntegramente Auth (el alta no fija `emailRedirectTo` y la aplicación no canjea el enlace), así que su funcionamiento se acredita con datos agregados de producción | **Q3** (§4.4) |
+| 5c | **Recuperación de contraseña** | Solicitud aceptada; URL de retorno admitida; enlace real no válido rechazado (§4.1). **No probada con un enlace válido**: la página de restablecimiento es código de la fase 03 que entró en producción el 2026-12-19, así que el historial anterior no lo acredita | **Decisión de la dirección** (§4.5) |
+| 5d | **Políticas RLS** | Denegación anónima comprobada en diez tablas (§3.1). Falta la lectura expresa de las políticas de los usuarios autenticados, incluida la actualización de `user_profiles` | **Q4** (§4.4) |
+| — | **Dictamen expreso de la dirección** | Pendiente | Tras Q3, Q4 y la decisión de §4.5 |
 
-Con §3.2 a §3.4 sin incidencias, y con una decisión sobre la condición 4, quedarían satisfechas todas las condiciones verificables del mapa rector. El dictamen corresponde exclusivamente a la dirección. La fase 07 sigue BLOQUEADA hasta su propio dictamen. HC-01 sigue siendo el último hito.
+### 4.3. Complementarias (posteriores; no condicionan el cierre)
+
+| Comprobación | Situación |
+| --- | --- |
+| Promoción de la corrección de INC-01 (D-34) | Autorizada; no es criterio de cierre. Puede hacerse cuando convenga al operador o en el componente 2 de HC-01 |
+| CV-CERT-01 con certificados reales (Q1 y Q2, §3.2) | Scripts preparados; se ejecuta cuando lleguen los resultados |
+| Pantallas con sesión en producción; persistencia y cierre de sesión | El acceso real ya está comprobado; las pantallas se validaron en el simulador |
+| RLS con sesión, por ejecución | Q4 la comprueba por lectura de políticas |
+| Medición de RG-24 con el token de producción | Excluida por la autorización de apertura de la fase |
+| Prometeo tras entrar y salir de Academia | Supabase no se modificó (criterio 6 de la AC01); restricción de integridad conservada por construcción |
+| Dispositivos físicos (RG-06) | Emulación ejecutada |
+
+### 4.4. Operación estrictamente necesaria del operador: una consulta de sólo lectura
+
+Se ejecuta una vez en el editor SQL. **No devuelve datos personales**: sólo recuentos, fechas agregadas y la definición de las políticas.
+
+```sql
+-- Q3. Confirmación por correo en producción (sólo agregados).
+select count(*)                                                           as cuentas,
+       count(*) filter (where email_confirmed_at is not null)             as confirmadas,
+       count(*) filter (where created_at > now() - interval '180 days')   as altas_180d,
+       count(*) filter (where created_at > now() - interval '180 days'
+                          and email_confirmed_at is not null)             as confirmadas_180d,
+       max(email_confirmed_at)                                            as ultima_confirmacion,
+       max(last_sign_in_at)                                               as ultimo_acceso
+from auth.users;
+
+-- Q4. Políticas RLS del esquema público.
+select c.relname as tabla, c.relrowsecurity as rls_activa, c.relforcerowsecurity as rls_forzada
+from pg_class c join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public' and c.relkind = 'r'
+order by 1;
+
+select tablename, policyname, permissive, roles, cmd, qual, with_check
+from pg_policies
+where schemaname = 'public'
+order by tablename, policyname;
+```
+
+**Criterio de lectura:**
+- Q3 acredita 5b si hay altas recientes confirmadas.
+- Q4 acredita 5d si todas las tablas con datos de usuario tienen RLS activa, y si sus políticas de lectura y escritura limitan las filas a `auth.uid()` o se apoyan en funciones de rol.
+
+El equipo analiza el resultado y lo registra.
+
+### 4.5. Decisión de la dirección: recuperación con enlace válido (5c)
+
+Es la única comprobación del criterio original que no puede hacerse por consulta ni por automatización sin un buzón. Alternativas:
+
+1. **Comprobación con buzón.** Al amparo de D-34 (punto 2), sin inscripción, porque ya no es necesaria.
+   - El operador facilita una dirección de correo que controle.
+   - El equipo da de alta la cuenta por el formulario real, solicita la recuperación y completa el restablecimiento.
+   - Comprueba también que el enlace reutilizado se rechaza.
+   - El operador sólo reenvía dos enlaces (confirmación y recuperación) y al final elimina la cuenta.
+   - De paso acredita 5b de extremo a extremo.
+2. **Resolución por aceptación.** La dirección da por resuelta 5c con la evidencia de §3.1 y §4.1 y las pruebas del simulador.
+   - El mapa rector admite «resolver o comprobar expresamente».
+   - **Limitación:** el éxito con un enlace válido sólo se ha ejecutado en el simulador.
+
+Con Q3 y Q4 sin incidencias y la decisión de §4.5, quedan atendidos todos los criterios originales de cierre. El dictamen corresponde exclusivamente a la dirección. La fase 07 sigue BLOQUEADA hasta ese dictamen. HC-01 sigue siendo el último hito.
