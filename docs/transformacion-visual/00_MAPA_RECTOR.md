@@ -138,7 +138,8 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 
 ### Fase 06 — Validación integral y control de regresiones
 
-- **Estado vigente:** **EN_REVISION — Ampliación correctiva 01** (2026-12-19). Pendiente de dictamen expreso. Fase 07 BLOQUEADA.
+- **Estado:** **CERRADA_POSITIVA** (2026-12-19, D-38: la dirección aprueba el dictamen técnico final, `15_DICTAMEN_TECNICO_FASE_06_Y_PREPARACION_FASE_07.md`). Versión en producción `4561ec7`; base de la fase 07, `main` en `2b1edb6`. Los pendientes complementarios (documento 15, §3) no condicionaban el cierre y se conservan como seguimiento.
+- **Estado anterior (2026-12-19, antes del dictamen):** **EN_REVISION — Ampliación correctiva 01**.
   - **Publicación autorizada con condición (D-23):** alternativa A de RG-27 y push de los siete commits a `origin/main`, previa comprobación de que el push no actualiza automáticamente la producción.
   - **Push no ejecutado.** La separación no pudo verificarse: no hay acceso a Vercel desde la sesión. Los commits siguen locales y en el paquete de git. La configuración de Vercel que requiere autorización está en `13_AMPLIACION_CORRECTIVA_01_FASE_06.md`, §12.2.
   - **Restricciones vigentes (D-24 a D-28):**
@@ -173,7 +174,9 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 
 ### Fase 07 — Ampliación funcional posterior
 
-- **Estado:** BLOQUEADA; requiere autorización específica por cada funcionalidad.
+- **Estado:** **ABIERTA** (2026-12-19, D-38) con una sola funcionalidad autorizada: **F07-01, biblioteca integrada y lector de publicaciones** (documento 15, §4.5). Las demás funcionalidades siguen requiriendo autorización específica.
+- **F07-01:** EN_CURSO. Alcance: catálogo, ficha y lectura del PDF definitivo a partir de `catalogo.json` de `kagenomusuko-svg/publicaciones`, en sólo lectura. Sin migraciones ni infraestructura nueva, y sin cambios en `publicaciones` ni en el sitio institucional. Fuera de alcance: progreso de lectura, marcadores y préstamos.
+- **Condiciones vigentes:** las del documento 15, §4.2.
 - **Horizonte registrado (no autorizado):** biblioteca integrada; lectores de libros y publicaciones; cursos gratuitos y de pago; accesos institucionales; laboratorios de simulación; Prometeo académico con ejecución protegida del lado servidor (sin descarga del motor ni ejecución fuera de la infraestructura autorizada); proyectos de investigación individuales y colectivos; herramientas profesionales sujetas a autorización y licencia; diferencias funcionales identificadas en la fase 01.
 - **Regla:** cada funcionalidad exigirá su propio inventario, diseño de datos, autorización de migraciones y protocolo de validación.
 - **Preparación (2026-12-19):** procedimiento por funcionalidad, candidatas y propuesta de primera funcionalidad (F07-01, biblioteca integrada y lector de publicaciones, sin migraciones) en `15_DICTAMEN_TECNICO_FASE_06_Y_PREPARACION_FASE_07.md`, §4. Sin autorización todavía.
