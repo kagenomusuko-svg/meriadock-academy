@@ -7,6 +7,7 @@ import {
   LibraryBig,
   LayoutDashboard,
   Network,
+  Ticket,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -34,6 +35,7 @@ export const ADMIN_ITEMS: NavItem[] = [
   { label: 'Usuarios', href: '/admin/users', icon: Users },
   { label: 'Roles', href: '/admin/roles', icon: KeyRound },
   { label: 'Ámbitos', href: '/admin/scopes', icon: Network },
+  { label: 'Accesos a programas', href: '/admin/accesos', icon: Ticket },
   { label: 'Auditoría', href: '/admin/audit', icon: FileText },
 ];
 

@@ -19,6 +19,8 @@ import {
   Unlock,
 } from 'lucide-react';
 import { discoverResources, type ContentResource } from '@/lib/content/github';
+import { leerMiConcesion, type MiConcesion } from '@/lib/accesos/servidor';
+import { fechaLegible } from '@/lib/accesos/contrato';
 import {
   CERTIFICADO_EMITIDO,
   leerCertificadosDeInscripcion,
@@ -203,7 +205,33 @@ function ResumenInscrito({
   );
 }
 
-function ResumenSinInscripcion({ curso, sesiones }: { curso: FormationCourse; sesiones: Lectura<SesionDelPrograma[]> }) {
+/**
+ * F07-02: situación de la autorización propia en un programa no abierto.
+ * Sólo se informa lo comprobado; sin concesión legible (o si la consulta
+ * falla) se mantiene el texto general, que no afirma ni niega el acceso.
+ */
+function textoDeAutorizacion(concesion: MiConcesion): string {
+  const general = 'El acceso a este programa requiere una autorización vigente para tu cuenta. Se comprueba al iniciarlo.';
+  if (!concesion) return general;
+  if (concesion.situacion === 'vigente')
+    return `Tienes una autorización vigente para este programa${
+      concesion.expires_at ? ` hasta el ${fechaLegible(concesion.expires_at)}` : ''
+    }. Al iniciarlo se registra tu inscripción.`;
+  if (concesion.situacion === 'vencida')
+    return `Tu autorización para este programa venció${concesion.expires_at ? ` el ${fechaLegible(concesion.expires_at)}` : ''}. Para iniciarlo necesitas una autorización vigente.`;
+  if (concesion.situacion === 'revocada') return 'Tu autorización para este programa fue revocada. Para iniciarlo necesitas una autorización vigente.';
+  return general;
+}
+
+function ResumenSinInscripcion({
+  curso,
+  sesiones,
+  concesion,
+}: {
+  curso: FormationCourse;
+  sesiones: Lectura<SesionDelPrograma[]>;
+  concesion: MiConcesion;
+}) {
   const acceso = modalidadDeAcceso(curso.access_mode);
   return (
     <Panel id="resumen" titulo="Iniciar el programa">
@@ -215,7 +243,7 @@ function ResumenSinInscripcion({ curso, sesiones }: { curso: FormationCourse; se
           description={
             acceso.abierto
               ? 'Al iniciar el programa se registra tu inscripción y se habilitan sus sesiones, tu avance y las autoevaluaciones.'
-              : 'El acceso a este programa requiere una autorización vigente para tu cuenta. Se comprueba al iniciarlo.'
+              : textoDeAutorizacion(concesion)
           }
         >
           <div className="mt-4">
@@ -449,12 +477,14 @@ export default async function ProgramaPage({
   if (inscripcionLeida.estado === 'error') return <FalloDeConsulta que="tu inscripción en el programa" volver={volverAFormacion} />;
   const inscripcion = inscripcionLeida.valor;
 
-  const [sesiones, certificados, presentacion] = await Promise.all([
+  const restringido = !modalidadDeAcceso(curso.access_mode).abierto;
+  const [sesiones, certificados, presentacion, concesion] = await Promise.all([
     leerSesionesDelPrograma(supabase, curso.id, inscripcion ? user.id : null),
     inscripcion
       ? leerCertificadosDeInscripcion(supabase, user.id, inscripcion.id)
       : Promise.resolve<Lectura<CertificadoPropio[]>>({ estado: 'ok', valor: [] }),
     leerPresentacion(curso),
+    !inscripcion && restringido ? leerMiConcesion(supabase, user.id, curso.id) : Promise.resolve<MiConcesion>(null),
   ]);
 
   const certificado =
@@ -548,7 +578,7 @@ export default async function ProgramaPage({
             panel: inscripcion ? (
               <ResumenInscrito sesiones={sesiones} inscripcion={inscripcion} certificado={certificado} />
             ) : (
-              <ResumenSinInscripcion curso={curso} sesiones={sesiones} />
+              <ResumenSinInscripcion curso={curso} sesiones={sesiones} concesion={concesion} />
             ),
           },
           {

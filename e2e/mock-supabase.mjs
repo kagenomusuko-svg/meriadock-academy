@@ -11,7 +11,9 @@ import {
   USUARIOS_DE_ESCENARIO,
   calificar,
   certificadoPorToken,
+  concesiones,
   consultar,
+  escribirConcesiones,
   iniciarPrograma,
   registrarRecorrido,
   tablasDeAdministracion,
@@ -520,6 +522,23 @@ const server = http.createServer(async (req, res) => {
       return send(req, res, 500, { code: 'XX000', message: 'Error simulado', details: null, hint: null });
     }
 
+    // F07-02: concesiones de acceso (lectura propia; escritura y lectura
+    // completa con el permiso de administración).
+    if (table === 'course_access_grants') {
+      if (!user) return send(req, res, 401, { code: '42501', message: 'Not authenticated (simulado)' });
+      if (req.method === 'POST' || req.method === 'PATCH') {
+        const cuerpo = await readBody(req);
+        const r = escribirConcesiones(req.method, url, cuerpo, Boolean(user.admin));
+        registrar('escritura', { tabla: table, metodo: req.method, filtro: url.search, cuerpo, autenticado: true, ok: !r.error });
+        if (r.error) return send(req, res, r.status, { ...r.error, details: null, hint: null });
+        const representar = String(req.headers.prefer || '').includes('return=representation');
+        return send(req, res, r.status, representar ? r.filas : undefined);
+      }
+      const base = user.admin ? concesiones : concesiones.filter((c) => c.user_id === user.id);
+      const { filas, rango } = consultar(base, url);
+      return send(req, res, 200, filas, { 'Content-Range': rango });
+    }
+
     // Fase 04: tablas académicas y de administración con datos ficticios.
     if (table in TABLAS_ACADEMICAS || TABLAS_DE_ADMINISTRACION.has(table)) {
       if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -530,7 +549,8 @@ const server = http.createServer(async (req, res) => {
         base = TABLAS_ACADEMICAS[table];
         if (TABLAS_DEL_TITULAR.has(table)) base = base.filter((fila) => fila.user_id === user.id);
       }
-      if (user?.admin && TABLAS_DE_ADMINISTRACION.has(table)) base = tablasDeAdministracion(USERS)[table];
+      if (user?.admin && TABLAS_DE_ADMINISTRACION.has(table))
+        base = tablasDeAdministracion(USERS, { conDinamicos: url.searchParams.has('email') || url.searchParams.has('id') })[table];
       const { filas, rango } = consultar(base, url);
       const cabeceras = { 'Content-Range': rango };
       if (req.method === 'HEAD') return send(req, res, 200, undefined, cabeceras);

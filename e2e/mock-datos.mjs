@@ -287,9 +287,12 @@ const ambitos = [
   { id: id('b1000000', 1), code: 'AMBITO-PRUEBA', scope_type: 'grupo', metadata: null, created_at: '2026-01-01T00:00:00Z' },
 ];
 
-export function tablasDeAdministracion(usuarios) {
+export function tablasDeAdministracion(usuarios, { conDinamicos = false } = {}) {
+  // F07-02: las cuentas creadas durante las pruebas sólo aparecen en
+  // búsquedas filtradas (por correo o identificador), para no alterar los
+  // recuentos fijos del panel.
   const lista = Object.entries(usuarios)
-    .filter(([, u]) => !u.dinamico)
+    .filter(([, u]) => conDinamicos || !u.dinamico)
     .map(([correo, u], i) => ({
       id: u.id,
       email: correo,
@@ -340,7 +343,7 @@ function inscripcionDe(usuario, curso) {
 export function iniciarPrograma(usuario, correo, curso) {
   const programa = cursos.find((c) => c.id === curso && c.status === 'published');
   if (!programa) return rechazo('P0001', 'Course not available (simulado)');
-  if (programa.access_mode !== 'free' && !String(correo).includes('autorizada')) {
+  if (programa.access_mode !== 'free' && !String(correo).includes('autorizada') && !concesionVigente(usuario, curso)) {
     return rechazo('42501', 'Access to this course requires authorization (simulado)', 403);
   }
   const existente = inscripcionDe(usuario, curso);
@@ -446,6 +449,11 @@ function cumple(valor, expresion) {
       return texto === arg;
     case 'neq':
       return texto !== arg;
+    case 'ilike': {
+      if (texto === null) return false;
+      const patron = arg.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/[*%]/g, '.*');
+      return new RegExp(`^${patron}$`, 'i').test(texto);
+    }
     case 'in':
       return arg.replace(/^\(|\)$/g, '').split(',').map((v) => v.replace(/^"|"$/g, '')).includes(texto);
     case 'is':
@@ -489,4 +497,71 @@ export function consultar(filas, url) {
   const pagina = resultado.slice(desde, desde + limite);
   const rango = pagina.length ? `${desde}-${desde + pagina.length - 1}/${total}` : `*/${total}`;
   return { filas: pagina, total, rango };
+}
+
+// ---- F07-02: concesiones de acceso (course_access_grants) ------------------
+// Contrato provisional hasta Q5 (src/lib/accesos/contrato.ts): estados
+// «active» y «revoked», unicidad por persona y programa, escritura sólo con
+// el permiso de administración y lectura de las filas propias.
+export const concesiones = [
+  {
+    id: id('d0000000', 1),
+    user_id: '00000000-0000-4000-8000-000000000005',
+    course_id: CURSO_RESTRINGIDO,
+    status: 'active',
+    granted_at: '2026-01-10T00:00:00Z',
+    expires_at: '2026-02-10T05:59:59.999Z',
+    revoked_at: null,
+    created_at: '2026-01-10T00:00:00Z',
+    updated_at: '2026-01-10T00:00:00Z',
+  },
+];
+let contadorDeConcesiones = 1;
+
+export function concesionVigente(usuario, curso, ahora = Date.now()) {
+  return concesiones.some(
+    (c) =>
+      c.user_id === usuario &&
+      c.course_id === curso &&
+      c.status === 'active' &&
+      !c.revoked_at &&
+      (!c.expires_at || new Date(c.expires_at).getTime() > ahora),
+  );
+}
+
+const CAMPOS_DE_CONCESION = ['status', 'granted_at', 'expires_at', 'revoked_at'];
+
+/** Escritura simulada: devuelve { status, filas } o { status, error }. */
+export function escribirConcesiones(metodo, url, cuerpo, admin) {
+  if (!admin) return { status: 403, error: { code: '42501', message: 'permission denied for table course_access_grants (simulado)' } };
+  const ahora = new Date().toISOString();
+  if (metodo === 'POST') {
+    const nuevas = (Array.isArray(cuerpo) ? cuerpo : [cuerpo]).map((c) => ({
+      id: id('d0000000', ++contadorDeConcesiones),
+      user_id: c.user_id,
+      course_id: c.course_id,
+      status: c.status ?? 'active',
+      granted_at: c.granted_at ?? ahora,
+      expires_at: c.expires_at ?? null,
+      revoked_at: c.revoked_at ?? null,
+      created_at: ahora,
+      updated_at: ahora,
+    }));
+    for (const n of nuevas) {
+      if (!n.user_id || !n.course_id) return { status: 400, error: { code: '23502', message: 'null value (simulado)' } };
+      if (concesiones.some((c) => c.user_id === n.user_id && c.course_id === n.course_id))
+        return { status: 409, error: { code: '23505', message: 'duplicate key value violates unique constraint (simulado)' } };
+    }
+    concesiones.push(...nuevas);
+    return { status: 201, filas: nuevas };
+  }
+  if (metodo === 'PATCH') {
+    const { filas } = consultar(concesiones, url);
+    for (const fila of filas) {
+      for (const campo of CAMPOS_DE_CONCESION) if (campo in cuerpo) fila[campo] = cuerpo[campo];
+      fila.updated_at = ahora;
+    }
+    return { status: 200, filas };
+  }
+  return { status: 405, error: { code: 'PGRST', message: 'Operación no simulada' } };
 }

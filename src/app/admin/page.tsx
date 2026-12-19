@@ -133,6 +133,7 @@ export default function AdminPage() {
             { href: '/admin/users', label: 'Gestionar usuarios y sus estados' },
             { href: '/admin/roles', label: 'Administrar asignaciones de roles' },
             { href: '/admin/scopes', label: 'Configurar ámbitos de autorización' },
+            { href: '/admin/accesos', label: 'Conceder y revocar accesos a programas' },
             { href: '/admin/audit', label: 'Consultar registros de auditoría' },
           ].map((e) => (
             <li key={e.href}>
