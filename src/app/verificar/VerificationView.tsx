@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { CheckCircle2, ShieldCheck, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ShieldCheck, XCircle } from 'lucide-react';
 import { AuthLayout } from '@/components/ui/PublicShell';
 
 /**
@@ -16,8 +16,8 @@ export function VerificationCard({
 }: {
   title: string;
   description?: string;
-  /** valid: vigente · revoked: revocado · invalid: no corresponde. */
-  status: 'valid' | 'revoked' | 'invalid';
+  /** valid: vigente · revoked: revocado · invalid: no corresponde · unavailable: la consulta falló (O-03-04). */
+  status: EstadoDeVerificacion;
   /** Texto del distintivo de estado; conserva el texto de cada ruta. */
   statusLabel: string;
   children?: ReactNode;
@@ -47,7 +47,17 @@ export function VerificationCard({
   );
 }
 
-function VerificationStatus({ status, label }: { status: 'valid' | 'revoked' | 'invalid'; label: string }) {
+type EstadoDeVerificacion = 'valid' | 'revoked' | 'invalid' | 'unavailable';
+
+function VerificationStatus({ status, label }: { status: EstadoDeVerificacion; label: string }) {
+  if (status === 'unavailable') {
+    return (
+      <span className="inline-flex min-h-[36px] items-center gap-2 rounded-full border border-slate-300 bg-slate-50 px-4 text-etiqueta font-semibold text-slate-700">
+        <AlertTriangle aria-hidden="true" size={18} />
+        {label}
+      </span>
+    );
+  }
   if (status === 'valid') {
     return (
       <span className="inline-flex min-h-[36px] items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 text-etiqueta font-semibold text-emerald-800">

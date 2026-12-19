@@ -1,6 +1,8 @@
 import { cifraDeHoras, horasAcademicas } from '@/lib/certificados/duracion';
 import type { Metadata } from 'next';
+import { clasificarVerificacion, FALLO_DE_VERIFICACION } from '@/lib/certificados/verificacion';
 import { createClient } from '@/lib/supabase/server';
+import { Reintentar } from '@/components/portal/Reintentar';
 import {
   VerificationCard,
   VerificationData,
@@ -39,7 +41,23 @@ export default async function VerifyCertificatePage({
       p_verification_token: token,
     });
 
-    if (!error && data?.length) certificate = data[0];
+    // INC-01: «no existe» (P0001) y «no se pudo consultar» son estados distintos.
+    const verificacion = clasificarVerificacion<any>(data, error);
+    if (verificacion.estado === 'fallo') {
+      return (
+        <VerificationCard
+          status="unavailable"
+          statusLabel={FALLO_DE_VERIFICACION.etiqueta}
+          title={FALLO_DE_VERIFICACION.titulo}
+          description={FALLO_DE_VERIFICACION.descripcion}
+        >
+          <div className="flex justify-center px-6 pb-8">
+            <Reintentar />
+          </div>
+        </VerificationCard>
+      );
+    }
+    if (verificacion.estado === 'encontrado') certificate = verificacion.certificado;
   }
 
   if (!certificate) {

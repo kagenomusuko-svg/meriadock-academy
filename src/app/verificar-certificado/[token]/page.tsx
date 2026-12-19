@@ -1,5 +1,7 @@
 import { cifraDeHoras, horasAcademicas } from '@/lib/certificados/duracion';
+import { clasificarVerificacion, FALLO_DE_VERIFICACION } from '@/lib/certificados/verificacion';
 import { createClient } from '@/lib/supabase/server';
+import { Reintentar } from '@/components/portal/Reintentar';
 import { VerificationCard, VerificationData, VerificationRow } from '../../verificar/VerificationView';
 
 export const dynamic = 'force-dynamic';
@@ -10,10 +12,25 @@ export default async function VerifyCertificatePage({ params }: { params: { toke
     p_verification_token: params.token,
   });
 
-  const certificate = Array.isArray(data) ? data[0] : null;
-  const valid = !error && certificate;
+  // INC-01: «no existe» (P0001) y «no se pudo consultar» son estados distintos.
+  const verificacion = clasificarVerificacion<any>(data, error);
 
-  if (!valid) {
+  if (verificacion.estado === 'fallo') {
+    return (
+      <VerificationCard
+        status="unavailable"
+        statusLabel={FALLO_DE_VERIFICACION.etiqueta}
+        title={FALLO_DE_VERIFICACION.titulo}
+        description={FALLO_DE_VERIFICACION.descripcion}
+      >
+        <div className="flex justify-center px-6 pb-8">
+          <Reintentar />
+        </div>
+      </VerificationCard>
+    );
+  }
+
+  if (verificacion.estado === 'inexistente') {
     return (
       <VerificationCard
         status="invalid"
@@ -24,6 +41,7 @@ export default async function VerifyCertificatePage({ params }: { params: { toke
     );
   }
 
+  const certificate = verificacion.certificado;
   const isIssued = certificate.status === 'issued';
   const horas = horasAcademicas(certificate.academic_hours);
 

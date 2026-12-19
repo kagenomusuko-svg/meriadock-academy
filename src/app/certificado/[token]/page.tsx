@@ -3,6 +3,7 @@ import '@fontsource/eb-garamond/400.css';
 import '@fontsource/eb-garamond/700.css';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
+import { clasificarVerificacion } from '@/lib/certificados/verificacion';
 import { createClient } from '@/lib/supabase/server';
 import { createCertificateQrDataUri } from '@/lib/certificates/qr';
 import { EscalaDelCertificado } from '@/components/formation/EscalaDelCertificado';
@@ -19,8 +20,10 @@ export default async function CertificatePage({ params }: { params: { token: str
   });
 
   // Fase 05 (O-03-04): un error al consultar el registro no equivale a la
-  // inexistencia del certificado. La verificación es la vigente.
-  if (error)
+  // inexistencia del certificado. INC-01: el servicio señala la inexistencia
+  // con la excepción P0001, que sí es «no existe» (404).
+  const verificacion = clasificarVerificacion<any>(data, error);
+  if (verificacion.estado === 'fallo')
     return (
       <EstadoDeFormacion
         variante="fallo"
@@ -30,8 +33,8 @@ export default async function CertificatePage({ params }: { params: { token: str
         reintentar
       />
     );
-  const certificate = Array.isArray(data) ? data[0] : null;
-  if (!certificate) notFound();
+  if (verificacion.estado === 'inexistente') notFound();
+  const certificate = verificacion.certificado;
   const horas = horasAcademicas(certificate.academic_hours);
 
   // Sólo para ofrecer el regreso a Formación a quien tiene sesión; la

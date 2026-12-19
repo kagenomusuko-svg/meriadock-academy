@@ -88,6 +88,7 @@ function registrar(tipo, datos) {
 
 // Certificado de prueba: sólo para comprobar la impresión sin marco.
 const CERT_TOKEN = 'token-de-prueba';
+const TOKEN_DE_FALLO_DE_VERIFICACION = 'f0000000000000000000000000000500';
 const CERTIFICATE = {
   certificate_number: 'PRUEBA-0000',
   holder_name: 'CUENTA DE PRUEBA',
@@ -494,9 +495,14 @@ const server = http.createServer(async (req, res) => {
       case 'verify_certificate':
         if (certificadoPorToken(body.p_verification_token)) return send(req, res, 200, [certificadoPorToken(body.p_verification_token)]);
         if (body.p_verification_token === CERT_TOKEN) return send(req, res, 200, [CERTIFICATE]);
-        return send(req, res, 200, CERTIFICADOS_VERIFICACION[String(body.p_verification_token).toLowerCase()]
-          ? [CERTIFICADOS_VERIFICACION[String(body.p_verification_token).toLowerCase()]]
-          : []);
+        if (CERTIFICADOS_VERIFICACION[String(body.p_verification_token).toLowerCase()])
+          return send(req, res, 200, [CERTIFICADOS_VERIFICACION[String(body.p_verification_token).toLowerCase()]]);
+        // INC-01: fallo de la consulta (no de inexistencia), para O-03-04.
+        if (body.p_verification_token === TOKEN_DE_FALLO_DE_VERIFICACION)
+          return send(req, res, 500, { code: 'XX000', message: 'Error simulado', details: null, hint: null });
+        // Contrato real (comprobado en producción el 2026-12-19): un token
+        // inexistente no devuelve [], sino la excepción P0001.
+        return send(req, res, 400, { code: 'P0001', message: 'Certificate not found or invalid verification token', details: null, hint: null });
       default:
         return send(req, res, 200, []);
     }
