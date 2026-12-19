@@ -148,6 +148,10 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
     - CSP en modo informativo;
     - sin promoción del nuevo despliegue.
   - **Condición 5.** La de autenticación real, correo, recuperación y RLS sigue **sin cumplir**. Con D-26, tampoco puede cumplirse mediante un entorno aislado mientras siga vigente.
+  - **Intervención externa en Vercel (D-29, 2026-12-19):** `autoAssignCustomDomains: false` en el proyecto `prj_K6kzmA0vPYJod7LUFVsmXC1E5Vkv`, aplicado por un operador externo autorizado.
+    - Estado: **ejecutada, pendiente de acreditación efectiva**. La consulta del proyecto no expone el valor.
+    - Producción sigue en `dpl_Dah4B3ippuxYvKgKM182DxEifP2G`.
+    - **El push sigue sin ejecutarse** hasta acreditar C-RG27-01 y el alcance sobre `meriadock-academy-six.vercel.app` (`fase-06-ac01/06_SEGURIDAD_Y_DESPLIEGUE.md`, §5.1).
 - **Estado anterior (entrega de la AC01, 2026-12-18):** **EN_REVISION — Ampliación correctiva 01** (2026-12-18; entrega del operador en `13_AMPLIACION_CORRECTIVA_01_FASE_06.md`, pendiente de dictamen expreso). Los commits funcionales de la ampliación son locales y **no se publicaron**: su publicación queda condicionada a la resolución expresa de RG-27. La condición obligatoria de autenticación real, correo, recuperación y RLS sigue **sin cumplir**. Fase 07 BLOQUEADA.
 - **Ampliación correctiva 01** (instrucción «Dictamen de dirección — Fase 06 — Ampliación correctiva 01», 2026-12-18): se acepta la documentación hasta `08a96b1`; la fase permanece EN_REVISION, sin autorización de cierre ni de apertura pública. Objeto: I, RG-27 (identificación del mecanismo GitHub↔Vercel, alternativas con `main` como única rama, conservación de la versión desplegada, promoción deliberada y reversión, sin modificar Vercel ni publicar commits que alcancen producción); II, RG-26 (A-2: desplazamiento suave sólo donde sea pertinente, conservando el movimiento reducido; B-1: redirecciones de acceso antes de transmitir contenido protegido, con autorización excepcional y delimitada sobre `src/middleware.ts` y los mecanismos de carga, conservando O-03-04, autenticación, RLS y RPC); III, correcciones visuales V-01 a V-04 y V-10 (reapertura técnica limitada de componentes de las fases 02, 04 y 05, preservando sus cierres); IV, certificados (V-06 y V-11: criterio único de duración sin cifra sustitutiva, identidad gráfica D-10 conservada, sin alterar la emisión); V, RG-24 (optimización local delimitada en `src/lib/content/github.ts`, sin cambiar permisos, autenticación de repositorios ni identidad editorial, sin caché compartida de información privada; estudio de arquitectura editorial; sin infraestructura nueva ni token de producción); VI, SEG-01 (cabeceras de seguridad locales en `next.config.js`, CSP en modo de informe, sin modificar `meriadock-site` ni la producción); VII, preparación documental de servicios reales; VIII, verificación con baterías separadas; IX, informe 13 y anexos.
 - **Estado anterior:** **EN_REVISION** (2026-12-18; entrega del operador en `12_INFORME_FASE_06.md`, pendiente de dictamen expreso). La condición obligatoria de cierre sobre autenticación real, confirmación por correo, recuperación de contraseña y RLS **no está cumplida**: depende de un entorno aislado de Supabase (DR-01 a DR-08, `fase-06/05_SERVICIOS_REALES.md`). RG-26 caracterizado (A y B, debilidad de diseño en B); RG-24 medido en simulación. Autorizada el 2026-12-18 por la instrucción «Dictamen de dirección — Cierre de fase 05 y apertura de fase 06». Objeto de la autorización: inventario consolidado previo; investigación obligatoria de RG-26 (instrumentación y ampliación de pruebas autorizadas; prohibidos los reintentos automáticos, las omisiones, la reducción de exigencias y las ampliaciones arbitrarias de tiempos de espera; un defecto funcional se documenta y requiere autorización para intervenir en su fase); validación visual y funcional integral en los once proyectos; recorridos académicos de los tres diplomados; comprobación obligatoria de consumo de GitHub (RG-24) sin credenciales de producción ni optimizaciones de arquitectura; revisión del entorno de servicios reales (D-11) sin operar contra producción ni crear infraestructura; regresión completa e informe `12_INFORME_FASE_06.md` con valoración de la preparación operativa. Entrega como EN_REVISION.
@@ -167,6 +171,32 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 - **Estado:** BLOQUEADA; requiere autorización específica por cada funcionalidad.
 - **Horizonte registrado (no autorizado):** biblioteca integrada; lectores de libros y publicaciones; cursos gratuitos y de pago; accesos institucionales; laboratorios de simulación; Prometeo académico con ejecución protegida del lado servidor (sin descarga del motor ni ejecución fuera de la infraestructura autorizada); proyectos de investigación individuales y colectivos; herramientas profesionales sujetas a autorización y licencia; diferencias funcionales identificadas en la fase 01.
 - **Regla:** cada funcionalidad exigirá su propio inventario, diseño de datos, autorización de migraciones y protocolo de validación.
+
+### Hito final HC-01 — Restitución de la configuración original de Vercel
+
+- **Naturaleza:** **último hito obligatorio** del programa de transformación (determinación de la dirección del 2026-12-19, D-30). El programa no puede darse por concluido sin él.
+- **Estado:** PENDIENTE. No iniciado; **requiere autorización expresa** de la dirección.
+- **Fundamento:**
+  - La desactivación de la asignación automática de dominios productivos (`autoAssignCustomDomains: false`, D-29) es una **medida temporal de control** durante la transformación.
+  - No es una modificación permanente del modelo operativo.
+- **Componentes, en este orden:**
+  1. Aprobación de la versión definitiva de Academia.
+  2. Promoción deliberada del despliegue aprobado.
+  3. Verificación del funcionamiento de Academia y de su integración institucional (rewrite de `www.meriadock.org.mx/academia`).
+  4. Restitución de la asignación automática de dominios productivos mediante `autoAssignCustomDomains: true`.
+  5. Verificación de la configuración restituida.
+  6. Acta documental de cierre.
+- **Dependencias:**
+  - aprobación de la versión definitiva (fase 06 cerrada positivamente y, en su caso, las ampliaciones que la dirección autorice);
+  - acceso de quien administra el proyecto en Vercel.
+- **Verificación de la restitución.** Es necesaria porque la consulta del proyecto no expone el valor del ajuste. Se acredita:
+  - leyendo el valor persistido en el panel o en una lectura de la API que lo devuelva;
+  - y comprobando que el siguiente despliegue productivo se asigna automáticamente a los dominios.
+- **Productos:**
+  - acta de cierre con el despliegue promovido;
+  - las huellas de producción antes y después;
+  - el valor restituido y su verificación;
+  - el estado final de los dominios.
 
 ## 3. Archivos previstos por fase
 

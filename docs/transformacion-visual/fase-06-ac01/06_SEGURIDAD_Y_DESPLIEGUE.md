@@ -94,6 +94,55 @@ Todas separan «commit en `main`» de «publicación en producción». Ninguna s
 | Autorizar el push de los commits locales de esta ampliación, una vez aplicado el ajuste | Dirección |
 | Autorizar la verificación del candidato y su promoción | Dirección |
 
+### 5.1. Intervención externa del 2026-12-19: ejecutada, pendiente de acreditación
+
+**Intervención (D-29).** La dirección intervino directamente en Vercel mediante un operador externo autorizado. El operador de esta sesión no tuvo acceso ni intervino.
+
+| Dato | Valor comunicado por la dirección |
+| --- | --- |
+| Proyecto | `meriadock-academy` (`prj_K6kzmA0vPYJod7LUFVsmXC1E5Vkv`) |
+| Cambio | `autoAssignCustomDomains: false` (actualización aceptada por la API de Vercel) |
+| Despliegue productivo vigente | `dpl_Dah4B3ippuxYvKgKM182DxEifP2G` (commit `08a96b1`) |
+| Dominios | Los cinco dominios del proyecto siguen asignados; `meriadock-academy-six.vercel.app`, destino del rewrite institucional, sigue apuntando al despliegue anterior |
+| Sin intervención | Supabase, Prometeo, sitio institucional y variables de entorno |
+| Límite | La consulta posterior del proyecto **no expone** el valor de `autoAssignCustomDomains` |
+
+**Estado: ejecutada, pendiente de acreditación efectiva.** Que la API aceptara la solicitud no demuestra que el valor quedara persistido ni cuál es su alcance.
+
+**Comprobación independiente del operador** (sólo lectura, 2026-12-19, desde `www.meriadock.org.mx`):
+- la producción conserva sus tres huellas: ETag `"b7db7eb9049b1650ff479b32a19dab23"`, hoja `f685ad8b5e511efd.css` y `/academia/formacion` sin sesión → 200;
+- `origin/main` sigue en `08a96b1`.
+
+La intervención no alteró la versión servida.
+
+**Comprobación estrictamente necesaria para autorizar el push (C-RG27-01).** Una sola lectura, que hace quien ya tiene acceso al proyecto:
+- Consiste en constatar el **valor persistido** del ajuste:
+  - en el panel de Vercel, en la configuración del entorno de producción del proyecto (asignación automática de los dominios de producción), con el interruptor en «desactivado»;
+  - o en cualquier lectura de la API que devuelva el campo.
+- **Constancia:** una captura o un registro escrito de la lectura, con fecha.
+- **No se necesita** dar al operador de esta sesión acceso a Vercel, un token, hosts adicionales ni credenciales de ningún tipo.
+
+**Lo que ninguna lectura estática acredita: el alcance sobre `meriadock-academy-six.vercel.app`.**
+- El nombre del ajuste alude a dominios «personalizados» y el destino del rewrite es un dominio `.vercel.app`.
+- Esa cobertura se resuelve de una de dos maneras:
+  - **(a)** quien administra el proyecto confirma, en la descripción del ajuste del panel o en la documentación de Vercel, que también cubre los dominios `.vercel.app` del proyecto;
+  - **(b)** se comprueba en el propio push, con salvaguardas.
+- Para (b) hacen falta:
+  1. las tres huellas de producción registradas inmediatamente antes;
+  2. el operador externo disponible durante la ventana del push para ejecutar *Instant Rollback* a `dpl_Dah4B3ippuxYvKgKM182DxEifP2G`;
+  3. la comprobación de las huellas por el operador de esta sesión en cuanto Vercel informe el estado del commit.
+- Si alguna huella cambia, se pide la reversión de inmediato y se registra que la alternativa A no cubre el destino del rewrite.
+- (b) no requiere ningún acceso nuevo, pero admite una exposición breve del código nuevo si el ajuste no cubriera ese dominio. La dirección decide si la acepta o exige (a).
+
+**Procedimiento de publicación, una vez acreditada C-RG27-01 y resuelto el alcance:**
+1. Comprobar `origin/main` = `08a96b1` y registrar las tres huellas.
+2. `git push origin main`: avance rápido de los commits locales, sin force push.
+3. Esperar el estado «Vercel» del último commit publicado.
+4. Comprobar que las tres huellas no cambian.
+5. **Sin promoción** (D-28): el despliegue nuevo queda escalonado hasta autorización expresa.
+
+**Carácter temporal (D-30).** La desactivación es una medida de control durante la transformación, no un cambio permanente del modelo operativo. Su restitución (`autoAssignCustomDomains: true`) es parte del hito final obligatorio HC-01 del mapa rector y requiere autorización expresa.
+
 ---
 
 ## Parte II — SEG-01: cabeceras de seguridad

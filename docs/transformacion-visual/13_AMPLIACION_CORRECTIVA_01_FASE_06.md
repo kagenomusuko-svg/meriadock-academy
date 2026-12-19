@@ -415,3 +415,11 @@ El operador no tiene acceso al panel y no modificó nada en Vercel.
   - El operador no conoce los mecanismos de acceso a Prometeo. Sólo puede afirmar que estos commits no tocan Supabase ni la gestión de la sesión. Una comprobación de Prometeo tras la publicación correspondería a quien lo administra.
 - **D-27.** `next.config.js` ya emite la CSP sólo en modo de informe; no requiere cambios.
 
+### 12.5. Actualización posterior (2026-12-19): intervención externa en Vercel
+
+- La dirección hizo aplicar `autoAssignCustomDomains: false` al proyecto mediante un operador externo autorizado (D-29). Detalle en `fase-06-ac01/06_SEGURIDAD_Y_DESPLIEGUE.md`, §5.1.
+- **Estado: ejecutada, pendiente de acreditación efectiva**: la consulta del proyecto no expone el valor.
+- La producción conserva sus huellas.
+- **El push sigue sin ejecutarse.** Falta la comprobación C-RG27-01: lectura del valor persistido por quien ya tiene acceso, sin accesos nuevos para esta sesión. Falta también resolver el alcance sobre `meriadock-academy-six.vercel.app`.
+- La restitución del ajuste queda como hito final obligatorio HC-01 (D-30).
+
