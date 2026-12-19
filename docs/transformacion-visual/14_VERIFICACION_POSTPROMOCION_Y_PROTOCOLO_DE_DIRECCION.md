@@ -134,9 +134,9 @@ limit 10;
 | 4 | RG-24: consumo de GitHub medido | **Cumplido como se autorizó**: la apertura de la fase lo ordenó «sin credenciales de producción»; medido en simulación y optimizado en la AC01 | — (la medición con el token real es complementaria, §4.3) |
 | 5a | **Autenticación real** | **Comprobada**: acceso real de la dirección (§4.1); rechazo de credenciales inválidas, 307 en rutas protegidas y cookie arbitraria rechazada (§1, §3.1) | — |
 | 5b | **Confirmación por correo** | Exigida por la configuración (`mailer_autoconfirm: false`). La confirmación la completa íntegramente Auth (el alta no fija `emailRedirectTo` y la aplicación no canjea el enlace), así que su funcionamiento se acredita con datos agregados de producción | **Q3** (§4.4) |
-| 5c | **Recuperación de contraseña** | Solicitud aceptada; URL de retorno admitida; enlace real no válido rechazado (§4.1). **No probada con un enlace válido**: la página de restablecimiento es código de la fase 03 que entró en producción el 2026-12-19, así que el historial anterior no lo acredita | **Decisión de la dirección** (§4.5) |
+| 5c | **Recuperación de contraseña** | **Resuelta por aceptación de la dirección (D-36)**: solicitud aceptada; URL de retorno admitida; enlace real no válido rechazado (§4.1); flujo completo probado en el simulador. Limitación aceptada: el éxito con un enlace válido no se ha ejecutado contra el servicio real | — |
 | 5d | **Políticas RLS** | Denegación anónima comprobada en diez tablas (§3.1). Falta la lectura expresa de las políticas de los usuarios autenticados, incluida la actualización de `user_profiles` | **Q4** (§4.4) |
-| — | **Dictamen expreso de la dirección** | Pendiente | Tras Q3, Q4 y la decisión de §4.5 |
+| — | **Dictamen expreso de la dirección** | Pendiente | Tras Q3 y Q4 |
 
 ### 4.3. Complementarias (posteriores; no condicionan el cierre)
 
@@ -185,6 +185,8 @@ El equipo analiza el resultado y lo registra.
 
 ### 4.5. Decisión de la dirección: recuperación con enlace válido (5c)
 
+**Resuelta el 2026-12-19 (D-36): la dirección eligió la alternativa 2, resolución por aceptación.** No se crea la cuenta de verificación técnica.
+
 Es la única comprobación del criterio original que no puede hacerse por consulta ni por automatización sin un buzón. Alternativas:
 
 1. **Comprobación con buzón.** Al amparo de D-34 (punto 2), sin inscripción, porque ya no es necesaria.
@@ -197,4 +199,4 @@ Es la única comprobación del criterio original que no puede hacerse por consul
    - El mapa rector admite «resolver o comprobar expresamente».
    - **Limitación:** el éxito con un enlace válido sólo se ha ejecutado en el simulador.
 
-Con Q3 y Q4 sin incidencias y la decisión de §4.5, quedan atendidos todos los criterios originales de cierre. El dictamen corresponde exclusivamente a la dirección. La fase 07 sigue BLOQUEADA hasta ese dictamen. HC-01 sigue siendo el último hito.
+Con Q3 y Q4 sin incidencias quedan atendidos todos los criterios originales de cierre. El dictamen corresponde exclusivamente a la dirección. La fase 07 sigue BLOQUEADA hasta ese dictamen. HC-01 sigue siendo el último hito.
