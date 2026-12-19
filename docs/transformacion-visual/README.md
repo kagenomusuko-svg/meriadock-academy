@@ -14,7 +14,7 @@ Este directorio debe poder leerse sin el contexto de conversaciones previas. Es 
 | 04 | Portal académico, resumen y perfil | **CERRADA_POSITIVA** (2026-12-18); se conservan los pendientes de validación con el servicio real |
 | 05 | Formación, cursos, sesiones, recursos y evaluaciones | **CERRADA_POSITIVA** (2026-12-18, sobre `b6dc056`); RG-26 trasladado a la fase 06; se conservan los pendientes de validación con el servicio real |
 | 06 | Validación integral y control de regresiones | **CERRADA_POSITIVA** (2026-12-19, D-38; sobre `4561ec7`). Informes 12, 13 y 14 y dictamen técnico final (documento 15). Se conservan como seguimiento los pendientes complementarios del documento 15, §3 |
-| 07 | Ampliación funcional posterior | **ABIERTA** (2026-12-19, D-38) para **F07-01, biblioteca integrada y lector de publicaciones** (**APROBADA**, D-40, informe 16; pendiente de O-1 y de la promoción O-2) y **F07-02, accesos institucionales** (EN_CURSO, D-41). Las demás funcionalidades requieren autorización específica |
+| 07 | Ampliación funcional posterior | **ABIERTA** (2026-12-19, D-38) para **F07-01, biblioteca integrada y lector de publicaciones** (**APROBADA**, D-40, informe 16; pendiente de O-1 y de la promoción O-2) y **F07-02, accesos institucionales** (**EN_REVISION**, informe 17; requiere Q5). Las demás funcionalidades requieren autorización específica |
 | HC-01 | Hito final: restitución de la configuración original de Vercel (aprobación de la versión definitiva, promoción deliberada, verificación, `autoAssignCustomDomains: true`, verificación de la restitución y acta de cierre) | PENDIENTE (registrado el 2026-12-19, D-30); último hito obligatorio; requiere autorización expresa |
 
 > **El cierre de las fases de implementación no autoriza la puesta en producción.** La apertura de Academia al público requiere una decisión expresa de la dirección, posterior a la fase 06.
@@ -42,6 +42,7 @@ Autoridad de transición: **la dirección del proyecto**, mediante autorización
 15. [`14_VERIFICACION_POSTPROMOCION_Y_PROTOCOLO_DE_DIRECCION.md`](./14_VERIFICACION_POSTPROMOCION_Y_PROTOCOLO_DE_DIRECCION.md): verificación de la AC01 en producción tras su promoción, incidencia INC-01, protocolo de comprobaciones no destructivas de la dirección (servicios reales de Supabase y CV-CERT-01) y condiciones pendientes del dictamen de la fase 06.
 16. [`15_DICTAMEN_TECNICO_FASE_06_Y_PREPARACION_FASE_07.md`](./15_DICTAMEN_TECNICO_FASE_06_Y_PREPARACION_FASE_07.md) — dictamen técnico final de la fase 06 (resultados de Q3 y Q4, criterios originales de cierre, desviaciones residuales) y preparación de la apertura de la fase 07 (condiciones, procedimiento por funcionalidad, candidatas y propuesta F07-01).
 17. [`16_F07-01_BIBLIOTECA_Y_LECTOR.md`](./16_F07-01_BIBLIOTECA_Y_LECTOR.md) — F07-01: inventario de publicaciones, decisiones D-39, implementación de la Biblioteca y del lector integrado, verificación con datos simulados y reales, operaciones del operador y observaciones.
+18. [`17_F07-02_ACCESOS_A_PROGRAMAS.md`](./17_F07-02_ACCESOS_A_PROGRAMAS.md) — F07-02: inventario de `course_access_grants`, decisiones D-42, diseño sin migraciones con contrato provisional, implementación de las concesiones individuales, verificación y consulta de sólo lectura Q5.
 
 ## Reglas permanentes del proyecto
 
