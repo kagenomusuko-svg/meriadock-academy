@@ -141,3 +141,44 @@ samp {
     @apply block text-sm font-medium text-gray-700 mb-2;
   }
 }
+
+/*
+ * Biblioteca (fase 07, F07-01): capa de texto del lector de PDF. Reglas
+ * mínimas de pdf.js (web/pdf_viewer.css, `.textLayer`) para que el texto
+ * quede sobre el lienzo, transparente y seleccionable, y lo lean los
+ * lectores de pantalla.
+ */
+.lector-pdf-pagina .textLayer {
+  position: absolute;
+  text-align: initial;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  z-index: 0;
+}
+
+.lector-pdf-pagina .textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+
+.lector-pdf-pagina .textLayer > :not(.markedContent),
+.lector-pdf-pagina .textLayer .markedContent span:not(.markedContent) {
+  z-index: 1;
+}
+
+.lector-pdf-pagina .textLayer span.markedContent {
+  top: 0;
+  height: 0;
+}
+
+.lector-pdf-pagina .textLayer ::selection {
+  background: rgb(30 76 69 / 0.25);
+}

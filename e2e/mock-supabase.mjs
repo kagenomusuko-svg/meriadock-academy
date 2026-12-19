@@ -16,6 +16,7 @@ import {
   registrarRecorrido,
   tablasDeAdministracion,
 } from './mock-datos.mjs';
+import { atenderPublicaciones } from './publicaciones-simuladas.mjs';
 
 const PORT = Number(process.env.MOCK_SUPABASE_PORT || 54329);
 
@@ -295,6 +296,8 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (path === '/__salud') return send(req, res, 200, { ok: true });
+  // Fase 07, F07-01: archivos simulados de la aplicación de publicaciones.
+  if (atenderPublicaciones(req, res, path)) return;
   if (path === '/__registro') return send(req, res, 200, REGISTRO);
   // Fase 04: fallo de comunicación de Auth sólo para las solicitudes del
   // servidor de Next (sin cabecera Origin), por cuenta dinámica.

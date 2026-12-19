@@ -31,6 +31,9 @@ const appEnv = {
   NEXT_PUBLIC_SITE_URL: `http://127.0.0.1:${APP_PORT}/academia`,
   ACADEMIA_SISTEMA_VISUAL: '1',
   NEXT_TELEMETRY_DISABLED: '1',
+  // Fase 07, F07-01: catálogo y archivos simulados de publicaciones.
+  PUBLICACIONES_REPOSITORIO: 'prueba/publicaciones-ficticias',
+  PUBLICACIONES_ORIGEN: MOCK_URL,
 };
 
 const build = process.env.E2E_SKIP_BUILD ? '' : 'npx next build && ';

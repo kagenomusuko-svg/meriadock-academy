@@ -4,6 +4,7 @@ import {
   FileText,
   Home,
   KeyRound,
+  LibraryBig,
   LayoutDashboard,
   Network,
   Users,
@@ -23,6 +24,8 @@ export const PORTAL_ITEMS: NavItem[] = [
   { label: 'Resumen académico', href: '/dashboard', icon: Home },
   { label: 'Mi perfil', href: '/profile', icon: CircleUser },
   { label: 'Formación', href: '/formacion', icon: BookOpen },
+  // Fase 07, F07-01: Biblioteca (sólo con sesión, D-39).
+  { label: 'Biblioteca', href: '/biblioteca', icon: LibraryBig },
 ];
 
 /** Administración: sólo con el rol `system_admin` (antes en Sidebar). */
@@ -38,7 +41,7 @@ export const ADMIN_ITEMS: NavItem[] = [
 export const PUBLIC_ITEMS: NavItem[] = [{ label: 'Inicio', href: '/', icon: Home, exact: true }];
 
 /** Rutas que usan el marco autenticado (encabezado blanco, fondo claro). */
-const PORTAL_PREFIXES = ['/dashboard', '/profile', '/formacion', '/admin'];
+const PORTAL_PREFIXES = ['/dashboard', '/profile', '/formacion', '/biblioteca', '/admin'];
 
 export function isPortalRoute(pathname: string): boolean {
   return PORTAL_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));

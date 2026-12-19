@@ -35,7 +35,9 @@ const { crearApiSimulada } = require('./api-github-simulada.cjs');
 
 const REPOSITORIO = 'prueba/contenido-ficticio';
 const RAIZ = path.join(__dirname, 'contenido-simulado');
-const RAICES = { [REPOSITORIO]: RAIZ };
+// Fase 07, F07-01: catálogo de prueba del repositorio de publicaciones.
+const PUBLICACIONES = 'prueba/publicaciones-ficticias';
+const RAICES = { [REPOSITORIO]: RAIZ, [PUBLICACIONES]: path.join(__dirname, 'publicaciones-simuladas') };
 if (process.env.GITHUB_SIMULADO_DIPLOMADOS) {
   RAICES['kagenomusuko-svg/diplomados'] = path.resolve(process.env.GITHUB_SIMULADO_DIPLOMADOS);
 }

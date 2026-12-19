@@ -1,0 +1,52 @@
+[
+  {
+    "id": "contrato-fiscal-kratos",
+    "slug": "contrato-fiscal/kratos",
+    "title": "El Contrato Fiscal",
+    "subtitle": "Kratos",
+    "volume": "Tratado ontológico",
+    "author": "Autoría de prueba",
+    "year": 2026,
+    "doi": "10.0000/prueba.0001",
+    "description": "Obra de prueba con lectura disponible (F07-01). Datos ficticios salvo el identificador, que corresponde a una ubicación servida real.",
+    "cover": "contrato-fiscal/kratos/Portada.png",
+    "pdf": "public/libros/contrato-fiscal-kratos/El Contrato Fiscal - Kratos.pdf",
+    "format": "PDF",
+    "sortOrder": 250
+  },
+  {
+    "id": "reivindicacion-ontologica-del-ego-caos",
+    "slug": "caos",
+    "title": "Caos",
+    "subtitle": "Obra de prueba sin DOI",
+    "volume": "Libro independiente",
+    "author": "Autoría de prueba",
+    "year": 2025,
+    "description": "Segunda obra de prueba con lectura disponible.",
+    "format": "PDF",
+    "sortOrder": 200
+  },
+  {
+    "id": "afrodita-areia-vol-i-sobre-la-pasion",
+    "slug": "afrodita-areia/vol-i",
+    "title": "Afrodita Areia",
+    "subtitle": "Obra de prueba con PDF que falla",
+    "volume": "Volumen I",
+    "author": "Autoría de prueba",
+    "year": 2026,
+    "doi": "no-es-un-doi",
+    "description": "El simulador responde 500 a su PDF: el lector debe informar el fallo con reintento y descarga.",
+    "format": "PDF",
+    "sortOrder": 100
+  },
+  {
+    "id": "obra-de-prueba-sin-ubicacion",
+    "title": "Obra de prueba sin ubicación",
+    "author": "Autoría de prueba",
+    "year": 2024,
+    "sortOrder": 50
+  },
+  { "id": "Entrada No Válida", "title": "Identificador no válido: se descarta" },
+  { "id": "entrada-sin-titulo" },
+  { "id": "contrato-fiscal-kratos", "title": "Repetida: se descarta" }
+]

@@ -44,7 +44,8 @@ test.describe('Marco autenticado (R-02, R-03; D-02, D-07)', () => {
     await expect(cajon).toBeVisible();
 
     const nav = cajon.getByRole('navigation', { name: 'Navegación principal' });
-    await expect(nav.getByRole('link')).toHaveText(['Resumen académico', 'Mi perfil', 'Formación']);
+    // Fase 07, F07-01: entrada «Biblioteca» (sólo con sesión, D-39).
+    await expect(nav.getByRole('link')).toHaveText(['Resumen académico', 'Mi perfil', 'Formación', 'Biblioteca']);
     const activa = nav.getByRole('link', { name: 'Resumen académico' });
     await expect(activa).toHaveAttribute('aria-current', 'page');
     expect(await activa.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(30, 76, 69)');
