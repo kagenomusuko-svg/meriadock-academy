@@ -133,10 +133,10 @@ limit 10;
 | 3 | RG-26 resuelto o caracterizado | **Resuelto** y confirmado en producción | — |
 | 4 | RG-24: consumo de GitHub medido | **Cumplido como se autorizó**: la apertura de la fase lo ordenó «sin credenciales de producción»; medido en simulación y optimizado en la AC01 | — (la medición con el token real es complementaria, §4.3) |
 | 5a | **Autenticación real** | **Comprobada**: acceso real de la dirección (§4.1); rechazo de credenciales inválidas, 307 en rutas protegidas y cookie arbitraria rechazada (§1, §3.1) | — |
-| 5b | **Confirmación por correo** | Exigida por la configuración (`mailer_autoconfirm: false`). La confirmación la completa íntegramente Auth (el alta no fija `emailRedirectTo` y la aplicación no canjea el enlace), así que su funcionamiento se acredita con datos agregados de producción | **Q3** (§4.4) |
+| 5b | **Confirmación por correo** | **Comprobada (D-37)**: confirmación exigida y 3 de 3 cuentas confirmadas (Q3). Alcance: cuentas confirmadas, no una prueba nueva de entrega de correo (documento 15, §1.1) | — |
 | 5c | **Recuperación de contraseña** | **Resuelta por aceptación de la dirección (D-36)**: solicitud aceptada; URL de retorno admitida; enlace real no válido rechazado (§4.1); flujo completo probado en el simulador. Limitación aceptada: el éxito con un enlace válido no se ha ejecutado contra el servicio real | — |
-| 5d | **Políticas RLS** | Denegación anónima comprobada en diez tablas (§3.1). Falta la lectura expresa de las políticas de los usuarios autenticados, incluida la actualización de `user_profiles` | **Q4** (§4.4) |
-| — | **Dictamen expreso de la dirección** | Pendiente | Tras Q3 y Q4 |
+| 5d | **Políticas RLS** | **Comprobadas (D-37)**: denegación anónima en diez tablas; RLS activa en las 27 tablas públicas y políticas de `authenticated` limitadas por `auth.uid()`, `is_user_active()` y `has_permission()` (Q4). Alcance: inspección de políticas (documento 15, §1.2) | — |
+| — | **Dictamen expreso de la dirección** | Pendiente | Dictamen técnico final en `15_DICTAMEN_TECNICO_FASE_06_Y_PREPARACION_FASE_07.md` |
 
 ### 4.3. Complementarias (posteriores; no condicionan el cierre)
 
