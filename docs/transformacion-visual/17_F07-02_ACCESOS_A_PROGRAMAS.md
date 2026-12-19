@@ -107,7 +107,7 @@ Sobre `299d344`, en los once proyectos: **3652 pruebas, 2534 aprobadas, 1 fallid
 - La única fallida es una prueba existente de la fase 06 (`ac06-redirecciones`, sesión vencida e inválida, WebKit 390): la cookie de sesión todavía no estaba disponible bajo carga. Aislada, **5 de 5 aprobadas**. No interviene en F07-02 y no se modificó.
 - Una ejecución anterior se interrumpió por un reinicio del contenedor a mitad de la batería (1630 de 3652, sin fallos hasta ese punto); se repitió completa.
 
-### 5.4. Capturas
+### 5.3. Capturas
 
 En `capturas-f07-02/`, con datos simulados, a 390 y 1440 px:
 - formulario con la persona y el programa elegidos;
@@ -119,7 +119,7 @@ En `capturas-f07-02/`, con datos simulados, a 390 y 1440 px:
 
 Sin datos personales ni gráficos de terceros (D-03).
 
-### 5.3. Lo que no se ha comprobado
+### 5.4. Lo que no se ha comprobado
 
 Las políticas reales de `course_access_grants`. Sólo Q5 las muestra; hasta entonces la funcionalidad está probada contra el contrato provisional del simulador.
 
