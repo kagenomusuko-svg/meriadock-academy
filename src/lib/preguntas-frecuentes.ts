@@ -32,7 +32,7 @@ export interface Grupo {
   preguntas: Pregunta[];
 }
 
-const correo: Enlace = { texto: `Escribir a ${CORREO_CONTACTO}`, href: `mailto:${CORREO_CONTACTO}`, externo: true };
+const correo: Enlace = { texto: 'Escribir por correo', href: `mailto:${CORREO_CONTACTO}`, externo: true };
 
 export const PREGUNTAS_FRECUENTES: Grupo[] = [
   {

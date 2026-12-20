@@ -3,7 +3,7 @@
 - **Fecha:** 2026-12-20.
 - **Estado:** **EN_REVISION**. Entrega del equipo, pendiente de dictamen de la dirección. El dictamen incluye la revisión de la redacción de las 13 respuestas (D-44).
 - **Autorización:** D-44 (apertura de F07-03, contenido como borrador verificable, página pública).
-- **Commits:** `6c950b0` (implementación) y el commit documental de esta entrega, en `main`. **No está en producción**: sin promoción deliberada, el despliegue queda sin asignar.
+- **Commits:** `6c950b0` (implementación), `574e6cc` (documentación), y la corrección de la acción de correo con el cierre de este informe, en `main`. **No está en producción**: sin promoción deliberada, el despliegue queda sin asignar.
 - **Restricciones cumplidas:**
   - sin cambios en Supabase, sin consultas nuevas y sin escrituras;
   - sin credenciales, permisos, roles ni políticas nuevos;
@@ -84,7 +84,9 @@ La página usa el marco público y los componentes del sistema visual (fondo de 
 - pie: el enlace lleva a la página desde otra ruta pública;
 - sin JavaScript: las preguntas se abren igualmente.
 
-**Defecto hallado y corregido durante la prueba.** Los enlaces dentro del texto de las respuestas medían menos de 44 px en móvil (protocolo §6, sin excepción para enlaces en línea). Las respuestas pasaron a ser párrafos sin enlaces, y las acciones van en una lista de enlaces de tamaño completo debajo de cada respuesta.
+**Defectos hallados y corregidos:**
+- durante la prueba: los enlaces dentro del texto de las respuestas medían menos de 44 px en móvil (protocolo §6, sin excepción para enlaces en línea). Las respuestas pasaron a ser párrafos sin enlaces, y las acciones van en una lista de enlaces de tamaño completo debajo de cada respuesta;
+- en las capturas: a 390 px, la acción «Escribir a contacto@meriadock.org.mx» partía la dirección en dos líneas. Pasó a «Escribir por correo»; la dirección sigue escrita en la respuesta.
 
 **Resultados:**
 - F07-03 y marco público: **121/121**.
@@ -92,11 +94,19 @@ La página usa el marco público y los componentes del sistema visual (fondo de 
 
 ### 5.2. Regresión completa
 
-En curso sobre `6c950b0`; el resultado se incorporará a este apartado.
+Sobre `6c950b0`, en los once proyectos: **3707 pruebas, 2589 aprobadas, 1 fallida, 1117 omitidas** (omisiones justificadas por proyecto, como en las entregas anteriores; 32,2 min).
+- La única fallida es una prueba existente de la fase 05 (`fase05-formacion`, acceso restringido, WebKit 768): `page.goto` terminó con un error interno de WebKit antes de cargar la página. Aislada, **5 de 5 aprobadas**. No interviene en F07-03 y no se modificó.
+- Tras la regresión sólo cambió la etiqueta de un enlace (§5.1, segundo defecto). Se repitieron F07-03 y el marco público: **121/121**.
 
 ### 5.3. Capturas
 
-Se generarán tras la regresión, en `capturas-f07-03/`, a 390 y 1440 px, sin datos personales ni gráficos de terceros (D-03).
+En `capturas-f07-03/`, a 390 y 1440 px:
+- página con las preguntas cerradas;
+- una respuesta abierta con su acción;
+- todas las respuestas abiertas;
+- enlace del pie.
+
+Sin datos personales ni gráficos de terceros (D-03).
 
 ### 5.4. Lo que no se ha comprobado
 

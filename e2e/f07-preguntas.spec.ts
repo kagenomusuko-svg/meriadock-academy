@@ -85,7 +85,7 @@ test.describe('F07-03 · página pública', () => {
     const cerradas = page.locator('main details:not([open]) > summary');
     while ((await cerradas.count()) > 0) await cerradas.first().click();
     await expect(page.locator('main details[open]')).toHaveCount(TODAS.length);
-    const correo = page.locator('details#otra-consulta').getByRole('link', { name: 'Escribir a contacto@meriadock.org.mx' });
+    const correo = page.locator('details#otra-consulta').getByRole('link', { name: 'Escribir por correo' });
     await expect(correo).toHaveAttribute('href', 'mailto:contacto@meriadock.org.mx');
     const externo = page.locator('main').getByRole('link', { name: /^Queremos escucharte/ });
     await expect(externo).toHaveAttribute('href', 'https://www.meriadock.org.mx/queremos-escucharte');
