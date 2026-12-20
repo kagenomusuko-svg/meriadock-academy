@@ -197,7 +197,7 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
   - Componente 1: versión definitiva `e7e5c60` aprobada, pendiente de resolver O-1.
   - Componente 2: acreditado por D-50.
   - Componente 3: **cumplido** (equipo y operador; cinco alias conciliados).
-  - O-1: causa confirmada, un 404 de GitHub porque el token de contenidos no alcanza `publicaciones`; la ruta y la referencia son correctas. La intervención propuesta es añadir `publicaciones` al token existente, con Contents: Read-only. Pendiente de autorización (documento 21, §7.4).
+  - O-1: causa confirmada, un 404 de GitHub porque el token de contenidos no alcanza `publicaciones`; la ruta y la referencia son correctas. La intervención propuesta es añadir `publicaciones` al token existente, con Contents: Read-only. La ampliación está autorizada por D-53 y pendiente de que la ejecute el operador (documento 21, §7.5).
   - Componentes 4 a 6: pendientes. El 4 requiere autorización expresa.
 - **Fundamento:**
   - La desactivación de la asignación automática de dominios productivos (`autoAssignCustomDomains: false`, D-29) es una **medida temporal de control** durante la transformación.

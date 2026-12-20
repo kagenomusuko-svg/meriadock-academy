@@ -64,7 +64,7 @@ La dirección aprobó las propuestas A a D (§2). La fase 07 queda CERRADA_POSIT
 
 | Componente | Estado |
 | --- | --- |
-| 1. Versión definitiva | `e7e5c60` aprobada. Se da por cumplido al resolver O-1 (decisión C); O-1 abierta: causa confirmada e intervención preparada para autorización (documento 21, §7.4) |
+| 1. Versión definitiva | `e7e5c60` aprobada. Se da por cumplido al resolver O-1 (decisión C); O-1 abierta: causa confirmada; la intervención está autorizada (D-53) y pendiente de ejecución (documento 21, §7.5) |
 | 2. Promoción deliberada | **Acreditado** por D-50 |
 | 3. Verificación de Academia e integración | **Cumplido** (§6.2 y §6.4) |
 | 4. Restitución | Pendiente; requiere autorización expresa |

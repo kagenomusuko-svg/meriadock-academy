@@ -225,3 +225,12 @@ Efecto: inmediato, en la siguiente visita a la Biblioteca. Desde entonces el cat
 
 **Reversión.** Quitar `publicaciones` de la lista de repositorios del token. La Biblioteca vuelve al estado actual, controlado y sin efecto en el resto.
 
+### 7.5. Autorización de la intervención (D-53, 2026-12-20)
+
+La dirección autoriza la intervención propuesta en §7.4, y sólo esa: añadir `kagenomusuko-svg/publicaciones` al token existente, con *Contents: Read-only*. La ejecuta el operador externo y comunica:
+1. el tipo de token observado en el primer paso;
+2. la lista de repositorios y de permisos antes y después del cambio. Basta con los nombres, nunca con el valor del token;
+3. la hora del cambio en UTC.
+
+Si el token es clásico, el operador se detiene sin modificar nada y lo comunica, porque la alternativa no está autorizada. Tras el cambio se hace la comprobación posterior de §7.4. Resultado: pendiente.
+
