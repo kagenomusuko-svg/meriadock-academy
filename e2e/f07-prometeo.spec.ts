@@ -30,6 +30,9 @@ async function objetivosPequenos(page: Page, ambito: string) {
 }
 
 async function revisar(page: Page, ambito = 'main') {
+  // Tras guardar, el botón vuelve de `disabled:opacity-60` con una transición:
+  // axe mediría el color intermedio (WebKit, 3,71:1). Se mide en reposo.
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
   expect(await new AxeBuilder({ page }).withTags(ETIQUETAS).analyze().then((r) => r.violations.map((v) => v.id))).toEqual([]);
   await expectNoHorizontalOverflow(page);
   expect(await objetivosPequenos(page, ambito)).toEqual([]);
