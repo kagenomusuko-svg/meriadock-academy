@@ -3,7 +3,7 @@
 - **Fecha:** 2026-12-20.
 - **Estado:** **EN_REVISION**. Pendiente del dictamen de la dirección.
 - **Autorización:** instrucción de la dirección del 2026-12-20 («Abrir F07-05») y D-47 (alcance y presentación sin acceso).
-- **Commits:** `3cb2006` (implementación) y la documentación, por separado, en `main`. **No está en producción**: sin promoción deliberada, el despliegue queda sin asignar.
+- **Commits:** `3cb2006` (implementación), `39b110b` (documentación) y el ajuste de la prueba con el cierre de la regresión, en `main`. **No está en producción**: sin promoción deliberada, el despliegue queda sin asignar.
 - **Condición previa a la promoción:** la consulta de sólo lectura **Q7** (§6) y, si su resultado lo exige, el ajuste del contrato en `src/lib/prometeo/contrato.ts`.
 - **Restricciones cumplidas:**
   - sin migraciones ni cambios en Supabase; ningún registro real escrito;
@@ -76,7 +76,14 @@
 
 ### 5.2. Regresión completa
 
-Pendiente de concluir al redactar este informe; su resultado se añade aquí.
+Sobre `3cb2006`, en los once proyectos: **3839 pruebas, 2721 aprobadas, 1 fallida, 1117 omitidas** (omisiones justificadas por proyecto, como en las entregas anteriores; 36,1 min).
+
+**La fallida y su corrección (sólo en la prueba).** `f07-prometeo`, recorrido de habilitación, en `webkit-ipad-1024`: axe informó `color-contrast` en «Habilitar Prometeo» (blanco sobre `#738986`, 3,71:1). Al guardar, el botón se desactiva (`disabled:opacity-60`) y vuelve a la opacidad completa con una transición; axe medía el color intermedio. En reposo, el botón es blanco sobre `verde-900`, como los demás botones principales. Reproducido 6 veces de 8 en ese proyecto. La comprobación espera ahora a que terminen las transiciones en curso antes de medir. Después:
+- habilitación repetida 12 veces en `webkit-ipad-1024`: sin ningún `color-contrast`. Una repetición falló al navegar, con «WebKit encountered an internal error», el fallo intermitente de WebKit ya registrado (RG-26), ajeno a la pantalla;
+- habilitación repetida 6 veces en cada proyecto WebKit: **18/18**;
+- F07-05 en los once proyectos: **77/77**.
+
+La interfaz no cambió.
 
 ### 5.3. Capturas
 
