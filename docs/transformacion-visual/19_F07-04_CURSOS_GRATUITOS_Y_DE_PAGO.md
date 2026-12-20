@@ -3,7 +3,7 @@
 - **Fecha:** 2026-12-20.
 - **Estado:** **EN_REVISION**. Entrega del equipo, pendiente de dictamen de la dirección.
 - **Autorización:** instrucción de la dirección del 2026-12-20 (siguiente incremento en el orden del documento 15, §4.4) y D-45 (alcance, inscripción y costo).
-- **Commits:** `0d48903` (implementación) y el commit documental de esta entrega, en `main`. **No está en producción**: sin promoción deliberada, el despliegue queda sin asignar.
+- **Commits:** `0d48903` (implementación), `26a8b7b` (documentación) y el cierre de la regresión en este informe, en `main`. **No está en producción**: sin promoción deliberada, el despliegue queda sin asignar.
 - **Condición previa a la promoción:** la consulta de sólo lectura **Q6** (§6) y, si su resultado lo exige, el ajuste de la unidad del importe en una sola constante.
 - **Dependencia:** el acceso a un programa con costo se abre con una concesión de **F07-02**. F07-04 se promueve con F07-02 o después.
 - **Restricciones cumplidas:**
@@ -85,7 +85,7 @@
 
 ### 5.2. Regresión completa
 
-En curso sobre `0d48903`; el resultado se incorporará a este apartado.
+Sobre `0d48903`, en los once proyectos: **3762 pruebas, 2645 aprobadas, 0 fallidas, 1117 omitidas** (omisiones justificadas por proyecto, como en las entregas anteriores; 32,2 min).
 
 ### 5.3. Capturas
 
