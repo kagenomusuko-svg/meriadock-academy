@@ -83,3 +83,24 @@ El operador ejecutó la consulta sobre el proyecto de producción: 14 apartados,
 **Observación.** Las dos administraciones buscan a las personas en `users`, con las políticas vigentes, como `/admin/users` desde la fase 04. Una cuenta con el permiso de la función pero sin lectura de `users` vería la lista y no podría buscar. Q5–Q7 no lo cubren, y no impide la promoción.
 
 **Determinación:** con el ajuste de F07-02, los cinco incrementos son compatibles con las estructuras existentes. No hace falta ninguna modificación de Supabase, políticas, permisos, credenciales ni Prometeo.
+
+## 6. Promoción conjunta preparada (D-49)
+
+| Elemento | Valor |
+| --- | --- |
+| Commit que se promueve | `e7e5c60` (aplicación idéntica a `7fa7e32`, el commit de la regresión; lo posterior es sólo documentación) |
+| Despliegue | `meriadock-academy-p71ky74dz-hilario-olveras-projects.vercel.app` (despliegue de GitHub `8701801741`, Production, «Deployment has completed») |
+| Contenido | F07-01 a F07-05, el ajuste de Q5 y la corrección de INC-01 (`f99ee24`) |
+| Producción antes de promover | La versión de D-33 (`4561ec7`; `dpl_4iK8113W9fBN8Ufx3e1SA9EsAdHg`, según el informe 14). Comprobación: 5/10, como en la línea base |
+
+**Operación del operador:**
+1. En el proyecto de Vercel de Academia, confirmar que los dominios productivos apuntan aún al despliegue vigente y anotar su identificador. Es el destino de una eventual reversión.
+2. Promover a producción el despliegue indicado arriba, el de `e7e5c60`. Sólo esa acción. Sin cambios de variables, dominios ni `autoAssignCustomDomains` (sigue en `false` hasta HC-01).
+3. Comunicar la hora y el identificador `dpl_…` promovido.
+
+**Después, el equipo:**
+1. Ejecuta `node scripts/comprobacion-produccion-f07.mjs`, que debe dar 10/10.
+2. Hace O-1: el acceso efectivo del token de contenidos a `publicaciones`.
+3. Registra el resultado.
+
+Si alguna comprobación falla de un modo que afecte al servicio, se propone la reversión al despliegue anotado en el paso 1. HC-01 sigue siendo el último hito.
