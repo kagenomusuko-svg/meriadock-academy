@@ -1,7 +1,7 @@
 # Fase 07 — F07-03: preguntas frecuentes (FD-11)
 
 - **Fecha:** 2026-12-20.
-- **Estado:** **EN_REVISION**. Entrega del equipo, pendiente de dictamen de la dirección. El dictamen incluye la revisión de la redacción de las 13 respuestas (D-44).
+- **Estado:** **APROBADA** (D-46, 2026-12-20), incluida la redacción de las respuestas. Pendiente de la promoción, con F07-01 y F07-02 o después.
 - **Autorización:** D-44 (apertura de F07-03, contenido como borrador verificable, página pública).
 - **Commits:** `6c950b0` (implementación), `574e6cc` (documentación), y la corrección de la acción de correo con el cierre de este informe, en `main`. **No está en producción**: sin promoción deliberada, el despliegue queda sin asignar.
 - **Restricciones cumplidas:**

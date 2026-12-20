@@ -1,7 +1,7 @@
 # Fase 07 — F07-04: cursos gratuitos y de pago (sin cobro en línea)
 
 - **Fecha:** 2026-12-20.
-- **Estado:** **EN_REVISION**. Entrega del equipo, pendiente de dictamen de la dirección.
+- **Estado:** **APROBADA** (D-46, 2026-12-20). Pendientes Q6, el ajuste de la unidad si procede y la promoción, con F07-02 o después.
 - **Autorización:** instrucción de la dirección del 2026-12-20 (siguiente incremento en el orden del documento 15, §4.4) y D-45 (alcance, inscripción y costo).
 - **Commits:** `0d48903` (implementación), `26a8b7b` (documentación) y el cierre de la regresión en este informe, en `main`. **No está en producción**: sin promoción deliberada, el despliegue queda sin asignar.
 - **Condición previa a la promoción:** la consulta de sólo lectura **Q6** (§6) y, si su resultado lo exige, el ajuste de la unidad del importe en una sola constante.
