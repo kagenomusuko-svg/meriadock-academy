@@ -55,3 +55,33 @@ Tomada el 2026-12-20 a las 09:39 UTC, a través de `www.meriadock.org.mx/academi
 4. Componente 4: el operador restituye el ajuste. Autorización expresa.
 5. Componente 5: lectura del valor por el operador; push del borrador del acta y cambio de `buildId`.
 6. Componente 6: acta definitiva y dictamen de cierre.
+
+## 6. Ejecución
+
+### 6.1. Decisiones (D-51, 2026-12-20)
+
+La dirección aprobó las propuestas A a D (§2). La fase 07 queda CERRADA_POSITIVA.
+
+| Componente | Estado |
+| --- | --- |
+| 1. Versión definitiva | `e7e5c60` aprobada. Se da por cumplido al resolver O-1 (decisión C) |
+| 2. Promoción deliberada | **Acreditado** por D-50 |
+| 3. Verificación de Academia e integración | **Parte del equipo hecha** (§6.2). Pendiente la lista de dominios del operador |
+| 4. Restitución | Pendiente; requiere autorización expresa |
+| 5. Verificación de la restitución | Pendiente |
+| 6. Acta de cierre | Pendiente |
+
+### 6.2. Componente 3: verificación del equipo (2026-12-20, 09:41 UTC)
+
+A través del rewrite `www.meriadock.org.mx/academia`, anónima y sólo con lectura:
+- **Comprobación funcional:** `scripts/comprobacion-produccion-f07.mjs`, **10/10**.
+- **Huella:** `buildId` `REgulPFB8LcFfSopuave2`, la misma de §4; hoja de estilos `d84ecae04256c22d.css`. El push del documento 22 (`ad9bab8`) no la cambió, lo que confirma que la asignación automática sigue desactivada.
+- **Integración institucional:**
+  - `/academia` responde 200;
+  - la portada del sitio (`/home`) enlaza con `/academia`;
+  - los enlaces de Academia al sitio responden 200: portada, aviso de privacidad, transparencia, «Queremos escucharte» y sello.
+
+### 6.3. Pendiente del operador (sólo lectura)
+
+1. **O-1:** confirmar si el token configurado como `GITHUB_CONTENT_TOKEN` en Vercel tiene lectura de contenidos sobre `kagenomusuko-svg/publicaciones` (documento 21, §7.2). La alternativa es abrir la Biblioteca con una cuenta real.
+2. **Componente 3:** lista completa de los dominios asignados al proyecto y el despliegue al que apunta cada uno.

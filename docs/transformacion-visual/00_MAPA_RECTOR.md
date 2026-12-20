@@ -174,7 +174,7 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 
 ### Fase 07 — Ampliación funcional posterior
 
-- **Estado:** **ABIERTA** (2026-12-19, D-38) con F07-01 (D-38), F07-02 (D-41), F07-03 (D-44), F07-04 (D-45) y F07-05 (D-47) autorizadas. Las demás funcionalidades siguen requiriendo autorización específica.
+- **Estado:** **CERRADA_POSITIVA** (2026-12-20, D-51, decisión B), con F07-01 a F07-05 en producción (D-50). Abierta el 2026-12-19 (D-38). Las candidatas no abiertas salen del programa de transformación.
 - **F07-01:** **APROBADA** (2026-12-19, D-40; informe `16_F07-01_BIBLIOTECA_Y_LECTOR.md`). Decisiones D-39: sólo con sesión y lector integrado. En `main`, sin promover; pendientes, sin bloquear el desarrollo (D-41), la comprobación O-1 del token de contenidos (RG-32), la promoción O-2 (autorizada antes de O-1) y la comprobación funcional en producción. Alcance: catálogo, ficha y lectura del PDF definitivo a partir de `catalogo.json` de `kagenomusuko-svg/publicaciones`, en sólo lectura. Sin migraciones ni infraestructura nueva, y sin cambios en `publicaciones` ni en el sitio institucional. Fuera de alcance: progreso de lectura, marcadores y préstamos.
 - **F07-02:** **APROBADA** (2026-12-19, D-43; informe `17_F07-02_ACCESOS_A_PROGRAMAS.md`). Accesos institucionales, primer incremento (D-41, D-42): concesiones individuales por persona y programa sobre `course_access_grants`, sin migraciones. En `main`, sin promover; pendientes la consulta de sólo lectura Q5 (RG-33), el ajuste del contrato si procede, la promoción y la comprobación en producción.
 - **F07-03:** **APROBADA** (2026-12-20, D-46; informe `18_F07-03_PREGUNTAS_FRECUENTES.md`). Preguntas frecuentes (FD-11), página pública con contenido verificable (D-44). En `main`, sin promover. Dos respuestas dependen de F07-01 y F07-02: se promueve con ellos o después.
@@ -182,14 +182,18 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 - **F07-05:** **APROBADA** (2026-12-20, D-48; informe `20_F07-05_PROMETEO_ACADEMICO.md`). Prometeo académico, acceso y administración (D-47): el resumen muestra el acceso propio y enlaza con la isla `/tecnologia/Prometeo`, que ya ejecuta el motor del lado servidor; `/admin/prometeo` habilita y retira el acceso sobre `prometeo_access`. Sin migraciones ni cambios en Prometeo. En `main`, sin promover; pendientes la consulta de sólo lectura Q7 (RG-35), el ajuste del contrato si procede, la promoción y la comprobación en producción.
 - **Consultas y promoción (2026-12-20):** Q5 a Q7 reunidas en una sola consulta de sólo lectura y secuencia de promoción en `21_F07_CONSULTAS_Q5-Q7_Y_PROMOCION.md`. `main` contiene los cinco incrementos: promoción conjunta **autorizada por D-49** tras examinar Q5–Q7 y resolver las incidencias; O-1 después de la promoción. Q5–Q7 recibidos y cotejados (documento 21, §5): F07-02 ajustado (`7fa7e32`), regresión completa sin fallos, los cinco incrementos compatibles. Promoción conjunta **ejecutada** el 2026-12-20 a las 09:12:24 UTC (D-50; `dpl_Fgyko3USQ4ZFkDWEdGrwBSDdGyte`, de `e7e5c60`): F07-01 a F07-05 **en producción**. Comprobación posterior 10/10, sin regresiones (documento 21, §7). Pendiente O-1 (§7.2). HC-01 sigue siendo el último hito.
 - **Condiciones vigentes:** las del documento 15, §4.2.
-- **Horizonte registrado (no autorizado):** biblioteca integrada; lectores de libros y publicaciones; cursos gratuitos y de pago; accesos institucionales; laboratorios de simulación; Prometeo académico con ejecución protegida del lado servidor (sin descarga del motor ni ejecución fuera de la infraestructura autorizada); proyectos de investigación individuales y colectivos; herramientas profesionales sujetas a autorización y licencia; diferencias funcionales identificadas en la fase 01.
+- **Horizonte registrado (no autorizado; fuera del programa desde D-51):** biblioteca integrada; lectores de libros y publicaciones; cursos gratuitos y de pago; accesos institucionales; laboratorios de simulación; Prometeo académico con ejecución protegida del lado servidor (sin descarga del motor ni ejecución fuera de la infraestructura autorizada); proyectos de investigación individuales y colectivos; herramientas profesionales sujetas a autorización y licencia; diferencias funcionales identificadas en la fase 01.
 - **Regla:** cada funcionalidad exigirá su propio inventario, diseño de datos, autorización de migraciones y protocolo de validación.
 - **Preparación (2026-12-19):** procedimiento por funcionalidad, candidatas y propuesta de primera funcionalidad (F07-01, biblioteca integrada y lector de publicaciones, sin migraciones) en `15_DICTAMEN_TECNICO_FASE_06_Y_PREPARACION_FASE_07.md`, §4. Sin autorización todavía.
 
 ### Hito final HC-01 — Restitución de la configuración original de Vercel
 
 - **Naturaleza:** **último hito obligatorio** del programa de transformación (determinación de la dirección del 2026-12-19, D-30). El programa no puede darse por concluido sin él.
-- **Estado:** PENDIENTE; **preparado** el 2026-12-20 en `22_HC-01_PREPARACION.md` (decisiones A a D de la dirección, acreditación de cada componente y huella previa). Ningún componente ejecutado; **requiere autorización expresa** de la dirección.
+- **Estado:** **EN_CURSO** (2026-12-20). Preparado en `22_HC-01_PREPARACION.md`; decisiones A a D aprobadas (D-51).
+  - Componente 1: versión definitiva `e7e5c60` aprobada, pendiente de resolver O-1.
+  - Componente 2: acreditado por D-50.
+  - Componente 3: verificación del equipo hecha; pendiente la lista de dominios del operador.
+  - Componentes 4 a 6: pendientes. El 4 requiere autorización expresa.
 - **Fundamento:**
   - La desactivación de la asignación automática de dominios productivos (`autoAssignCustomDomains: false`, D-29) es una **medida temporal de control** durante la transformación.
   - No es una modificación permanente del modelo operativo.
