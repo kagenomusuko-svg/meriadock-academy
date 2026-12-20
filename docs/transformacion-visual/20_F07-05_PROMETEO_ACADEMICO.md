@@ -1,7 +1,7 @@
 # Fase 07 — F07-05: Prometeo académico (acceso y administración)
 
 - **Fecha:** 2026-12-20.
-- **Estado:** **APROBADA** (D-48, 2026-12-20). Pendientes Q7, el ajuste del contrato si procede, la promoción y la comprobación en producción.
+- **Estado:** **APROBADA** (D-48, 2026-12-20). Q7 recibido el 2026-12-20: confirma el contrato, sin ajuste (documento 21, §5). Pendientes la promoción conjunta (D-49) y la comprobación en producción.
 - **Autorización:** instrucción de la dirección del 2026-12-20 («Abrir F07-05») y D-47 (alcance y presentación sin acceso).
 - **Commits:** `3cb2006` (implementación), `39b110b` (documentación) `1aa5e03` (ajuste de la prueba) y `d14508d` (cierre de la regresión), en `main`. **No está en producción**: sin promoción deliberada, el despliegue queda sin asignar.
 - **Condición previa a la promoción:** la consulta de sólo lectura **Q7** (§6) y, si su resultado lo exige, el ajuste del contrato en `src/lib/prometeo/contrato.ts`.

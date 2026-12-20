@@ -52,3 +52,30 @@ Cualquier ajuste se valida con las especificaciones del incremento y la regresi�
 | Producción, línea base antes de promover (2026-12-20) | **5/10**: las cinco comprobaciones nuevas responden 404, como corresponde a la versión vigente; las cinco sin cambio, conformes |
 
 Tras la promoción se espera 10/10.
+
+## 5. Resultados de Q5 a Q7 y cotejo (2026-12-20)
+
+El operador ejecutó la consulta sobre el proyecto de producción: 14 apartados, sin errores y sin modificaciones.
+
+| Apartado | Resultado | Cotejo con §2 |
+| --- | --- | --- |
+| Q5.1–Q5.2 | `status`: `active`, `suspended`, `revoked`, `expired` (por omisión `active`). `source_type` **obligatorio y sin valor por omisión**: `free`, `payment`, `admin`, `institutional`. Unicidad `(user_id, course_id, source_type, source_reference)` con `NULLS NOT DISTINCT` | **Incompatible:** la inserción no enviaba `source_type` y habría fallado |
+| Q5.3, Q5.5 | Escritura y lectura completa con **`formation.manage_access`**; lectura propia con la cuenta activa. Existen `formation.manage_access` y `prometeo.access.manage`; no existe `courses.access.manage` | **Incompatible:** la administración exigía `courses.access.manage` y nadie habría podido abrirla |
+| Q5.4 | `has_course_access`: concesión `active` sin vencer, de cualquier origen. `start_course` crea concesiones `free` para los programas gratuitos y exige concesión efectiva para `paid` y `restricted` | Compatible. Revocar una concesión `free` bloquearía el programa gratuito: la administración no debe tocarlas |
+| Q6.1–Q6.3 | `price_amount numeric(10,2)`, `currency text`, sin comentarios | Compatible: importe en unidades con dos decimales. Sin ajuste |
+| Q6.4 | 3 programas `free` publicados; ningún programa con costo ni restringido | Compatible. En producción, el catálogo mostrará «Gratuito», y la administración de F07-02, «No hay programas que requieran autorización» |
+| Q7.1–Q7.4 | Clave primaria `user_id`; `enabled` (por omisión `true`) y `granted_at` (por omisión `now()`); `granted_by` con clave foránea a `users`; **sin disparadores**; escritura con `prometeo.access.manage`, lectura propia o con el permiso | Compatible. Sin ajuste |
+| Q7.5 | 2 accesos habilitados | Informativo. La administración de F07-05 los mostrará sin modificarlos |
+
+**Ajuste de F07-02 (`7fa7e32`), sin cambios en Supabase:**
+- permiso `formation.manage_access`;
+- las concesiones de la administración se crean con `source_type = 'admin'` y sin `source_reference`. Es el origen que corresponde a una concesión individual hecha por la administración (D-42). La página lista y modifica sólo esas, de modo que una concesión `free` de `start_course` nunca se revoca desde ella;
+- estados `suspended` («Suspendida») y `expired` («Vencida»);
+- en la página del programa decide una concesión vigente si la hay, como `has_course_access`;
+- simulador con las restricciones reales (origen obligatorio, estados, unicidad) y pruebas del contrato.
+
+**F07-01 y F07-03** no dependen de Q5–Q7. **F07-04** y **F07-05**: sólo cambian los comentarios del contrato.
+
+**Observación.** Las dos administraciones buscan a las personas en `users`, con las políticas vigentes, como `/admin/users` desde la fase 04. Una cuenta con el permiso de la función pero sin lectura de `users` vería la lista y no podría buscar. Q5–Q7 no lo cubren, y no impide la promoción.
+
+**Determinación:** con el ajuste de F07-02, los cinco incrementos son compatibles con las estructuras existentes. No hace falta ninguna modificación de Supabase, políticas, permisos, credenciales ni Prometeo.

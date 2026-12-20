@@ -1,7 +1,7 @@
 # Fase 07 — F07-02: accesos institucionales (concesiones individuales)
 
 - **Fecha:** 2026-12-19.
-- **Estado:** **EN_REVISION**. Entrega del equipo, pendiente de dictamen de la dirección.
+- **Estado:** **APROBADA** (D-43). Q5 recibido el 2026-12-20: el contrato se ajustó a la base real en `7fa7e32` (permiso `formation.manage_access` y origen `admin`; documento 21, §5). Pendiente la promoción conjunta (D-49).
 - **Autorización:** D-41 (siguiente incremento de la fase 07) y D-42 (alcance y quién concede).
 - **Commits:** `299d344` (implementación) y el commit documental de esta entrega, en `main`. **No está en producción**: sin promoción deliberada, el despliegue queda sin asignar.
 - **Condición previa a la promoción:** la consulta de sólo lectura **Q5** (§6) y, si su resultado lo exige, el ajuste del contrato en un solo archivo (§3.2).
