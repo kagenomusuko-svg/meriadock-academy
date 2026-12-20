@@ -76,6 +76,10 @@ El operador ejecutó la consulta sobre el proyecto de producción: 14 apartados,
 
 **F07-01 y F07-03** no dependen de Q5–Q7. **F07-04** y **F07-05**: sólo cambian los comentarios del contrato.
 
+**Validación del ajuste:**
+- F07-02, F07-04, F07-05 y Formación en los once proyectos: 549 aprobadas. Una falló al navegar, con «WebKit encountered an internal error» (RG-26), y aisló 5/5.
+- Regresión completa sobre `7fa7e32`: **3850 pruebas, 2733 aprobadas, 0 fallidas, 1117 omitidas** (34,1 min).
+
 **Observación.** Las dos administraciones buscan a las personas en `users`, con las políticas vigentes, como `/admin/users` desde la fase 04. Una cuenta con el permiso de la función pero sin lectura de `users` vería la lista y no podría buscar. Q5–Q7 no lo cubren, y no impide la promoción.
 
 **Determinación:** con el ajuste de F07-02, los cinco incrementos son compatibles con las estructuras existentes. No hace falta ninguna modificación de Supabase, políticas, permisos, credenciales ni Prometeo.
