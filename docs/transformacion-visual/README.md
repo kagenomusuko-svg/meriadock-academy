@@ -46,6 +46,7 @@ Autoridad de transición: **la dirección del proyecto**, mediante autorización
 19. [`18_F07-03_PREGUNTAS_FRECUENTES.md`](./18_F07-03_PREGUNTAS_FRECUENTES.md) — F07-03: preguntas frecuentes (FD-11), decisiones D-44, contenido con sus fuentes, implementación de la página pública y verificación.
 20. [`19_F07-04_CURSOS_GRATUITOS_Y_DE_PAGO.md`](./19_F07-04_CURSOS_GRATUITOS_Y_DE_PAGO.md) — F07-04: inventario de precios y pagos, decisiones D-45, diseño sin migraciones con unidad provisional, implementación, verificación y consulta de sólo lectura Q6.
 21. [`20_F07-05_PROMETEO_ACADEMICO.md`](./20_F07-05_PROMETEO_ACADEMICO.md) — F07-05: inventario de Prometeo y de `prometeo_access`, decisiones D-47, acceso en el resumen y administración sin migraciones, verificación y consulta de sólo lectura Q7.
+22. [`21_F07_CONSULTAS_Q5-Q7_Y_PROMOCION.md`](./21_F07_CONSULTAS_Q5-Q7_Y_PROMOCION.md) — consultas de sólo lectura Q5 a Q7 en una sola sentencia ([`consultas/Q5-Q7_solo_lectura.sql`](./consultas/Q5-Q7_solo_lectura.sql)), consecuencias de cada resultado y secuencia de la promoción única de F07-01 a F07-05.
 
 ## Reglas permanentes del proyecto
 
