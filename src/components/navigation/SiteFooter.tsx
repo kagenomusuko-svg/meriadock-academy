@@ -1,4 +1,5 @@
-import { Mail, Youtube } from 'lucide-react';
+import Link from 'next/link';
+import { HelpCircle, Mail, Youtube } from 'lucide-react';
 import { InstitutionalLockup } from '@/components/ui/Identity';
 import {
   ACCESOS_RAPIDOS,
@@ -67,6 +68,13 @@ export function SiteFooter() {
                 <Mail aria-hidden="true" size={18} className="shrink-0" />
                 <span className="break-all">{CORREO_CONTACTO}</span>
               </a>
+            </li>
+            {/* F07-03 (FD-11, D-44): página real de preguntas frecuentes. */}
+            <li>
+              <Link className={`${link} gap-3`} href="/preguntas-frecuentes">
+                <HelpCircle aria-hidden="true" size={18} className="shrink-0" />
+                Preguntas frecuentes
+              </Link>
             </li>
           </ul>
         </div>

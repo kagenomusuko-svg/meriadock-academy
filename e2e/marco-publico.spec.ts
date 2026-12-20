@@ -134,11 +134,12 @@ test.describe('Marco público (R-01, R-05; D-01, D-19)', () => {
     await expect(youtube).toHaveAttribute('href', 'https://www.youtube.com/@CentroMeriadock');
     await expect(youtube).toHaveAttribute('rel', /noopener/);
 
-    // Todos los enlaces externos del pie apuntan a destinos de Meriadock verificados.
+    // Todos los enlaces del pie apuntan a destinos de Meriadock verificados
+    // (F07-03: más la página propia de preguntas frecuentes, FD-11).
     const hrefs = await pie.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
     for (const href of hrefs) {
       expect(href).toMatch(
-        /^(https:\/\/www\.meriadock\.org\.mx\/|https:\/\/drive\.google\.com\/file\/d\/1iE31g4YxZgIZ2Z9GIJuSqmh9gX-fyh2F\/|https:\/\/www\.youtube\.com\/@CentroMeriadock$|mailto:contacto@meriadock\.org\.mx$)/,
+        /^(https:\/\/www\.meriadock\.org\.mx\/|https:\/\/drive\.google\.com\/file\/d\/1iE31g4YxZgIZ2Z9GIJuSqmh9gX-fyh2F\/|https:\/\/www\.youtube\.com\/@CentroMeriadock$|mailto:contacto@meriadock\.org\.mx$|\/academia\/preguntas-frecuentes$)/,
       );
     }
 
