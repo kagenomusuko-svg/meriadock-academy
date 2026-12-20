@@ -1,0 +1,57 @@
+# HC-01 — Preparación del hito final (restitución de la configuración de Vercel)
+
+- **Fecha:** 2026-12-20.
+- **Estado de HC-01:** PENDIENTE. Este documento lo prepara; **no ejecuta ningún componente**. Cada componente requiere la autorización expresa de la dirección (D-30).
+- **Situación de partida:**
+  - fase 06 CERRADA_POSITIVA (D-38);
+  - fase 07 ABIERTA, con F07-01 a F07-05 aprobados y **en producción** desde el 2026-12-20 (D-50);
+  - `autoAssignCustomDomains: false` desde D-29 (RG-30).
+
+## 1. Consecuencia operativa de la restitución
+
+Con `autoAssignCustomDomains: true`, **cada push a `main` se publica en producción** sin promoción (RG-27). Eso incluye los documentales, que crean su propio despliegue. Desde el componente 4:
+- el equipo sólo hará push de la documentación de HC-01;
+- cualquier cambio posterior del código llegará al público al publicarse, así que necesitará el modelo de trabajo que la dirección determine (§2, decisión B).
+
+## 2. Decisiones que corresponden a la dirección
+
+| # | Decisión | Propuesta del equipo |
+| --- | --- | --- |
+| **A** | **Versión definitiva** (componente 1) | La que está en producción: `e7e5c60`, `dpl_Fgyko3USQ4ZFkDWEdGrwBSDdGyte`. Fase 06 con sus ampliaciones y F07-01 a F07-05. Regresión completa: 3850 pruebas, 0 fallidas. Comprobación de producción: 10/10. Los commits posteriores son sólo documentación |
+| **B** | **Fase 07 ante el cierre** | Cerrarla con F07-01 a F07-05 y trasladar las candidatas no abiertas (proyectos de investigación, laboratorios, FD-04 y FD-05) fuera del programa. Tras HC-01 no hay separación entre publicación y producción, y todas ellas exigen migraciones o infraestructura |
+| **C** | **O-1** (token de contenidos y `publicaciones`) | Resolverla antes del componente 1, con una de las dos observaciones del documento 21, §7.2. Si falta el acceso, la Biblioteca falla de forma controlada; decidir antes si la versión definitiva se aprueba así |
+| **D** | **Pendientes complementarios** (documento 15, §3) | Que no condicionen HC-01, como ya se estableció. Pasan a seguimiento: CV-CERT-01 (espera Q1 y Q2), RG-24-R, RG-06 (dispositivos físicos), comprobación humana de D-24 y 8c-L (aceptada, D-36). INC-01 está resuelta: en producción desde D-50 |
+
+## 3. Componentes y cómo se acreditan
+
+| # | Componente | Quién | Ejecución | Evidencia |
+| --- | --- | --- | --- | --- |
+| 1 | Aprobación de la versión definitiva | Dirección | Dictamen sobre la decisión A | Decisión registrada |
+| 2 | Promoción deliberada | Operador (ya ejecutada) | Si se aprueba `e7e5c60`, la promoción de D-50 es la del despliegue aprobado y no hay que repetirla | D-50 |
+| 3 | Verificación de Academia y de su integración institucional | Equipo y operador | **Equipo:** `scripts/comprobacion-produccion-f07.mjs` (10/10) y `scripts/huella-produccion.mjs` a través del rewrite `www.meriadock.org.mx/academia`. **Operador, sólo lectura:** lista completa de dominios asignados y despliegue al que apunta cada uno. D-29 registró cinco dominios y D-50 cita tres; la lista completa lo concilia | Resultados en el acta |
+| 4 | Restitución de `autoAssignCustomDomains: true` | Operador | Sólo ese ajuste, en el proyecto `prj_K6kzmA0vPYJod7LUFVsmXC1E5Vkv`. Sin variables, dominios ni otros ajustes | Hora y confirmación del operador |
+| 5 | Verificación de la configuración restituida | Operador y equipo | **(a) Operador:** el valor persistido, en el panel o en una lectura de la API del proyecto. **(b) Equipo:** push del borrador del acta (sólo documentación). El despliegue que crea debe asignarse solo: el `buildId` servido cambia y los recursos (CSS) no, porque el código no cambia; comprobación 10/10 | (a) valor leído; (b) huella antes y después |
+| 6 | Acta de cierre | Equipo, y dirección para el cierre | Documento con el despliegue promovido, las huellas, el valor restituido y su verificación, el estado final de los dominios y la declaración de cierre del programa | Acta y dictamen de la dirección |
+
+**Si el componente 5 (b) falla** (el `buildId` no cambia en unos 15 minutos), la restitución no es efectiva. Se informa y no se cierra. **Si el despliegue automático presenta una incidencia,** el operador puede volver a promover `dpl_Fgyko3USQ4ZFkDWEdGrwBSDdGyte`.
+
+## 4. Huella de producción antes de HC-01
+
+Tomada el 2026-12-20 a las 09:39 UTC, a través de `www.meriadock.org.mx/academia`, con `scripts/huella-produccion.mjs`:
+
+| Elemento | Valor |
+| --- | --- |
+| `buildId` | `REgulPFB8LcFfSopuave2` |
+| Hoja de estilos | `d84ecae04256c22d.css`, idéntica a la compilación local de `main` |
+| Fragmento `layout` | `7d667ec5a75b56e2`. No es comparable con la compilación local: incorpora las variables públicas del entorno |
+| Comprobación funcional | 10/10 (documento 21, §7.1) |
+| Despliegue (operador, D-50) | `dpl_Fgyko3USQ4ZFkDWEdGrwBSDdGyte`, de `e7e5c60` |
+
+## 5. Secuencia propuesta
+
+1. Dirección: decisiones A a D, con O-1 resuelta o aceptada.
+2. Componentes 1 y 2: dictamen de la versión definitiva; la promoción de D-50 sirve.
+3. Componente 3: verificación del equipo y lista de dominios del operador.
+4. Componente 4: el operador restituye el ajuste. Autorización expresa.
+5. Componente 5: lectura del valor por el operador; push del borrador del acta y cambio de `buildId`.
+6. Componente 6: acta definitiva y dictamen de cierre.

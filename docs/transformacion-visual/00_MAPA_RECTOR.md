@@ -189,7 +189,7 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 ### Hito final HC-01 — Restitución de la configuración original de Vercel
 
 - **Naturaleza:** **último hito obligatorio** del programa de transformación (determinación de la dirección del 2026-12-19, D-30). El programa no puede darse por concluido sin él.
-- **Estado:** PENDIENTE. No iniciado; **requiere autorización expresa** de la dirección.
+- **Estado:** PENDIENTE; **preparado** el 2026-12-20 en `22_HC-01_PREPARACION.md` (decisiones A a D de la dirección, acreditación de cada componente y huella previa). Ningún componente ejecutado; **requiere autorización expresa** de la dirección.
 - **Fundamento:**
   - La desactivación de la asignación automática de dominios productivos (`autoAssignCustomDomains: false`, D-29) es una **medida temporal de control** durante la transformación.
   - No es una modificación permanente del modelo operativo.
