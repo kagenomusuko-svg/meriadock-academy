@@ -104,3 +104,34 @@ El operador ejecutó la consulta sobre el proyecto de producción: 14 apartados,
 3. Registra el resultado.
 
 Si alguna comprobación falla de un modo que afecte al servicio, se propone la reversión al despliegue anotado en el paso 1. HC-01 sigue siendo el último hito.
+
+## 7. Promoción ejecutada y comprobación posterior (D-50)
+
+**Promoción.** El operador la ejecutó el 2026-12-20 a las 09:12:24 UTC:
+- commit `e7e5c60`, despliegue `dpl_Fgyko3USQ4ZFkDWEdGrwBSDdGyte`;
+- se conserva para una eventual reversión `dpl_4iK8113W9fBN8Ufx3e1SA9EsAdHg`;
+- dominios verificados por el operador: `meriadock-academy-six.vercel.app`, `academia.meriadock.org.mx` y `www.academia.meriadock.org.mx`;
+- sin otros cambios.
+
+### 7.1. Comprobación del equipo (2026-12-20, anónima y sólo con lectura)
+
+La comprobación se hizo a través de `www.meriadock.org.mx/academia`. Los tres dominios citados no son accesibles desde el entorno del equipo.
+
+| Comprobación | Resultado |
+| --- | --- |
+| `scripts/comprobacion-produccion-f07.mjs` | **10/10** (línea base antes de promover: 5/10) |
+| Preguntas frecuentes en producción, a 320, 390 y 1440 px | 14 preguntas; axe (WCAG 2.1 A y AA) sin violaciones; sin desbordamiento horizontal |
+| INC-01 (`/verificar` y `/verificar-certificado` con un código inexistente) | «No válido» y «no corresponde a un certificado verificable», no un fallo de consulta. Igual que en `main` |
+| Cabeceras | CSP en modo informativo, HSTS, `nosniff`, `SAMEORIGIN`, `Referrer-Policy` y `Permissions-Policy`, sin cambios |
+| Sitio institucional y Prometeo | `/home` 200; `/tecnologia/Prometeo` 200. Sin cambios |
+
+No se detectó ninguna incidencia que aconseje la reversión.
+
+### 7.2. O-1: acceso efectivo del token de contenidos
+
+- **Repositorio:** `kagenomusuko-svg/publicaciones` es **privado**, así que la Biblioteca sólo funciona si `GITHUB_CONTENT_TOKEN` tiene lectura sobre él.
+- **Por qué el equipo no puede cerrarla solo:** el único lector del catálogo es la Biblioteca, que exige sesión. No hay cuenta de verificación técnica (D-36), y D-11 impide crear cuentas ficticias. La comprobación desde el entorno del equipo no vale: su red añade credenciales propias de GitHub.
+- **Una de estas dos observaciones la cierra:**
+  1. **Operador, sólo lectura:** en GitHub, confirmar si el token configurado como `GITHUB_CONTENT_TOKEN` en Vercel tiene lectura de contenidos sobre `kagenomusuko-svg/publicaciones`. Es decir, si figura entre los repositorios de un token de grano fino, o si es un token clásico con `repo`.
+  2. **Cualquier cuenta real existente:** abrir `https://www.meriadock.org.mx/academia/biblioteca` con sesión y decir si aparece el catálogo, o «No se pudo consultar la biblioteca».
+- **Si falta el acceso:** la Biblioteca informa el error y el resto de Academia no se afecta. Ampliar el token no está autorizado. Se presentaría la justificación a la dirección.
