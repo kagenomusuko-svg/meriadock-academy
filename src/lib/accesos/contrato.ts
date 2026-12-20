@@ -2,33 +2,46 @@
  * F07-02 — Contrato de las concesiones de acceso a programas
  * (`public.course_access_grants`).
  *
- * Todo lo que depende de la base real está aquí, para ajustarlo en un solo
- * lugar con el resultado de la consulta de sólo lectura Q5 (informe 17, §3):
+ * Todo lo que depende de la base real está aquí. Confirmado con la consulta
+ * de sólo lectura Q5 sobre producción (2026-12-20; documento 21, §5):
  *
- * - Columnas: comprobadas en producción por sondeo anónimo no destructivo
- *   (2026-12-19): id, user_id, course_id, status, granted_at, expires_at,
- *   revoked_at, created_at, updated_at.
- * - PROVISIONAL hasta Q5: los valores de `status`, el permiso que exigen
- *   las políticas y la restricción de unicidad por persona y programa.
+ * - `status`: active, suspended, revoked, expired (check); por omisión active.
+ * - `source_type` (obligatorio, sin valor por omisión): free, payment, admin,
+ *   institutional. `start_course` crea las de tipo free; las concesiones de
+ *   esta administración son de tipo admin, sin `source_reference`.
+ * - Unicidad: (user_id, course_id, source_type, source_reference), con NULLS
+ *   NOT DISTINCT: una concesión admin por persona y programa.
+ * - Políticas: escritura y lectura completa con `formation.manage_access`;
+ *   lectura propia con la cuenta activa.
+ * - `private.has_course_access`: basta una concesión active sin vencer, de
+ *   cualquier origen.
  *
  * La interfaz nunca presume el resultado: el acceso efectivo lo decide
  * `start_course` con las reglas de la base.
  */
 export const TABLA_DE_CONCESIONES = 'course_access_grants';
 
-/** PROVISIONAL (Q5, 5c y 5e): permiso que exigen las políticas de la tabla. */
-export const PERMISO_DE_CONCESIONES = 'courses.access.manage';
+/** Permiso que exigen las políticas de la tabla (Q5.3 y Q5.5). */
+export const PERMISO_DE_CONCESIONES = 'formation.manage_access';
 
-/** PROVISIONAL (Q5, 5a y 5b): valores de `status`. */
+/** Valores de `status` (Q5.2). */
 export const ESTADO_VIGENTE = 'active';
+export const ESTADO_SUSPENDIDO = 'suspended';
 export const ESTADO_REVOCADO = 'revoked';
+export const ESTADO_VENCIDO = 'expired';
 
-export const COLUMNAS_DE_CONCESION = 'id,user_id,course_id,status,granted_at,expires_at,revoked_at,created_at,updated_at';
+/** Origen de las concesiones de esta administración (Q5.2). */
+export const ORIGEN_ADMINISTRATIVO = 'admin';
+
+export const COLUMNAS_DE_CONCESION =
+  'id,user_id,course_id,source_type,source_reference,status,granted_at,expires_at,revoked_at,created_at,updated_at';
 
 export interface Concesion {
   id: string;
   user_id: string;
   course_id: string;
+  source_type?: string | null;
+  source_reference?: string | null;
   status: string | null;
   granted_at: string | null;
   expires_at: string | null;
@@ -37,11 +50,13 @@ export interface Concesion {
   updated_at?: string | null;
 }
 
-export type Situacion = 'vigente' | 'vencida' | 'revocada' | 'otra';
+export type Situacion = 'vigente' | 'vencida' | 'suspendida' | 'revocada' | 'otra';
 
 /** Situación presentable de una concesión en un instante dado. */
 export function situacionDe(c: Pick<Concesion, 'status' | 'expires_at' | 'revoked_at'>, ahora = new Date()): Situacion {
   if (c.revoked_at || c.status === ESTADO_REVOCADO) return 'revocada';
+  if (c.status === ESTADO_SUSPENDIDO) return 'suspendida';
+  if (c.status === ESTADO_VENCIDO) return 'vencida';
   if (c.status !== ESTADO_VIGENTE) return 'otra';
   if (c.expires_at && new Date(c.expires_at).getTime() <= ahora.getTime()) return 'vencida';
   return 'vigente';
@@ -50,9 +65,28 @@ export function situacionDe(c: Pick<Concesion, 'status' | 'expires_at' | 'revoke
 export const TEXTO_DE_SITUACION: Record<Situacion, string> = {
   vigente: 'Vigente',
   vencida: 'Vencida',
+  suspendida: 'Suspendida',
   revocada: 'Revocada',
   otra: 'Sin vigencia',
 };
+
+/** Concesión de esta administración: origen admin y sin referencia. */
+export function esAdministrativa(c: Pick<Concesion, 'source_type' | 'source_reference'>): boolean {
+  return c.source_type === ORIGEN_ADMINISTRATIVO && !c.source_reference;
+}
+
+/**
+ * Entre varias concesiones de una persona para un programa, la que decide:
+ * una vigente si la hay (como `has_course_access`); si no, la más reciente.
+ */
+export function concesionQueDecide<T extends Pick<Concesion, 'status' | 'expires_at' | 'revoked_at' | 'granted_at'>>(
+  filas: T[],
+  ahora = new Date(),
+): T | null {
+  if (!filas.length) return null;
+  const recientes = [...filas].sort((a, b) => String(b.granted_at ?? '').localeCompare(String(a.granted_at ?? '')));
+  return recientes.find((c) => situacionDe(c, ahora) === 'vigente') ?? recientes[0];
+}
 
 /** Fecha legible (zona de la Ciudad de México), o null. */
 export function fechaLegible(iso: string | null | undefined): string | null {

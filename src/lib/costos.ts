@@ -10,9 +10,9 @@
  */
 
 /**
- * Unidad de `price_amount`. **PROVISIONAL** hasta la consulta de sólo
- * lectura Q6 (informe 19, §6): si el importe se guarda en centavos, basta
- * con cambiar este valor.
+ * Unidad de `price_amount`: unidades de la moneda. Q6 (2026-12-20;
+ * documento 21, §5) muestra `numeric(10,2)`, con dos decimales para los
+ * centavos, no un entero en centavos.
  */
 export const UNIDAD_DEL_IMPORTE: 'unidades' | 'centavos' = 'unidades';
 

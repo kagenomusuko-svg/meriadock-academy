@@ -1,6 +1,6 @@
 import 'server-only';
 import type { createClient } from '@/lib/supabase/server';
-import { COLUMNAS_DE_CONCESION, TABLA_DE_CONCESIONES, situacionDe, type Concesion, type Situacion } from './contrato';
+import { COLUMNAS_DE_CONCESION, TABLA_DE_CONCESIONES, concesionQueDecide, situacionDe, type Concesion, type Situacion } from './contrato';
 
 type Cliente = ReturnType<typeof createClient>;
 
@@ -8,7 +8,8 @@ type Cliente = ReturnType<typeof createClient>;
 export type MiConcesion = (Concesion & { situacion: Situacion }) | null;
 
 /**
- * F07-02: concesión propia para un programa. Un fallo de la consulta se
+ * F07-02: concesión propia para un programa. Puede haber varias (de origen
+ * free, admin…): decide una vigente si la hay. Un fallo de la consulta se
  * trata como «sin información» (null): la página no afirma ni niega el
  * acceso y `start_course` sigue decidiendo (O-03-04).
  */
@@ -19,11 +20,10 @@ export async function leerMiConcesion(supabase: Cliente, userId: string, courseI
       .select(COLUMNAS_DE_CONCESION)
       .eq('user_id', userId)
       .eq('course_id', courseId)
-      .order('granted_at', { ascending: false })
-      .limit(1);
+      .order('granted_at', { ascending: false });
     if (error || !data?.length) return null;
-    const fila = data[0] as unknown as Concesion;
-    return { ...fila, situacion: situacionDe(fila) };
+    const fila = concesionQueDecide(data as unknown as Concesion[]);
+    return fila ? { ...fila, situacion: situacionDe(fila) } : null;
   } catch {
     return null;
   }

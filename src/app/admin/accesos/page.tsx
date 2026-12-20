@@ -14,9 +14,11 @@ import {
   COLUMNAS_DE_CONCESION,
   ESTADO_REVOCADO,
   ESTADO_VIGENTE,
+  ORIGEN_ADMINISTRATIVO,
   PERMISO_DE_CONCESIONES,
   TABLA_DE_CONCESIONES,
   TEXTO_DE_SITUACION,
+  esAdministrativa,
   fechaLegible,
   finDeVigencia,
   mensajeDeError,
@@ -96,7 +98,14 @@ export default function AdminAccesosPage() {
     const supabase = createClient();
     try {
       const [concesiones, programas] = await Promise.all([
-        supabase.from(TABLA_DE_CONCESIONES).select(COLUMNAS_DE_CONCESION).order('granted_at', { ascending: false }),
+        // Sólo las concesiones de esta administración: las de origen free las
+        // crea start_course, y revocarlas bloquearía un programa gratuito.
+        supabase
+          .from(TABLA_DE_CONCESIONES)
+          .select(COLUMNAS_DE_CONCESION)
+          .eq('source_type', ORIGEN_ADMINISTRATIVO)
+          .is('source_reference', null)
+          .order('granted_at', { ascending: false }),
         supabase.from('courses').select('id,title,access_mode,status').neq('access_mode', 'free').order('title'),
       ]);
       if (concesiones.error || programas.error) return setCarga({ estado: 'error' });
@@ -153,7 +162,11 @@ export default function AdminAccesosPage() {
   }
 
   const { concesiones, personas, programas } = carga;
-  const existente = persona ? concesiones.find((c) => c.user_id === persona.id && c.course_id === programa) ?? null : null;
+  // Sólo la concesión de esta administración (origen admin, sin referencia):
+  // las de otro origen (p. ej., free, de start_course) no se modifican.
+  const existente = persona
+    ? concesiones.find((c) => c.user_id === persona.id && c.course_id === programa && esAdministrativa(c)) ?? null
+    : null;
 
   const buscar = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -207,7 +220,7 @@ export default function AdminAccesosPage() {
         ? await supabase.from(TABLA_DE_CONCESIONES).update(datos).eq('id', existente.id).select(COLUMNAS_DE_CONCESION)
         : await supabase
             .from(TABLA_DE_CONCESIONES)
-            .insert({ user_id: persona.id, course_id: programa, ...datos })
+            .insert({ user_id: persona.id, course_id: programa, source_type: ORIGEN_ADMINISTRATIVO, ...datos })
             .select(COLUMNAS_DE_CONCESION);
       const filas = (data ?? []) as unknown as Concesion[];
       if (error || filas.length !== 1) {

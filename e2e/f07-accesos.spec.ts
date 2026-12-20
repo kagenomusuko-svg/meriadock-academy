@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Browser, Page } from '@playwright/test';
 import { test, expect, login, CUENTAS, correoUnico, expectNoHorizontalOverflow } from './fixtures';
-import { fechaLegible, finDeVigencia, mensajeDeError, situacionDe } from '../src/lib/accesos/contrato';
+import { PERMISO_DE_CONCESIONES, concesionQueDecide, esAdministrativa, fechaLegible, finDeVigencia, mensajeDeError, situacionDe } from '../src/lib/accesos/contrato';
 
 /**
  * Fase 07, F07-02: accesos institucionales, primer incremento (D-41, D-42):
@@ -84,6 +84,9 @@ test.describe('F07-02 · contrato', () => {
     expect(situacionDe({ status: 'active', expires_at: null, revoked_at: '2026-12-01T00:00:00Z' }, ahora)).toBe('revocada');
     expect(situacionDe({ status: 'revoked', expires_at: null, revoked_at: null }, ahora)).toBe('revocada');
     expect(situacionDe({ status: 'pending', expires_at: null, revoked_at: null }, ahora)).toBe('otra');
+    // Estados confirmados por Q5 (documento 21, §5).
+    expect(situacionDe({ status: 'suspended', expires_at: null, revoked_at: null }, ahora)).toBe('suspendida');
+    expect(situacionDe({ status: 'expired', expires_at: null, revoked_at: null }, ahora)).toBe('vencida');
 
     expect(finDeVigencia('', ahora)).toBeNull();
     expect(finDeVigencia('2026-12-31', ahora)).toBe('2027-01-01T05:59:59.999Z');
@@ -190,6 +193,8 @@ test.describe('F07-02 · concesiones', () => {
     await login(page, CUENTAS.admin);
     await abrirAccesos(page);
     const fila = page.locator('[data-concesion]:visible', { hasText: 'Avance Parcial' });
+    // Sólo la concesión administrativa: la de origen free del mismo programa no se lista.
+    await expect(fila).toHaveCount(1);
     await expect(fila).toContainText('Vencida');
     await expect(fila).toContainText('Hasta el 9 de febrero de 2026');
     await expect(fila.getByRole('button')).toHaveCount(0);
@@ -255,5 +260,23 @@ test.describe('F07-02 · fallos (O-03-04)', () => {
     await page.getByRole('button', { name: 'Conceder acceso' }).click();
     await expect(page.locator('main').getByRole('alert')).toContainText('No se pudo confirmar la operación.');
     await expect(page.locator('[data-concesion]:visible', { hasText: CUENTAS.estudiante.email })).toHaveCount(0);
+  });
+});
+
+test.describe('F07-02 · contrato confirmado por Q5', () => {
+  test('permiso, origen administrativo y concesión que decide', () => {
+    expect(PERMISO_DE_CONCESIONES).toBe('formation.manage_access');
+    expect(esAdministrativa({ source_type: 'admin', source_reference: null })).toBe(true);
+    expect(esAdministrativa({ source_type: 'free', source_reference: null })).toBe(false);
+    expect(esAdministrativa({ source_type: 'admin', source_reference: 'convenio-1' })).toBe(false);
+    const ahora = new Date('2026-12-19T12:00:00Z');
+    const libreRevocada = { status: 'revoked', expires_at: null, revoked_at: '2026-12-01T00:00:00Z', granted_at: '2026-12-10T00:00:00Z' };
+    const adminVigente = { status: 'active', expires_at: null, revoked_at: null, granted_at: '2026-11-01T00:00:00Z' };
+    const adminVencida = { status: 'active', expires_at: '2026-12-01T00:00:00Z', revoked_at: null, granted_at: '2026-10-01T00:00:00Z' };
+    // Decide la vigente aunque haya otra más reciente, como has_course_access.
+    expect(concesionQueDecide([libreRevocada, adminVigente], ahora)).toBe(adminVigente);
+    // Sin vigentes, la más reciente.
+    expect(concesionQueDecide([adminVencida, libreRevocada], ahora)).toBe(libreRevocada);
+    expect(concesionQueDecide([], ahora)).toBeNull();
   });
 });

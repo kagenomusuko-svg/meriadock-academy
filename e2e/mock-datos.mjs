@@ -505,14 +505,20 @@ export function consultar(filas, url) {
 }
 
 // ---- F07-02: concesiones de acceso (course_access_grants) ------------------
-// Contrato provisional hasta Q5 (src/lib/accesos/contrato.ts): estados
-// «active» y «revoked», unicidad por persona y programa, escritura sólo con
+// Contrato confirmado por Q5 (src/lib/accesos/contrato.ts; documento 21):
+// source_type obligatorio (free, payment, admin, institutional); status
+// active, suspended, revoked o expired; unicidad (user_id, course_id,
+// source_type, source_reference) con NULLS NOT DISTINCT; escritura sólo con
 // el permiso de administración y lectura de las filas propias.
+const ORIGENES = ['free', 'payment', 'admin', 'institutional'];
+const ESTADOS = ['active', 'suspended', 'revoked', 'expired'];
 export const concesiones = [
   {
     id: id('d0000000', 1),
     user_id: '00000000-0000-4000-8000-000000000005',
     course_id: CURSO_RESTRINGIDO,
+    source_type: 'admin',
+    source_reference: null,
     status: 'active',
     granted_at: '2026-01-10T00:00:00Z',
     expires_at: '2026-02-10T05:59:59.999Z',
@@ -520,8 +526,25 @@ export const concesiones = [
     created_at: '2026-01-10T00:00:00Z',
     updated_at: '2026-01-10T00:00:00Z',
   },
+  // Concesión de otro origen (la crearía start_course): la administración de
+  // F07-02 no la lista ni la modifica.
+  {
+    id: id('d0000000', 2),
+    user_id: '00000000-0000-4000-8000-000000000005',
+    course_id: CURSO_RESTRINGIDO,
+    source_type: 'free',
+    source_reference: null,
+    status: 'revoked',
+    granted_at: '2025-11-01T00:00:00Z',
+    expires_at: null,
+    revoked_at: '2025-12-01T00:00:00Z',
+    created_at: '2025-11-01T00:00:00Z',
+    updated_at: '2025-12-01T00:00:00Z',
+  },
 ];
-let contadorDeConcesiones = 1;
+let contadorDeConcesiones = 2;
+const mismaClave = (a, b) =>
+  a.user_id === b.user_id && a.course_id === b.course_id && a.source_type === b.source_type && (a.source_reference ?? null) === (b.source_reference ?? null);
 
 export function concesionVigente(usuario, curso, ahora = Date.now()) {
   return concesiones.some(
@@ -545,6 +568,8 @@ export function escribirConcesiones(metodo, url, cuerpo, admin) {
       id: id('d0000000', ++contadorDeConcesiones),
       user_id: c.user_id,
       course_id: c.course_id,
+      source_type: c.source_type ?? null,
+      source_reference: c.source_reference ?? null,
       status: c.status ?? 'active',
       granted_at: c.granted_at ?? ahora,
       expires_at: c.expires_at ?? null,
@@ -553,14 +578,18 @@ export function escribirConcesiones(metodo, url, cuerpo, admin) {
       updated_at: ahora,
     }));
     for (const n of nuevas) {
-      if (!n.user_id || !n.course_id) return { status: 400, error: { code: '23502', message: 'null value (simulado)' } };
-      if (concesiones.some((c) => c.user_id === n.user_id && c.course_id === n.course_id))
+      if (!n.user_id || !n.course_id || !n.source_type) return { status: 400, error: { code: '23502', message: 'null value (simulado)' } };
+      if (!ORIGENES.includes(n.source_type) || !ESTADOS.includes(n.status))
+        return { status: 400, error: { code: '23514', message: 'check constraint (simulado)' } };
+      if (concesiones.some((c) => mismaClave(c, n)))
         return { status: 409, error: { code: '23505', message: 'duplicate key value violates unique constraint (simulado)' } };
     }
     concesiones.push(...nuevas);
     return { status: 201, filas: nuevas };
   }
   if (metodo === 'PATCH') {
+    if ('status' in cuerpo && !ESTADOS.includes(cuerpo.status))
+      return { status: 400, error: { code: '23514', message: 'check constraint (simulado)' } };
     const { filas } = consultar(concesiones, url);
     for (const fila of filas) {
       for (const campo of CAMPOS_DE_CONCESION) if (campo in cuerpo) fila[campo] = cuerpo[campo];
@@ -572,9 +601,9 @@ export function escribirConcesiones(metodo, url, cuerpo, admin) {
 }
 
 // ---- F07-05: acceso a Prometeo (prometeo_access) ---------------------------
-// Contrato provisional hasta Q7 (src/lib/prometeo/contrato.ts): una fila por
-// persona (`user_id`), lectura de la fila propia, y lectura completa y
-// escritura sólo con el permiso de administración.
+// Contrato confirmado por Q7 (src/lib/prometeo/contrato.ts; documento 21):
+// clave primaria `user_id`, sin disparadores, lectura de la fila propia, y
+// lectura completa y escritura sólo con el permiso de administración.
 const ADMIN_DE_PRUEBA = '00000000-0000-4000-8000-000000000002';
 export const accesosAPrometeo = [
   { user_id: '00000000-0000-4000-8000-000000000005', enabled: true, granted_at: '2026-03-01T18:00:00Z', granted_by: ADMIN_DE_PRUEBA },
