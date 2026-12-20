@@ -17,6 +17,8 @@ import {
   iniciarPrograma,
   registrarRecorrido,
   tablasDeAdministracion,
+  accesosAPrometeo,
+  escribirAccesosAPrometeo,
 } from './mock-datos.mjs';
 import { atenderPublicaciones } from './publicaciones-simuladas.mjs';
 
@@ -350,6 +352,8 @@ const server = http.createServer(async (req, res) => {
         errorPerfil: String(body.email).includes('perfil-error'),
         // F07-04: falla sólo la consulta del costo registrado.
         falloCostos: String(body.email).includes('fallo-costos'),
+        // F07-05: falla la consulta del acceso a Prometeo.
+        ...(String(body.email).includes('fallo-prometeo') ? { errores: ['prometeo_access'] } : {}),
         // Fase 04: el perfil de las cuentas dinámicas se actualiza de verdad
         // (sólo existen en este servidor y en una sola prueba).
         dinamico: true,
@@ -540,6 +544,23 @@ const server = http.createServer(async (req, res) => {
         return send(req, res, r.status, representar ? r.filas : undefined);
       }
       const base = user.admin ? concesiones : concesiones.filter((c) => c.user_id === user.id);
+      const { filas, rango } = consultar(base, url);
+      return send(req, res, 200, filas, { 'Content-Range': rango });
+    }
+
+    // F07-05: acceso a Prometeo (lectura propia; escritura y lectura completa
+    // con el permiso de administración).
+    if (table === 'prometeo_access') {
+      if (!user) return send(req, res, 401, { code: '42501', message: 'Not authenticated (simulado)' });
+      if (req.method === 'POST' || req.method === 'PATCH') {
+        const cuerpo = await readBody(req);
+        const r = escribirAccesosAPrometeo(req.method, url, cuerpo, Boolean(user.admin));
+        registrar('escritura', { tabla: table, metodo: req.method, filtro: url.search, cuerpo, autenticado: true, ok: !r.error });
+        if (r.error) return send(req, res, r.status, { ...r.error, details: null, hint: null });
+        const representar = String(req.headers.prefer || '').includes('return=representation');
+        return send(req, res, r.status, representar ? r.filas : undefined);
+      }
+      const base = user.admin ? accesosAPrometeo : accesosAPrometeo.filter((a) => a.user_id === user.id);
       const { filas, rango } = consultar(base, url);
       return send(req, res, 200, filas, { 'Content-Range': rango });
     }

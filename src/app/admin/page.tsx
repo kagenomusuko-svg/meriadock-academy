@@ -134,6 +134,7 @@ export default function AdminPage() {
             { href: '/admin/roles', label: 'Administrar asignaciones de roles' },
             { href: '/admin/scopes', label: 'Configurar ámbitos de autorización' },
             { href: '/admin/accesos', label: 'Conceder y revocar accesos a programas' },
+            { href: '/admin/prometeo', label: 'Habilitar y retirar el acceso a Prometeo' },
             { href: '/admin/audit', label: 'Consultar registros de auditoría' },
           ].map((e) => (
             <li key={e.href}>

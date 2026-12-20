@@ -570,3 +570,41 @@ export function escribirConcesiones(metodo, url, cuerpo, admin) {
   }
   return { status: 405, error: { code: 'PGRST', message: 'Operación no simulada' } };
 }
+
+// ---- F07-05: acceso a Prometeo (prometeo_access) ---------------------------
+// Contrato provisional hasta Q7 (src/lib/prometeo/contrato.ts): una fila por
+// persona (`user_id`), lectura de la fila propia, y lectura completa y
+// escritura sólo con el permiso de administración.
+const ADMIN_DE_PRUEBA = '00000000-0000-4000-8000-000000000002';
+export const accesosAPrometeo = [
+  { user_id: '00000000-0000-4000-8000-000000000005', enabled: true, granted_at: '2026-03-01T18:00:00Z', granted_by: ADMIN_DE_PRUEBA },
+  { user_id: '00000000-0000-4000-8000-000000000006', enabled: false, granted_at: '2026-02-01T18:00:00Z', granted_by: ADMIN_DE_PRUEBA },
+];
+
+const CAMPOS_DE_PROMETEO = ['enabled', 'granted_at', 'granted_by'];
+
+/** Escritura simulada: devuelve { status, filas } o { status, error }. */
+export function escribirAccesosAPrometeo(metodo, url, cuerpo, admin) {
+  if (!admin) return { status: 403, error: { code: '42501', message: 'permission denied for table prometeo_access (simulado)' } };
+  if (metodo === 'POST') {
+    const nuevas = (Array.isArray(cuerpo) ? cuerpo : [cuerpo]).map((c) => ({
+      user_id: c.user_id,
+      enabled: c.enabled ?? false,
+      granted_at: c.granted_at ?? new Date().toISOString(),
+      granted_by: c.granted_by ?? null,
+    }));
+    for (const n of nuevas) {
+      if (!n.user_id) return { status: 400, error: { code: '23502', message: 'null value (simulado)' } };
+      if (accesosAPrometeo.some((a) => a.user_id === n.user_id))
+        return { status: 409, error: { code: '23505', message: 'duplicate key value violates unique constraint (simulado)' } };
+    }
+    accesosAPrometeo.push(...nuevas);
+    return { status: 201, filas: nuevas };
+  }
+  if (metodo === 'PATCH') {
+    const { filas } = consultar(accesosAPrometeo, url);
+    for (const fila of filas) for (const campo of CAMPOS_DE_PROMETEO) if (campo in cuerpo) fila[campo] = cuerpo[campo];
+    return { status: 200, filas };
+  }
+  return { status: 405, error: { code: 'PGRST', message: 'Operación no simulada' } };
+}

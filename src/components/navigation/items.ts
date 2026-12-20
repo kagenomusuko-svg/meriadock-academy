@@ -1,16 +1,4 @@
-import {
-  BookOpen,
-  CircleUser,
-  FileText,
-  Home,
-  KeyRound,
-  LibraryBig,
-  LayoutDashboard,
-  Network,
-  Ticket,
-  Users,
-  type LucideIcon,
-} from 'lucide-react';
+import { BookOpen, Calculator, CircleUser, FileText, Home, KeyRound, LayoutDashboard, LibraryBig, Network, Ticket, Users, type LucideIcon } from 'lucide-react';
 
 export interface NavItem {
   label: string;
@@ -36,6 +24,7 @@ export const ADMIN_ITEMS: NavItem[] = [
   { label: 'Roles', href: '/admin/roles', icon: KeyRound },
   { label: 'Ámbitos', href: '/admin/scopes', icon: Network },
   { label: 'Accesos a programas', href: '/admin/accesos', icon: Ticket },
+  { label: 'Acceso a Prometeo', href: '/admin/prometeo', icon: Calculator },
   { label: 'Auditoría', href: '/admin/audit', icon: FileText },
 ];
 

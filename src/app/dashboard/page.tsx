@@ -6,8 +6,10 @@ import {
   CheckCircle2,
   ClipboardCheck,
   GraduationCap,
+  Calculator,
   KeyRound,
   LayoutDashboard,
+  Mail,
   Network,
   FileText,
   Route,
@@ -18,9 +20,12 @@ import {
 } from 'lucide-react';
 import { comprobarAccesoDeServidor } from '@/lib/acceso-de-servidor';
 import { getResumenAcademico, CERTIFICADO_EMITIDO, type Lectura, type ResumenAcademico } from '@/lib/formation/server';
+import { CORREO_CONTACTO } from '@/lib/institucional';
+import { URL_DE_PROMETEO, estaHabilitado } from '@/lib/prometeo/contrato';
+import { leerMiAccesoAPrometeo, type LecturaDePrometeo } from '@/lib/prometeo/servidor';
 import { AvisoAlta } from '@/components/portal/AvisoAlta';
 import { Reintentar } from '@/components/portal/Reintentar';
-import { ButtonLink } from '@/components/ui/Button';
+import { ButtonLink, buttonClasses } from '@/components/ui/Button';
 import { IdentityCard, IconTile, SectionCard, StatCard } from '@/components/ui/Cards';
 import { StatusPill } from '@/components/ui/Controls';
 import { EmptyState } from '@/components/ui/States';
@@ -337,6 +342,53 @@ function RolesYAmbitos({ roles }: { roles: Lectura<FilaRol[]> }) {
   );
 }
 
+/**
+ * F07-05 (D-47): acceso propio a Prometeo, la isla institucional del
+ * calculador de Metrología causal. Academia no ejecuta el motor: informa y
+ * enlaza. Un fallo de la consulta no se presenta como «sin acceso».
+ */
+function MiPrometeo({ lectura }: { lectura: LecturaDePrometeo }) {
+  const habilitado = lectura.estado === 'ok' && estaHabilitado(lectura.fila);
+  const desde = habilitado && lectura.estado === 'ok' ? fecha(lectura.fila?.granted_at ?? null) : null;
+  return (
+    <SectionCard labelledBy="prometeo-titulo">
+      <EncabezadoDeSeccion eyebrow="Herramienta institucional" title="Prometeo" id="prometeo-titulo" icon={<Calculator size={22} />} />
+      {lectura.estado === 'error' ? (
+        <SeccionError que="tu acceso a Prometeo" />
+      ) : habilitado ? (
+        <>
+          <div className="flex flex-wrap items-center gap-3">
+            <StatusPill icon={<CheckCircle2 size={16} />}>Acceso habilitado</StatusPill>
+            {desde ? <span className="text-auxiliar text-slate-600">Desde el {desde}</span> : null}
+          </div>
+          <p className="mt-3 text-cuerpo text-slate-700">
+            Calculador de Metrología causal del Centro. Se abre en su propio espacio institucional: inicia sesión allí con esta
+            misma cuenta.
+          </p>
+          <div className="mt-5">
+            <ButtonLink href={URL_DE_PROMETEO} arrow="external">
+              Abrir Prometeo
+            </ButtonLink>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="text-cuerpo text-slate-700">
+            Tu cuenta no tiene habilitado Prometeo, el calculador de Metrología causal del Centro. Para solicitarlo, escribe a{' '}
+            {CORREO_CONTACTO}.
+          </p>
+          <div className="mt-5">
+            <a href={`mailto:${CORREO_CONTACTO}`} className={buttonClasses('outline').replace('h-12', 'min-h-[48px] py-2 text-center')}>
+              <Mail aria-hidden="true" size={18} />
+              Solicitar acceso por correo
+            </a>
+          </div>
+        </>
+      )}
+    </SectionCard>
+  );
+}
+
 function Administracion({ usuarios, permisos }: { usuarios: boolean; permisos: boolean }) {
   const enlaces = [
     usuarios && { href: '/admin', label: 'Panel de administración', icon: <LayoutDashboard size={18} /> },
@@ -389,12 +441,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Re
   }
   const { supabase, user } = acceso;
 
-  const [perfil, roles, resumen, puedeUsuarios, puedePermisos] = await Promise.all([
+  const [perfil, roles, resumen, puedeUsuarios, puedePermisos, prometeo] = await Promise.all([
     supabase.from('user_profiles').select('first_name,last_name,display_name').eq('user_id', user.id).maybeSingle(),
     supabase.rpc('get_my_roles'),
     getResumenAcademico(supabase, user.id),
     supabase.rpc('can_do', { p_permission_name: 'users.view_all' }),
     supabase.rpc('can_do', { p_permission_name: 'permissions.view' }),
+    leerMiAccesoAPrometeo(supabase, user.id),
   ]);
 
   const nombreCompleto = [perfil.data?.first_name, perfil.data?.last_name].filter(Boolean).join(' ').trim();
@@ -412,6 +465,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Re
     resumen.programas.estado === 'error' ||
     resumen.certificados.estado === 'error' ||
     lecturaRoles.estado === 'error' ||
+    prometeo.estado === 'error' ||
     Boolean(perfil.error);
 
   const registro = searchParams.registro === '1';
@@ -498,6 +552,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Re
         <div className="reticula grid min-w-0 grid-cols-1 content-start">
           <MisCertificados certificados={resumen.certificados} />
           <RolesYAmbitos roles={lecturaRoles} />
+          <MiPrometeo lectura={prometeo} />
         </div>
       </div>
 
