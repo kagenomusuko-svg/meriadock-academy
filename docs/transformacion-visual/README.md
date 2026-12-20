@@ -14,7 +14,7 @@ Este directorio debe poder leerse sin el contexto de conversaciones previas. Es 
 | 04 | Portal académico, resumen y perfil | **CERRADA_POSITIVA** (2026-12-18); se conservan los pendientes de validación con el servicio real |
 | 05 | Formación, cursos, sesiones, recursos y evaluaciones | **CERRADA_POSITIVA** (2026-12-18, sobre `b6dc056`); RG-26 trasladado a la fase 06; se conservan los pendientes de validación con el servicio real |
 | 06 | Validación integral y control de regresiones | **CERRADA_POSITIVA** (2026-12-19, D-38; sobre `4561ec7`). Informes 12, 13 y 14 y dictamen técnico final (documento 15). Se conservan como seguimiento los pendientes complementarios del documento 15, §3 |
-| 07 | Ampliación funcional posterior | **ABIERTA** (2026-12-19, D-38) para **F07-01, biblioteca integrada y lector de publicaciones** (**APROBADA**, D-40, informe 16; pendiente de O-1 y de la promoción O-2) y **F07-02, accesos institucionales** (**APROBADA**, D-43, informe 17; pendiente de Q5 y de la promoción) y **F07-03, preguntas frecuentes** (**EN_REVISION**, D-44, informe 18). Las demás funcionalidades requieren autorización específica |
+| 07 | Ampliación funcional posterior | **ABIERTA** (2026-12-19, D-38) para **F07-01, biblioteca integrada y lector de publicaciones** (**APROBADA**, D-40, informe 16; pendiente de O-1 y de la promoción O-2) y **F07-02, accesos institucionales** (**APROBADA**, D-43, informe 17; pendiente de Q5 y de la promoción) **F07-03, preguntas frecuentes** (**EN_REVISION**, D-44, informe 18) y **F07-04, cursos gratuitos y de pago** (**EN_REVISION**, D-45, informe 19; pendiente de Q6). Las demás funcionalidades requieren autorización específica |
 | HC-01 | Hito final: restitución de la configuración original de Vercel (aprobación de la versión definitiva, promoción deliberada, verificación, `autoAssignCustomDomains: true`, verificación de la restitución y acta de cierre) | PENDIENTE (registrado el 2026-12-19, D-30); último hito obligatorio; requiere autorización expresa |
 
 > **El cierre de las fases de implementación no autoriza la puesta en producción.** La apertura de Academia al público requiere una decisión expresa de la dirección, posterior a la fase 06.
@@ -44,6 +44,7 @@ Autoridad de transición: **la dirección del proyecto**, mediante autorización
 17. [`16_F07-01_BIBLIOTECA_Y_LECTOR.md`](./16_F07-01_BIBLIOTECA_Y_LECTOR.md) — F07-01: inventario de publicaciones, decisiones D-39, implementación de la Biblioteca y del lector integrado, verificación con datos simulados y reales, operaciones del operador y observaciones.
 18. [`17_F07-02_ACCESOS_A_PROGRAMAS.md`](./17_F07-02_ACCESOS_A_PROGRAMAS.md) — F07-02: inventario de `course_access_grants`, decisiones D-42, diseño sin migraciones con contrato provisional, implementación de las concesiones individuales, verificación y consulta de sólo lectura Q5.
 19. [`18_F07-03_PREGUNTAS_FRECUENTES.md`](./18_F07-03_PREGUNTAS_FRECUENTES.md) — F07-03: preguntas frecuentes (FD-11), decisiones D-44, contenido con sus fuentes, implementación de la página pública y verificación.
+20. [`19_F07-04_CURSOS_GRATUITOS_Y_DE_PAGO.md`](./19_F07-04_CURSOS_GRATUITOS_Y_DE_PAGO.md) — F07-04: inventario de precios y pagos, decisiones D-45, diseño sin migraciones con unidad provisional, implementación, verificación y consulta de sólo lectura Q6.
 
 ## Reglas permanentes del proyecto
 
