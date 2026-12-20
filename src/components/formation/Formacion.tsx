@@ -38,12 +38,8 @@ export function estadoDeInscripcion(status: string): string {
   }
 }
 
-/** Modalidad de acceso registrada (`courses.access_mode`). */
-export function modalidadDeAcceso(modo: string | null | undefined): { texto: string; abierto: boolean } {
-  return modo === 'free'
-    ? { texto: 'Acceso abierto', abierto: true }
-    : { texto: 'Acceso sujeto a autorización', abierto: false };
-}
+/** Modalidad de acceso registrada (`courses.access_mode`; F07-04, D-45). */
+export { modalidadDeAcceso } from '@/lib/costos';
 
 /** Descripción de la autoevaluación con datos registrados, o neutral. */
 export function descripcionDeAutoevaluacion(evaluacion: { preguntas: number | null; aprobacion: number | null } | null) {

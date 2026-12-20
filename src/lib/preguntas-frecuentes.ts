@@ -108,6 +108,16 @@ export const PREGUNTAS_FRECUENTES: Grupo[] = [
         fuente: 'modalidadDeAcceso (src/components/formation/Formacion.tsx); F07-02 (concesiones y texto del titular); RPC start_course',
       },
       {
+        id: 'programas-con-costo',
+        pregunta: '¿Algunos programas tienen costo?',
+        respuesta: [
+          'Sí. En el catálogo, cada programa indica si es «Gratuito» o «Con costo»; en un programa con costo, su página muestra el importe registrado.',
+          `Academia no recibe pagos en línea. Para inscribirte en un programa con costo, escribe a ${CORREO_CONTACTO}. Una vez confirmado el pago, la administración concede el acceso a tu cuenta y podrás iniciar el programa desde su página.`,
+        ],
+        enlaces: [correo],
+        fuente: 'F07-04, D-45 (modalidadDeAcceso y costo registrado en src/lib/costos.ts; inscripción por correo y concesión de F07-02)',
+      },
+      {
         id: 'acreditar',
         pregunta: '¿Cómo se acredita un programa?',
         respuesta: [

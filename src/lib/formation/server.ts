@@ -1,6 +1,7 @@
 import 'server-only';
 import { createClient } from '@/lib/supabase/server';
 import type { CourseProgress, FormationCourse, FormationModule } from '@/types/formation';
+import { costoRegistrado, type CostoRegistrado } from '@/lib/costos';
 
 export async function getAuthenticatedContext() {
   const supabase = createClient();
@@ -494,6 +495,23 @@ export async function leerCatalogo(supabase: Cliente): Promise<Lectura<ProgramaD
         .range(desde, hasta),
     ),
   );
+}
+
+/**
+ * F07-04: costo registrado de los programas con costo, en una consulta
+ * aparte. Si falla, la página sigue funcionando y el programa se presenta
+ * «Con costo» sin importe (O-03-04: nunca como gratuito).
+ */
+export async function leerCostos(supabase: Cliente, ids: string[]): Promise<Lectura<Map<string, CostoRegistrado | null>>> {
+  if (ids.length === 0) return { estado: 'ok', valor: new Map() };
+  const { data, error } = await supabase.from('courses').select('id,price_amount,currency').in('id', ids);
+  if (error || !Array.isArray(data)) return { estado: 'error' };
+  return {
+    estado: 'ok',
+    valor: new Map(
+      (data as { id: string; price_amount: unknown; currency: unknown }[]).map((f) => [f.id, costoRegistrado(f.price_amount, f.currency)]),
+    ),
+  };
 }
 
 /**

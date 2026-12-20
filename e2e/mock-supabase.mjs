@@ -348,6 +348,8 @@ const server = http.createServer(async (req, res) => {
         admin: false,
         sinPerfil: String(body.email).includes('sin-fila'),
         errorPerfil: String(body.email).includes('perfil-error'),
+        // F07-04: falla sólo la consulta del costo registrado.
+        falloCostos: String(body.email).includes('fallo-costos'),
         // Fase 04: el perfil de las cuentas dinámicas se actualiza de verdad
         // (sólo existen en este servidor y en una sola prueba).
         dinamico: true,
@@ -519,6 +521,9 @@ const server = http.createServer(async (req, res) => {
     const user = userFromAuth(req);
     if (user?.retraso) await retrasar(req, user);
     if (user?.errores?.includes(table)) {
+      return send(req, res, 500, { code: 'XX000', message: 'Error simulado', details: null, hint: null });
+    }
+    if (table === 'courses' && user?.falloCostos && String(url.searchParams.get('select') || '').includes('price_amount')) {
       return send(req, res, 500, { code: 'XX000', message: 'Error simulado', details: null, hint: null });
     }
 

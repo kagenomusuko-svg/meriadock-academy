@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import { ArrowRight, Award, BookOpen, CheckCircle2, Compass, GraduationCap, LibraryBig, LockKeyhole, Unlock } from 'lucide-react';
+import { ArrowRight, Award, BookOpen, CheckCircle2, Compass, GraduationCap, LibraryBig, LockKeyhole, Unlock, Wallet } from 'lucide-react';
 import {
   getResumenAcademico,
   leerCatalogo,
+  leerCostos,
   CERTIFICADO_EMITIDO,
   type CertificadoDelResumen,
   type ProgramaDelCatalogo,
@@ -16,6 +17,7 @@ import {
   fecha,
   modalidadDeAcceso,
 } from '@/components/formation/Formacion';
+import { etiquetaDeModalidad, type CostoRegistrado } from '@/lib/costos';
 import { Reintentar } from '@/components/portal/Reintentar';
 import { ButtonLink } from '@/components/ui/Button';
 import { IdentityCard } from '@/components/ui/Cards';
@@ -151,14 +153,16 @@ function TarjetaDePrograma({
   );
 }
 
-function TarjetaDelCatalogo({ programa }: { programa: ProgramaDelCatalogo }) {
+function TarjetaDelCatalogo({ programa, costo }: { programa: ProgramaDelCatalogo; costo: CostoRegistrado | null }) {
   const acceso = modalidadDeAcceso(programa.access_mode);
   const tituloId = `catalogo-${programa.id}`;
+  const icono =
+    acceso.tipo === 'gratuito' ? <Unlock size={16} /> : acceso.tipo === 'con-costo' ? <Wallet size={16} /> : <LockKeyhole size={16} />;
   return (
     <li>
       <article aria-labelledby={tituloId} className="flex h-full flex-col rounded-tarjeta border border-slate-200/80 bg-white p-5 shadow-tarjeta sm:p-6 lg:p-8">
         <div>
-          <StatusPill icon={acceso.abierto ? <Unlock size={16} /> : <LockKeyhole size={16} />}>{acceso.texto}</StatusPill>
+          <StatusPill icon={icono}>{etiquetaDeModalidad(acceso, costo)}</StatusPill>
         </div>
         <p className="mt-4 text-antetitulo font-bold uppercase text-verde-700">Programa</p>
         <h3 id={tituloId} className="mt-1 text-seccion font-bold text-verde-950 lg:text-seccion-lg">
@@ -188,6 +192,12 @@ export default async function FormationPage() {
   const publicados = new Map(catalogo.estado === 'ok' ? catalogo.valor.map((c) => [c.id, c]) : []);
   const inscritos = new Set(programas.estado === 'ok' ? programas.valor.map((p) => p.courseId) : []);
   const oferta = catalogo.estado === 'ok' ? catalogo.valor.filter((c) => !inscritos.has(c.id)) : [];
+  // F07-04: importe de los programas con costo; sin él, «Con costo» sin cifra.
+  const costos = await leerCostos(
+    supabase,
+    oferta.filter((c) => modalidadDeAcceso(c.access_mode).tipo === 'con-costo').map((c) => c.id),
+  );
+  const costoDe = (id: string) => (costos.estado === 'ok' ? costos.valor.get(id) ?? null : null);
 
   const certificadoDe = (courseId: string): CertificadoDelResumen | null => {
     if (certificados.estado !== 'ok') return null;
@@ -272,7 +282,7 @@ export default async function FormationPage() {
         ) : (
           <ul className="reticula grid grid-cols-1 lg:grid-cols-2">
             {oferta.map((programa) => (
-              <TarjetaDelCatalogo key={programa.id} programa={programa} />
+              <TarjetaDelCatalogo key={programa.id} programa={programa} costo={costoDe(programa.id)} />
             ))}
           </ul>
         )}

@@ -13,7 +13,7 @@ import { clasificarError, type ResultadoDeOperacion } from './operaciones';
  * decide el acceso con los permisos existentes (`access_mode`,
  * `course_access_grants`); la interfaz no lo presume ni lo sustituye.
  */
-export function StartCourseButton({ courseId, abierto }: { courseId: string; abierto: boolean }) {
+export function StartCourseButton({ courseId, abierto, conCosto = false }: { courseId: string; abierto: boolean; conCosto?: boolean }) {
   const [enviando, setEnviando] = useState(false);
   const [fallo, setFallo] = useState<ResultadoDeOperacion | null>(null);
   const router = useRouter();
@@ -59,7 +59,7 @@ export function StartCourseButton({ courseId, abierto }: { courseId: string; abi
           ) : (
             <p>
               El servicio no permitió iniciar este programa
-              {abierto ? '.' : '. Su acceso está sujeto a autorización.'} Si consideras que tu cuenta debería poder iniciarlo,
+              {abierto ? '.' : conCosto ? '. Para iniciarlo, la Academia debe confirmar antes tu inscripción.' : '. Su acceso está sujeto a autorización.'} Si consideras que tu cuenta debería poder iniciarlo,
               escribe a{' '}
               <a href={`mailto:${CORREO_CONTACTO}`} className="font-semibold underline underline-offset-2">
                 {CORREO_CONTACTO}

@@ -67,6 +67,8 @@ const CURSO_RESTRINGIDO = id('c0000000', 5);
 const CURSO_BORRADOR = id('c0000000', 6);
 const CURSO_FALLO = id('c0000000', 7);
 const CURSO_SIN_SESIONES = id('c0000000', 8);
+const CURSO_CON_COSTO = id('c0000000', 9);
+const CURSO_CON_COSTO_SIN_IMPORTE = id('c0000000', 10);
 
 const fuente = (raiz) => ({ source_repository: REPOSITORIO_SIMULADO, source_root: raiz });
 const cursos = [
@@ -78,6 +80,9 @@ const cursos = [
   { id: CURSO_BORRADOR, title: 'Programa en borrador', slug: 'programa-borrador', status: 'draft', access_mode: 'free', description: 'Programa ficticio no publicado.', created_at: '2026-01-06T00:00:00Z', ...fuente('programa-a') },
   { id: CURSO_FALLO, title: 'Programa con fuente no disponible', slug: 'programa-con-fallo', status: 'published', access_mode: 'free', description: 'Programa ficticio cuya fuente académica responde con error.', created_at: '2026-01-07T00:00:00Z', ...fuente('fallo-github') },
   { id: CURSO_SIN_SESIONES, title: 'Programa sin sesiones', slug: 'programa-sin-sesiones', status: 'published', access_mode: 'free', description: 'Programa ficticio sin sesiones publicadas.', created_at: '2026-01-08T00:00:00Z', ...fuente('programa-sin-sesiones') },
+  // F07-04: programas con costo (D-45), con y sin importe registrado.
+  { id: CURSO_CON_COSTO, title: 'Programa con costo de prueba', slug: 'programa-con-costo', status: 'published', access_mode: 'paid', price_amount: 1500, currency: 'MXN', description: 'Programa ficticio con costo registrado.', created_at: '2026-01-09T00:00:00Z', ...fuente('programa-restringido') },
+  { id: CURSO_CON_COSTO_SIN_IMPORTE, title: 'Programa con costo sin importe', slug: 'programa-con-costo-sin-importe', status: 'published', access_mode: 'paid', price_amount: null, currency: null, description: 'Programa ficticio con costo sin importe registrado.', created_at: '2026-01-10T00:00:00Z', ...fuente('programa-restringido') },
 ];
 
 const modulos = [];

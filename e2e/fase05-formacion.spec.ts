@@ -100,9 +100,13 @@ test.describe('Fase 05 · Formación: catálogo y programas', () => {
     // Inscritos y no publicados no se ofrecen en el catálogo.
     await expect(catalogo).not.toContainText('Programa de prueba A');
     await expect(page.locator('main')).not.toContainText('Programa en borrador');
-    // Denominación neutral: no se llama «diplomado» a todo programa; sin precios.
+    // Denominación neutral: no se llama «diplomado» a todo programa. Sin
+    // precios inventados: la única cifra es el costo registrado de un
+    // programa con costo (F07-04, D-45).
     await expect(page.locator('main')).not.toContainText(/diplomado/i);
-    await expect(page.locator('main')).not.toContainText(/\$|precio|pago/i);
+    await expect(page.locator('main')).not.toContainText(/precio|pago/i);
+    await expect(catalogo.locator('article', { hasText: 'Programa con costo de prueba' })).toContainText('Con costo · $1,500 MXN');
+    expect((await page.locator('main').innerText()).match(/\$/g) ?? []).toHaveLength(1);
     await expectNoHorizontalOverflow(page);
     await sinInfracciones(page);
   });

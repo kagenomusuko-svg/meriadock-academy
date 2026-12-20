@@ -16,14 +16,19 @@ import {
   Presentation,
   Route,
   ShieldCheck,
+  Mail,
   Unlock,
+  Wallet,
 } from 'lucide-react';
 import { discoverResources, type ContentResource } from '@/lib/content/github';
 import { leerMiConcesion, type MiConcesion } from '@/lib/accesos/servidor';
 import { fechaLegible } from '@/lib/accesos/contrato';
+import { costoLegible, etiquetaDeModalidad, type CostoRegistrado, type ModalidadDeAcceso } from '@/lib/costos';
+import { CORREO_CONTACTO } from '@/lib/institucional';
 import {
   CERTIFICADO_EMITIDO,
   leerCertificadosDeInscripcion,
+  leerCostos,
   leerInscripcion,
   leerPrograma,
   leerSesionesDelPrograma,
@@ -49,7 +54,7 @@ import { PestanasDelPrograma } from '@/components/formation/PestanasDelPrograma'
 import { ResourceTile } from '@/components/formation/ResourceTile';
 import { StartCourseButton } from '@/components/formation/StartCourseButton';
 import { Reintentar } from '@/components/portal/Reintentar';
-import { ButtonLink } from '@/components/ui/Button';
+import { ButtonLink, buttonClasses } from '@/components/ui/Button';
 import { RequirementCard, SectionCard } from '@/components/ui/Cards';
 import { Callout, StatusPill } from '@/components/ui/Controls';
 import { EmptyState } from '@/components/ui/States';
@@ -223,31 +228,66 @@ function textoDeAutorizacion(concesion: MiConcesion): string {
   return general;
 }
 
+/**
+ * F07-04 (D-45): programa con costo, sin cobro en línea. El pago se confirma
+ * fuera de Academia y el acceso se abre con una concesión (F07-02).
+ */
+function textoDeInscripcionConCosto(costo: CostoRegistrado | null, concesion: MiConcesion): string {
+  const importe = costo ? `Este programa tiene un costo de ${costoLegible(costo)}.` : 'Este programa tiene costo.';
+  const previa =
+    concesion?.situacion === 'vencida'
+      ? ` Tu autorización anterior venció${concesion.expires_at ? ` el ${fechaLegible(concesion.expires_at)}` : ''}.`
+      : concesion?.situacion === 'revocada'
+        ? ' Tu autorización anterior fue revocada.'
+        : '';
+  return `${importe}${previa} Academia no recibe pagos en línea: para inscribirte, escribe a ${CORREO_CONTACTO}. Una vez confirmado el pago, la administración concede el acceso a tu cuenta y podrás iniciar el programa aquí.`;
+}
+
+function iconoDeModalidad(modalidad: ModalidadDeAcceso, size: number) {
+  if (modalidad.tipo === 'gratuito') return <Unlock size={size} />;
+  if (modalidad.tipo === 'con-costo') return <Wallet size={size} />;
+  return <LockKeyhole size={size} />;
+}
+
 function ResumenSinInscripcion({
   curso,
   sesiones,
   concesion,
+  costo,
 }: {
   curso: FormationCourse;
   sesiones: Lectura<SesionDelPrograma[]>;
   concesion: MiConcesion;
+  costo: CostoRegistrado | null;
 }) {
   const acceso = modalidadDeAcceso(curso.access_mode);
+  const autorizado = concesion?.situacion === 'vigente';
+  const inscripcionPorCorreo = acceso.tipo === 'con-costo' && !autorizado;
   return (
     <Panel id="resumen" titulo="Iniciar el programa">
       <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
         <RequirementCard
-          icon={acceso.abierto ? <Unlock size={28} /> : <LockKeyhole size={28} />}
+          icon={iconoDeModalidad(acceso, 28)}
           eyebrow="Modalidad de acceso"
-          title={acceso.texto}
+          title={etiquetaDeModalidad(acceso, costo)}
           description={
             acceso.abierto
               ? 'Al iniciar el programa se registra tu inscripción y se habilitan sus sesiones, tu avance y las autoevaluaciones.'
-              : textoDeAutorizacion(concesion)
+              : inscripcionPorCorreo
+                ? textoDeInscripcionConCosto(costo, concesion)
+                : textoDeAutorizacion(concesion)
           }
         >
-          <div className="mt-4">
-            <StartCourseButton courseId={curso.id} abierto={acceso.abierto} />
+          {/* El servicio decide el acceso: «Iniciar programa» se conserva aunque
+              la concesión no se haya podido leer (O-03-04). */}
+          <div className="mt-4 space-y-3">
+            <StartCourseButton courseId={curso.id} abierto={acceso.abierto} conCosto={acceso.tipo === 'con-costo'} />
+            {inscripcionPorCorreo ? (
+              <a href={`mailto:${CORREO_CONTACTO}`} className={buttonClasses('outline').replace('h-12', 'min-h-[48px] py-2 text-center')}>
+                <Mail aria-hidden="true" size={18} />
+                Inscribirme por correo
+              </a>
+            ) : null}
           </div>
         </RequirementCard>
         <RequirementCard
@@ -477,15 +517,21 @@ export default async function ProgramaPage({
   if (inscripcionLeida.estado === 'error') return <FalloDeConsulta que="tu inscripción en el programa" volver={volverAFormacion} />;
   const inscripcion = inscripcionLeida.valor;
 
-  const restringido = !modalidadDeAcceso(curso.access_mode).abierto;
-  const [sesiones, certificados, presentacion, concesion] = await Promise.all([
+  const modalidad = modalidadDeAcceso(curso.access_mode);
+  const restringido = !modalidad.abierto;
+  const [sesiones, certificados, presentacion, concesion, costos] = await Promise.all([
     leerSesionesDelPrograma(supabase, curso.id, inscripcion ? user.id : null),
     inscripcion
       ? leerCertificadosDeInscripcion(supabase, user.id, inscripcion.id)
       : Promise.resolve<Lectura<CertificadoPropio[]>>({ estado: 'ok', valor: [] }),
     leerPresentacion(curso),
     !inscripcion && restringido ? leerMiConcesion(supabase, user.id, curso.id) : Promise.resolve<MiConcesion>(null),
+    !inscripcion && modalidad.tipo === 'con-costo'
+      ? leerCostos(supabase, [curso.id])
+      : Promise.resolve<Lectura<Map<string, CostoRegistrado | null>>>({ estado: 'ok', valor: new Map() }),
   ]);
+  // F07-04: sin importe legible, «Con costo» sin cifra (nunca «Gratuito»).
+  const costo = costos.estado === 'ok' ? costos.valor.get(curso.id) ?? null : null;
 
   const certificado =
     certificados.estado === 'ok'
@@ -544,8 +590,8 @@ export default async function ProgramaPage({
         </div>
       ) : (
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <StatusPill tone="onIdentity" icon={modalidadDeAcceso(curso.access_mode).abierto ? <Unlock size={16} /> : <LockKeyhole size={16} />}>
-            {modalidadDeAcceso(curso.access_mode).texto}
+          <StatusPill tone="onIdentity" icon={iconoDeModalidad(modalidad, 16)}>
+            {etiquetaDeModalidad(modalidad, costo)}
           </StatusPill>
         </div>
       )}
@@ -578,7 +624,7 @@ export default async function ProgramaPage({
             panel: inscripcion ? (
               <ResumenInscrito sesiones={sesiones} inscripcion={inscripcion} certificado={certificado} />
             ) : (
-              <ResumenSinInscripcion curso={curso} sesiones={sesiones} concesion={concesion} />
+              <ResumenSinInscripcion curso={curso} sesiones={sesiones} concesion={concesion} costo={costo} />
             ),
           },
           {
