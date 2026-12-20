@@ -158,7 +158,7 @@ No se detectó ninguna incidencia que aconseje la reversión.
 
 | Código | Causa | Intervención mínima |
 | --- | --- | --- |
-| **404** | El token no alcanza `publicaciones`, por ejemplo un token de grano fino limitado a `diplomados`. También puede ser que `PUBLICACIONES_REPOSITORIO` esté definida con otro valor | Añadir `kagenomusuko-svg/publicaciones` al token existente, con **Contents: Read-only**. Sin cambio de valor, de variables ni redespliegue: la Biblioteca lo toma en un máximo de 300 s. **Es un cambio de permisos de una credencial y requiere autorización.** En el segundo caso, retirar o corregir esa variable |
+| **404** | El token no alcanza `publicaciones`, por ejemplo un token de grano fino limitado a `diplomados`. También puede ser que `PUBLICACIONES_REPOSITORIO` esté definida con otro valor | Añadir `kagenomusuko-svg/publicaciones` al token existente, con **Contents: Read-only**. Sin cambio de valor, de variables ni redespliegue: la Biblioteca lo toma en la siguiente petición (§7.4). **Es un cambio de permisos de una credencial y requiere autorización.** En el segundo caso, retirar o corregir esa variable |
 | **401** | Token no válido o caducado. Formación también fallaría | Renovar el token (requiere autorización) |
 | **403** con límite de solicitudes | Límite temporal | Ninguna: la lectura se reintenta y queda en caché 300 s |
 | Sin código («no se pudo leer o no es válido») | Fallo de red o respuesta inesperada | Nueva investigación con el mensaje |
@@ -169,3 +169,59 @@ No se detectó ninguna incidencia que aconseje la reversión.
 3. Si el token configurado es de grano fino y qué repositorios alcanza.
 
 Si la dirección confirma que Formación muestra sus programas con su cuenta, queda probado que el token es válido.
+
+### 7.4. O-1: evidencia del operador, causa confirmada e intervención propuesta (2026-12-20)
+
+**Evidencia del operador.** Sólo lectura, sin cambios en credenciales ni en la configuración.
+- Registros de ejecución del despliegue `dpl_Fgyko3USQ4ZFkDWEdGrwBSDdGyte`: cuatro líneas entre las 17:56:56 y las 17:57:02 UTC, todas `[biblioteca] No se pudo leer el catálogo de publicaciones (404).`
+- `GITHUB_CONTENT_TOKEN` existe en producción y en *preview*. `PUBLICACIONES_REPOSITORIO` **no existe**.
+- El tipo de token y sus repositorios (petición 3) no se han informado.
+
+**Evidencia de la dirección.** Formación muestra los programas y conserva el progreso de las inscripciones. La Biblioteca sigue fallando tras reintentar.
+
+**Ruta y referencia de la petición, comprobadas por el equipo.**
+- Sin `PUBLICACIONES_REPOSITORIO`, el código (`src/lib/biblioteca/servidor.ts`) usa el valor por omisión. La petición de producción es, por tanto, `GET https://api.github.com/repos/kagenomusuko-svg/publicaciones/contents/catalogo.json?ref=main`.
+- Lleva las mismas cabeceras que Formación: `Authorization: Bearer` con `GITHUB_CONTENT_TOKEN`, `Accept: application/vnd.github+json` y `X-GitHub-Api-Version: 2022-11-28`.
+- Con el acceso de GitHub de la sesión del equipo, que no es el token de producción:
+  - el repositorio `kagenomusuko-svg/publicaciones` existe, es privado, su propietario es una cuenta de usuario y su rama por omisión es `main`;
+  - la rama `main` existe;
+  - `catalogo.json` está en la raíz de `main`: 11 067 bytes, base64, blob `75e2fed`, último cambio `c8ff3ab` del 2026-10-29.
+- **La ruta, el repositorio y la referencia son correctos:** un 404 no puede venir de ellos.
+
+**Cotejo y causa.**
+
+| Hipótesis | Evidencia | Resultado |
+| --- | --- | --- |
+| `PUBLICACIONES_REPOSITORIO` con otro valor | La variable no existe; se usa el valor por omisión, que es correcto | Descartada |
+| Ruta, rama o archivo inexistentes | Repositorio, rama `main` y `catalogo.json` comprobados | Descartada |
+| Token no válido o caducado | GitHub respondería 401, y Formación, que usa el mismo token, funciona | Descartada |
+| Límite de solicitudes | GitHub respondería 403 o 429, no 404 | Descartada |
+| Error fijado en caché | La caché de datos de Next.js sólo guarda respuestas 200 (`patch-fetch.js`): cada visita repite la petición, y los cuatro registros en seis segundos lo confirman | Descartada |
+| **El token no alcanza `publicaciones`** | GitHub responde 404, no 403, a un repositorio privado que la credencial no puede ver. El mismo token lee `diplomados`, del mismo propietario | **Confirmada** |
+
+**Intervención mínima propuesta (requiere autorización de la dirección).** Lo hace el operador, sobre el token existente:
+1. En GitHub, en la cuenta propietaria del token: *Settings › Developer settings › Personal access tokens › Fine-grained tokens* › el token configurado como `GITHUB_CONTENT_TOKEN` › *Edit*.
+2. En *Repository access* (*Only select repositories*), **añadir sólo `kagenomusuko-svg/publicaciones`**, conservando `diplomados` y los demás repositorios ya seleccionados.
+3. En *Repository permissions*, **Contents: Read-only**. Si ya figura así para `diplomados`, no se cambia nada: el permiso se aplica a todos los repositorios seleccionados. *Metadata: Read-only* es automático. No se añade ningún otro permiso.
+4. Guardar (*Update*).
+
+Este cambio:
+- **no regenera** el token y no cambia su valor, su caducidad ni las variables de Vercel;
+- no requiere redespliegue;
+- no altera Formación, Supabase ni Prometeo, ni escribe en `publicaciones`.
+
+Efecto: inmediato, en la siguiente visita a la Biblioteca. Desde entonces el catálogo queda en caché 300 s.
+
+**Si el token no es de grano fino.** Esto no está confirmado, porque no se informó la petición 3; el operador lo ve en el primer paso, sin modificar nada.
+- Un token clásico no se limita por repositorio.
+- En ese caso, el 404 indica que la cuenta propietaria del token no tiene acceso a `publicaciones`.
+- La intervención sería otra: dar a esa cuenta acceso de lectura al repositorio. **No se ejecuta sin una nueva valoración de la dirección.**
+
+**Comprobación posterior.**
+1. La dirección abre la Biblioteca con su cuenta: deben verse las 14 obras, y una ficha con su lector.
+2. El operador confirma que no hay nuevas líneas `[biblioteca]` en los registros.
+3. La dirección confirma que Formación sigue mostrando sus programas.
+4. El equipo repite `scripts/comprobacion-produccion-f07.mjs`: 10/10.
+
+**Reversión.** Quitar `publicaciones` de la lista de repositorios del token. La Biblioteca vuelve al estado actual, controlado y sin efecto en el resto.
+
