@@ -64,9 +64,9 @@ La dirección aprobó las propuestas A a D (§2). La fase 07 queda CERRADA_POSIT
 
 | Componente | Estado |
 | --- | --- |
-| 1. Versión definitiva | `e7e5c60` aprobada. Se da por cumplido al resolver O-1 (decisión C) |
+| 1. Versión definitiva | `e7e5c60` aprobada. Se da por cumplido al resolver O-1 (decisión C); O-1 abierta, con diagnóstico en el documento 21, §7.3 |
 | 2. Promoción deliberada | **Acreditado** por D-50 |
-| 3. Verificación de Academia e integración | **Parte del equipo hecha** (§6.2). Pendiente la lista de dominios del operador |
+| 3. Verificación de Academia e integración | **Cumplido** (§6.2 y §6.4) |
 | 4. Restitución | Pendiente; requiere autorización expresa |
 | 5. Verificación de la restitución | Pendiente |
 | 6. Acta de cierre | Pendiente |
@@ -85,3 +85,23 @@ A través del rewrite `www.meriadock.org.mx/academia`, anónima y sólo con lect
 
 1. **O-1:** confirmar si el token configurado como `GITHUB_CONTENT_TOKEN` en Vercel tiene lectura de contenidos sobre `kagenomusuko-svg/publicaciones` (documento 21, §7.2). La alternativa es abrir la Biblioteca con una cuenta real.
 2. **Componente 3:** lista completa de los dominios asignados al proyecto y el despliegue al que apunta cada uno.
+
+### 6.4. Componente 3: comprobación del operador (2026-12-20, sólo lectura)
+
+Proyecto `prj_K6kzmA0vPYJod7LUFVsmXC1E5Vkv`, con cinco alias, todos suyos según la consulta individual de cada uno:
+
+| Alias | Apunta a |
+| --- | --- |
+| `meriadock-academy-six.vercel.app` | `dpl_Fgyko3USQ4ZFkDWEdGrwBSDdGyte` (D-50) |
+| `academia.meriadock.org.mx` | `dpl_Fgyko3USQ4ZFkDWEdGrwBSDdGyte` |
+| `www.academia.meriadock.org.mx` | `dpl_Fgyko3USQ4ZFkDWEdGrwBSDdGyte` |
+| `meriadock-academy-hilario-olveras-projects.vercel.app` | `dpl_Fgyko3USQ4ZFkDWEdGrwBSDdGyte` |
+| `meriadock-academy-git-main-hilario-olveras-projects.vercel.app` | `dpl_9G4Fkkm2Vu6VLZRT6KDJCVdbZfQX`, la última compilación (READY) |
+
+- **Conciliación:** son los cinco dominios de D-29. D-50 citaba sólo tres.
+- **El quinto** es el alias de rama de Vercel: sigue siempre a la última compilación de `main`, también con la asignación automática desactivada. No es un dominio productivo y el ajuste de HC-01 no lo cambia.
+- **Los cuatro productivos** sirven la versión aprobada.
+
+**Componente 3: cumplido.** Verificación del equipo (§6.2) y del operador.
+
+**Comprobación de la dirección.** Con su cuenta habitual: inicio de sesión correcto y acceso a Prometeo correcto tras la promoción (evidencia para D-24). La Biblioteca no recupera el catálogo: O-1 sigue abierta (documento 21, §7.3). El componente 1 espera su resolución (decisión C). El componente 4 no se ha ejecutado.

@@ -186,13 +186,18 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 - **Regla:** cada funcionalidad exigirá su propio inventario, diseño de datos, autorización de migraciones y protocolo de validación.
 - **Preparación (2026-12-19):** procedimiento por funcionalidad, candidatas y propuesta de primera funcionalidad (F07-01, biblioteca integrada y lector de publicaciones, sin migraciones) en `15_DICTAMEN_TECNICO_FASE_06_Y_PREPARACION_FASE_07.md`, §4. Sin autorización todavía.
 
+### Candidatos de desarrollo posterior (fuera del mapa rector actual)
+
+- **Entorno didáctico de Prometeo en Academia** (registrado el 2026-12-20, D-52): ejercicios prácticos de metrología causal dentro de Academia. **No iniciado.** No interfiere con el cierre de HC-01. Exigirá autorización específica, su propio inventario y su diseño. Tendrá en cuenta que el motor de Prometeo se ejecuta protegido en su propia isla (informe 20, §2) y el plan rector de Prometeo.
+
 ### Hito final HC-01 — Restitución de la configuración original de Vercel
 
 - **Naturaleza:** **último hito obligatorio** del programa de transformación (determinación de la dirección del 2026-12-19, D-30). El programa no puede darse por concluido sin él.
 - **Estado:** **EN_CURSO** (2026-12-20). Preparado en `22_HC-01_PREPARACION.md`; decisiones A a D aprobadas (D-51).
   - Componente 1: versión definitiva `e7e5c60` aprobada, pendiente de resolver O-1.
   - Componente 2: acreditado por D-50.
-  - Componente 3: verificación del equipo hecha; pendiente la lista de dominios del operador.
+  - Componente 3: **cumplido** (equipo y operador; cinco alias conciliados).
+  - O-1: la Biblioteca no recupera el catálogo en producción. Causas internas descartadas; pendiente el código de respuesta de GitHub en los registros (documento 21, §7.3).
   - Componentes 4 a 6: pendientes. El 4 requiere autorización expresa.
 - **Fundamento:**
   - La desactivación de la asignación automática de dominios productivos (`autoAssignCustomDomains: false`, D-29) es una **medida temporal de control** durante la transformación.

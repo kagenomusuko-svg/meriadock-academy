@@ -135,3 +135,37 @@ No se detectó ninguna incidencia que aconseje la reversión.
   1. **Operador, sólo lectura:** en GitHub, confirmar si el token configurado como `GITHUB_CONTENT_TOKEN` en Vercel tiene lectura de contenidos sobre `kagenomusuko-svg/publicaciones`. Es decir, si figura entre los repositorios de un token de grano fino, o si es un token clásico con `repo`.
   2. **Cualquier cuenta real existente:** abrir `https://www.meriadock.org.mx/academia/biblioteca` con sesión y decir si aparece el catálogo, o «No se pudo consultar la biblioteca».
 - **Si falta el acceso:** la Biblioteca informa el error y el resto de Academia no se afecta. Ampliar el token no está autorizado. Se presentaría la justificación a la dirección.
+
+### 7.3. O-1: resultado y diagnóstico (2026-12-20)
+
+**Comprobación de la dirección, con su cuenta habitual:**
+- inicio de sesión correcto;
+- página de la Biblioteca accesible;
+- catálogo: **«No se pudo consultar la biblioteca»**;
+- acceso a Prometeo correcto.
+
+**Causas descartadas por el equipo, con evidencia:**
+
+| Posible causa | Evidencia | Resultado |
+| --- | --- | --- |
+| `catalogo.json` mayor de 1 MB (la API de contenidos lo devuelve sin contenido base64) | 11 067 bytes, `encoding: base64` | Descartada |
+| JSON no válido, o un cambio de formato que `interpretarCatalogo` rechace | Archivo sin cambios desde el 2026-10-29. El código de producción, con el archivo real, devuelve **14 obras** | Descartada |
+| Error fijado en la compilación | Las tres páginas de la Biblioteca son `force-dynamic` | Descartada |
+| Diferencia con la lectura de Formación | Misma API, mismas cabeceras y el mismo `GITHUB_CONTENT_TOKEN`. `diplomados` y `publicaciones` son privados y del mismo propietario | Descartada |
+| Catálogo servido públicamente (alternativa sin credencial) | `www.meriadock.org.mx/publicaciones/catalogo.json` responde 404 | No existe |
+
+**Causa pendiente de confirmar:** la respuesta de GitHub a la petición de producción. El servidor la registra en una línea: `[biblioteca] No se pudo leer el catálogo de publicaciones (NNN).`
+
+| Código | Causa | Intervención mínima |
+| --- | --- | --- |
+| **404** | El token no alcanza `publicaciones`, por ejemplo un token de grano fino limitado a `diplomados`. También puede ser que `PUBLICACIONES_REPOSITORIO` esté definida con otro valor | Añadir `kagenomusuko-svg/publicaciones` al token existente, con **Contents: Read-only**. Sin cambio de valor, de variables ni redespliegue: la Biblioteca lo toma en un máximo de 300 s. **Es un cambio de permisos de una credencial y requiere autorización.** En el segundo caso, retirar o corregir esa variable |
+| **401** | Token no válido o caducado. Formación también fallaría | Renovar el token (requiere autorización) |
+| **403** con límite de solicitudes | Límite temporal | Ninguna: la lectura se reintenta y queda en caché 300 s |
+| Sin código («no se pudo leer o no es válido») | Fallo de red o respuesta inesperada | Nueva investigación con el mensaje |
+
+**Lo que se pide al operador (sólo lectura):**
+1. En los registros de ejecución de Vercel del proyecto, la línea `[biblioteca]` de la hora de la comprobación de la dirección, con su código.
+2. Si en el entorno de producción existe la variable `PUBLICACIONES_REPOSITORIO`. Basta el nombre, sin su valor.
+3. Si el token configurado es de grano fino y qué repositorios alcanza.
+
+Si la dirección confirma que Formación muestra sus programas con su cuenta, queda probado que el token es válido.
