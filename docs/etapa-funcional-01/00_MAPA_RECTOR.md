@@ -40,11 +40,13 @@ Tras HC-01, cada push a `main` se publica en producción (RG-27). Por eso:
 | --- | --- | --- | --- |
 | EF-01 | Pendientes en seguimiento: **O-1 / RG-32**, ejecutar la ampliación autorizada (D-53) y comprobar la Biblioteca; **CV-CERT-01**, resultados de Q1 y Q2. Siguen en seguimiento sin plazo: RG-24-R, RG-06 y 8c-L | Operador y comprobación | Pendiente del operador |
 | EF-02 | **Estudio de viabilidad de D-52**, el entorno didáctico de Prometeo: lectura y análisis, sin código | Estudio | **Entregado para dictamen** (`01_EF-02_ESTUDIO_VIABILIDAD_PROMETEO_DIDACTICO.md`): viable; propuesta, la opción A como piloto; decisiones G-1 a G-4 |
+| EF-03 | **Piloto de práctica guiada con Prometeo** (D-57): tipo de recurso «Práctica con Prometeo» en las sesiones, latente tras `ACADEMIA_PROMETEO_DIDACTICO`, con plantilla para la autoría | Implementación latente (M-1) | **En curso** (`02_EF-03_PILOTO_PRACTICA_PROMETEO.md`) |
 
-Cualquier implementación derivada del estudio requiere una decisión posterior de la dirección, con su alcance y su interruptor.
+Cualquier implementación derivada del estudio requiere una decisión posterior de la dirección, con su alcance y su interruptor. Para EF-03 la da D-57.
 
 ## 4. Registro de decisiones de la etapa
 
 | Id | Decisión | Contenido |
 | --- | --- | --- |
 | D-56 | Apertura de la etapa funcional 01 (2026-12-21) | E-1 a E-4, según §1 |
+| D-57 | Dictamen del estudio EF-02 (2026-12-21) | **G-1:** opción **A, práctica guiada, como piloto**. **G-2:** la cuestión de qué rige en Prometeo (la isla o su plan rector, MA-10 y fase 12) se **difiere**: no bloquea A y se resolverá antes de cualquier opción B. **G-3:** acceso al piloto por **concesión individual** desde Academia (F07-05); sin acceso se puede leer el caso y la solución. **G-4:** piloto en el diplomado ***Autodeterminación causal***; la dirección o su autor aportan los casos y soluciones, y el equipo, el formato y una plantilla |

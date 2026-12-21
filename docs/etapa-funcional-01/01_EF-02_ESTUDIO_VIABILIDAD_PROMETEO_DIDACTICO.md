@@ -1,7 +1,7 @@
 # EF-02 — Estudio de viabilidad: entorno didáctico de Prometeo en Academia (D-52)
 
 - **Fecha:** 2026-12-21.
-- **Estado:** **ENTREGADO PARA DICTAMEN**. Es un estudio: no contiene código ni autoriza implementación.
+- **Estado:** **DICTAMINADO** (D-57): opción A como piloto; G-2 diferida; acceso por concesión individual; piloto en *Autodeterminación causal*.
 - **Autorización:** D-56 (E-3). Lectura de `kagenomusuko-svg/prometeo` (`abe1e80`, 2026-12-15) y del plan rector de Prometeo (`ecosistema-meriadock/Prometeo`, `a87ffe3`, corte del 2026-09-30). Ninguno de los dos se ha modificado.
 - **Objeto (D-52):** ejercicios prácticos de metrología causal dentro de Academia, sin duplicar ni exponer el motor de Prometeo.
 
