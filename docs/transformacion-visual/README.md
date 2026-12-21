@@ -48,6 +48,7 @@ Autoridad de transición: **la dirección del proyecto**, mediante autorización
 21. [`20_F07-05_PROMETEO_ACADEMICO.md`](./20_F07-05_PROMETEO_ACADEMICO.md) — F07-05: inventario de Prometeo y de `prometeo_access`, decisiones D-47, acceso en el resumen y administración sin migraciones, verificación y consulta de sólo lectura Q7.
 22. [`21_F07_CONSULTAS_Q5-Q7_Y_PROMOCION.md`](./21_F07_CONSULTAS_Q5-Q7_Y_PROMOCION.md) — consultas de sólo lectura Q5 a Q7 en una sola sentencia ([`consultas/Q5-Q7_solo_lectura.sql`](./consultas/Q5-Q7_solo_lectura.sql)), consecuencias de cada resultado y secuencia de la promoción única de F07-01 a F07-05.
 23. [`22_HC-01_PREPARACION.md`](./22_HC-01_PREPARACION.md) — preparación del hito final HC-01: consecuencia operativa de la restitución, decisiones de la dirección, componentes y su acreditación, y huella de producción previa.
+24. [`23_HC-01_ACTA_DE_CIERRE.md`](./23_HC-01_ACTA_DE_CIERRE.md) — acta de cierre del programa (borrador): estado de los componentes de HC-01, restitución de la asignación automática y su verificación, y asuntos que pasan a seguimiento.
 
 ## Reglas permanentes del proyecto
 
