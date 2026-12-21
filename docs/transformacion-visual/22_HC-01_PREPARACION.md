@@ -64,10 +64,10 @@ La dirección aprobó las propuestas A a D (§2). La fase 07 queda CERRADA_POSIT
 
 | Componente | Estado |
 | --- | --- |
-| 1. Versión definitiva | `e7e5c60` aprobada. Se da por cumplido al resolver O-1 (decisión C); O-1 abierta: causa confirmada; la intervención está autorizada (D-53) y pendiente de ejecución (documento 21, §7.5) |
+| 1. Versión definitiva | **Cumplido** (D-54): `e7e5c60`. O-1 deja de bloquear y pasa a seguimiento posterior, abierta (documento 21, §7.4 y §7.5) |
 | 2. Promoción deliberada | **Acreditado** por D-50 |
 | 3. Verificación de Academia e integración | **Cumplido** (§6.2 y §6.4) |
-| 4. Restitución | Pendiente; requiere autorización expresa |
+| 4. Restitución | **Autorizado** (D-54); instrucciones al operador en §6.5 |
 | 5. Verificación de la restitución | Pendiente |
 | 6. Acta de cierre | Pendiente |
 
@@ -105,3 +105,33 @@ Proyecto `prj_K6kzmA0vPYJod7LUFVsmXC1E5Vkv`, con cinco alias, todos suyos según
 **Componente 3: cumplido.** Verificación del equipo (§6.2) y del operador.
 
 **Comprobación de la dirección.** Con su cuenta habitual: inicio de sesión correcto y acceso a Prometeo correcto tras la promoción (evidencia para D-24). La Biblioteca no recupera el catálogo: O-1 sigue abierta (documento 21, §7.3). El componente 1 espera su resolución (decisión C). El componente 4 no se ha ejecutado.
+
+### 6.5. Componentes 4 y 5: autorización e instrucciones (D-54, 2026-12-21)
+
+**Huella inmediatamente anterior** (2026-12-21, 15:49 UTC, a través de `www.meriadock.org.mx/academia`):
+- `buildId` `REgulPFB8LcFfSopuave2`; hoja de estilos `d84ecae04256c22d.css`; comprobación funcional **10/10**.
+- Es la misma huella de §4, pese a los cuatro push documentales posteriores. La asignación automática sigue desactivada.
+- Desde `e7e5c60`, el código de la aplicación no ha cambiado: el único archivo fuera de `docs/` es `scripts/huella-produccion.mjs`, que no forma parte de la compilación. El primer despliegue automático servirá, por tanto, la misma aplicación aprobada.
+
+**Instrucciones al operador.**
+
+Componente 4, la restitución:
+1. Antes de empezar, que no haya ningún push a `main` en curso. El equipo no hará ninguno hasta recibir la confirmación del paso 4.
+2. En el proyecto `prj_K6kzmA0vPYJod7LUFVsmXC1E5Vkv` (Academia), y sólo en él, cambiar **únicamente** `autoAssignCustomDomains` a `true`. En el panel es el ajuste que asigna automáticamente los dominios de producción a los nuevos despliegues de producción. Por API: `PATCH /v9/projects/prj_K6kzmA0vPYJod7LUFVsmXC1E5Vkv` con el cuerpo `{"autoAssignCustomDomains": true}`.
+3. No modificar variables de entorno, dominios, alias, el token de contenidos, otros ajustes ni otros proyectos. No promover ni volver a desplegar nada.
+4. Comunicar la hora del cambio en UTC.
+
+Componente 5 (a), la lectura del valor persistido:
+
+5. Volver a leer la configuración del proyecto, en el panel o con `GET /v9/projects/prj_K6kzmA0vPYJod7LUFVsmXC1E5Vkv`, y comunicar el valor de `autoAssignCustomDomains`. No se piden tokens ni valores de variables.
+
+**Componente 5 (b), lo que hará después el equipo:**
+1. Push del borrador del acta de cierre. Es sólo documentación: crea el primer despliegue de producción con la asignación automática restituida.
+2. En unos 15 minutos, a través de `www.meriadock.org.mx/academia`, el `buildId` debe cambiar respecto a `REgulPFB8LcFfSopuave2`, y la hoja de estilos seguir siendo `d84ecae04256c22d.css`.
+3. Repetir la comprobación funcional, con resultado 10/10.
+4. Pedir al operador, en sólo lectura, el despliegue al que apuntan después los cuatro dominios productivos.
+
+**Si falla.** Si el `buildId` no cambia, la restitución no es efectiva: se informa y no se cierra. Si el despliegue automático presenta una incidencia, el operador puede volver a promover `dpl_Fgyko3USQ4ZFkDWEdGrwBSDdGyte`.
+
+**Desde el componente 4,** cada push a `main` se publica en producción (§1). Hasta el acta, el equipo sólo hará push de la documentación de HC-01.
+

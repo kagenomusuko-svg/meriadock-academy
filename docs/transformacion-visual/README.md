@@ -14,8 +14,8 @@ Este directorio debe poder leerse sin el contexto de conversaciones previas. Es 
 | 04 | Portal académico, resumen y perfil | **CERRADA_POSITIVA** (2026-12-18); se conservan los pendientes de validación con el servicio real |
 | 05 | Formación, cursos, sesiones, recursos y evaluaciones | **CERRADA_POSITIVA** (2026-12-18, sobre `b6dc056`); RG-26 trasladado a la fase 06; se conservan los pendientes de validación con el servicio real |
 | 06 | Validación integral y control de regresiones | **CERRADA_POSITIVA** (2026-12-19, D-38; sobre `4561ec7`). Informes 12, 13 y 14 y dictamen técnico final (documento 15). Se conservan como seguimiento los pendientes complementarios del documento 15, §3 |
-| 07 | Ampliación funcional posterior | **CERRADA_POSITIVA** (2026-12-20, D-51) con F07-01 a F07-05 en producción (D-50; informes 16 a 21). Pendiente O-1 antes del componente 1 de HC-01. Las candidatas no abiertas salen del programa |
-| HC-01 | Hito final: restitución de la configuración original de Vercel (aprobación de la versión definitiva, promoción deliberada, verificación, `autoAssignCustomDomains: true`, verificación de la restitución y acta de cierre) | PENDIENTE (registrado el 2026-12-19, D-30); último hito obligatorio; requiere autorización expresa |
+| 07 | Ampliación funcional posterior | **CERRADA_POSITIVA** (2026-12-20, D-51) con F07-01 a F07-05 en producción (D-50; informes 16 a 21). O-1 en seguimiento posterior, sin bloquear (D-54). Las candidatas no abiertas salen del programa |
+| HC-01 | Hito final: restitución de la configuración original de Vercel (aprobación de la versión definitiva, promoción deliberada, verificación, `autoAssignCustomDomains: true`, verificación de la restitución y acta de cierre) | EN_CURSO (D-51); componente 4 autorizado (D-54); último hito obligatorio |
 
 > **El cierre de las fases de implementación no autoriza la puesta en producción.** La apertura de Academia al público requiere una decisión expresa de la dirección, posterior a la fase 06.
 
