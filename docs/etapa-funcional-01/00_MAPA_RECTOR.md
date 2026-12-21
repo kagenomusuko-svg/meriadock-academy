@@ -39,7 +39,7 @@ Tras HC-01, cada push a `main` se publica en producción (RG-27). Por eso:
 | Id | Objeto | Tipo | Estado |
 | --- | --- | --- | --- |
 | EF-01 | Pendientes en seguimiento: **O-1 / RG-32**, ejecutar la ampliación autorizada (D-53) y comprobar la Biblioteca; **CV-CERT-01**, resultados de Q1 y Q2. Siguen en seguimiento sin plazo: RG-24-R, RG-06 y 8c-L | Operador y comprobación | Pendiente del operador |
-| EF-02 | **Estudio de viabilidad de D-52**, el entorno didáctico de Prometeo: lectura y análisis, sin código | Estudio | **En curso** (`01_EF-02_ESTUDIO_VIABILIDAD_PROMETEO_DIDACTICO.md`) |
+| EF-02 | **Estudio de viabilidad de D-52**, el entorno didáctico de Prometeo: lectura y análisis, sin código | Estudio | **Entregado para dictamen** (`01_EF-02_ESTUDIO_VIABILIDAD_PROMETEO_DIDACTICO.md`): viable; propuesta, la opción A como piloto; decisiones G-1 a G-4 |
 
 Cualquier implementación derivada del estudio requiere una decisión posterior de la dirección, con su alcance y su interruptor.
 
