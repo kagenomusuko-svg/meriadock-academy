@@ -193,15 +193,15 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
 ### Hito final HC-01 — Restitución de la configuración original de Vercel
 
 - **Naturaleza:** **último hito obligatorio** del programa de transformación (determinación de la dirección del 2026-12-19, D-30). El programa no puede darse por concluido sin él.
-- **Estado:** **EN_CURSO** (desde el 2026-12-20). Preparado en `22_HC-01_PREPARACION.md`; decisiones A a D aprobadas (D-51).
+- **Estado:** **CUMPLIDO** (2026-12-21, dictamen favorable D-55). **El programa de transformación queda cerrado.** Preparado en `22_HC-01_PREPARACION.md`; decisiones A a D aprobadas (D-51); acta `23_HC-01_ACTA_DE_CIERRE.md`.
   - Componente 1: **cumplido** (D-54). La versión definitiva es `e7e5c60`; O-1 no la bloquea.
   - Componente 2: acreditado por D-50.
   - Componente 3: **cumplido** (equipo y operador; cinco alias conciliados).
   - O-1: **abierta, en seguimiento posterior; no bloquea (D-54)**. Causa confirmada: el token no alcanza `publicaciones` (404). La ampliación está autorizada por D-53 y sin ejecutar (documento 21, §7.4 y §7.5).
   - Componente 4: **cumplido** (2026-12-21, 16:02:48 UTC; D-54).
   - Componente 5: **cumplido** funcionalmente; dominios 4/4 asignados solos a `dpl_2DP7TPGACeBQsqA99dbH3B5Wonkq`.
-  - Componente 6: acta definitiva presentada (`23_HC-01_ACTA_DE_CIERRE.md`), pendiente del dictamen de cierre.
-  - Siguiente etapa: deliberación preparada en `24_DELIBERACION_SIGUIENTE_ETAPA.md`; se abre con el dictamen.
+  - Componente 6: acta definitiva con dictamen favorable (D-55).
+  - Siguiente etapa: deliberación **abierta** (`24_DELIBERACION_SIGUIENTE_ETAPA.md`), sin implementación autorizada.
 - **Fundamento:**
   - La desactivación de la asignación automática de dominios productivos (`autoAssignCustomDomains: false`, D-29) es una **medida temporal de control** durante la transformación.
   - No es una modificación permanente del modelo operativo.

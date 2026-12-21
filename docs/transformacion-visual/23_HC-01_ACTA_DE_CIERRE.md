@@ -1,7 +1,7 @@
 # HC-01 — Acta de cierre del programa de transformación
 
-- **Estado del acta:** **DEFINITIVA**, presentada para el dictamen de la dirección (2026-12-21). El acta no declara el cierre: lo declara ese dictamen.
-- **Estado de HC-01:** EN_CURSO. Los componentes 1 a 5 están acreditados; el 6 espera el dictamen.
+- **Estado del acta:** **DEFINITIVA**, con **dictamen favorable** de la dirección (2026-12-21, D-55).
+- **Estado de HC-01:** **CUMPLIDO**. **El programa de transformación visual de Academia Meriadock queda cerrado.**
 
 ## 1. Programa
 
@@ -21,7 +21,7 @@
 | 3 | Verificación de Academia e integración institucional | **Cumplido** | Documento 22, §6.2 y §6.4 |
 | 4 | Restitución de `autoAssignCustomDomains: true` | **Cumplido** | Operador, 2026-12-21T16:02:48.214Z (§3) |
 | 5 | Verificación de la restitución | **Cumplido** en su parte funcional, con la limitación de (a) | §4 |
-| 6 | Acta de cierre y dictamen | Acta presentada; **dictamen pendiente** | Este documento |
+| 6 | Acta de cierre y dictamen | **Cumplido** | Este documento y D-55 |
 
 ## 3. Componente 4: restitución (operador, D-54)
 
@@ -88,8 +88,8 @@ No condicionan el cierre.
 - La medida temporal de D-29 termina con este hito.
 - Cualquier desarrollo posterior necesita el modelo de trabajo que la dirección determine. Se propone en `24_DELIBERACION_SIGUIENTE_ETAPA.md`.
 
-## 7. Declaración propuesta
+## 7. Declaración de cierre
 
-Para el dictamen de la dirección:
+Propuesta por el equipo y aprobada por el dictamen favorable de la dirección (D-55):
 
 > Con los componentes 1 a 5 acreditados, **HC-01 se da por cumplido** y **el programa de transformación visual de Academia Meriadock queda cerrado**. La versión definitiva es la de `e7e5c60`. O-1 y los pendientes de §5 pasan a seguimiento posterior.

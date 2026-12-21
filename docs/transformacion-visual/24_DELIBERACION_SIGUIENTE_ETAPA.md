@@ -1,7 +1,7 @@
 # Siguiente etapa de desarrollo funcional de Academia — preparación de la deliberación
 
 - **Fecha:** 2026-12-21.
-- **Estado:** **PREPARADA**. Se abre con el dictamen de cierre de HC-01. No autoriza ni inicia ninguna implementación.
+- **Estado:** **ABIERTA** (2026-12-21, D-55), pendiente de las decisiones E-1 a E-4 (§4). No autoriza ni inicia ninguna implementación.
 - **Fuentes:**
   - mapa rector: horizonte y candidatos posteriores;
   - documento 15, §3 y §4: pendientes y candidatas;

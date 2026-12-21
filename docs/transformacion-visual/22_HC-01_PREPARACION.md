@@ -1,7 +1,7 @@
 # HC-01 — Preparación del hito final (restitución de la configuración de Vercel)
 
 - **Fecha:** 2026-12-20.
-- **Estado de HC-01:** PENDIENTE. Este documento lo prepara; **no ejecuta ningún componente**. Cada componente requiere la autorización expresa de la dirección (D-30).
+- **Estado de HC-01:** **CUMPLIDO** (2026-12-21, D-55); acta en el documento 23. Este documento lo preparó; cada componente requirió la autorización expresa de la dirección (D-30).
 - **Situación de partida:**
   - fase 06 CERRADA_POSITIVA (D-38);
   - fase 07 ABIERTA, con F07-01 a F07-05 aprobados y **en producción** desde el 2026-12-20 (D-50);
@@ -69,7 +69,7 @@ La dirección aprobó las propuestas A a D (§2). La fase 07 queda CERRADA_POSIT
 | 3. Verificación de Academia e integración | **Cumplido** (§6.2 y §6.4) |
 | 4. Restitución | **Cumplido**: el operador la ejecutó a las 2026-12-21T16:02:48.214Z (documento 23, §3) |
 | 5. Verificación de la restitución | **Cumplido** funcionalmente: los cuatro dominios se asignaron solos a `dpl_2DP7TPGACeBQsqA99dbH3B5Wonkq`. La lectura directa (a) no se pudo acreditar (documento 23, §4) |
-| 6. Acta de cierre | Acta definitiva presentada (documento 23); dictamen pendiente |
+| 6. Acta de cierre | **Cumplido**: dictamen favorable (D-55, documento 23) |
 
 ### 6.2. Componente 3: verificación del equipo (2026-12-20, 09:41 UTC)
 
