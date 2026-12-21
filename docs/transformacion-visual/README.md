@@ -4,6 +4,8 @@ Expediente del proyecto de transformación visual de Academia Meriadock, pertene
 
 Este directorio debe poder leerse sin el contexto de conversaciones previas. Es la fuente documental del proyecto; no sustituye a `AGENTS.md`, `README.md`, `docs/ALTA_DE_NUEVOS_CURSOS.md` ni `docs/CONVENCIONES_DE_PRESENTACION_DE_CURSOS.md`, que conservan su autoridad sobre Formación.
 
+> **Programa cerrado (2026-12-21, D-55).** El trabajo posterior continúa en [`../etapa-funcional-01/`](../etapa-funcional-01/00_MAPA_RECTOR.md) (D-56).
+
 ## Estado vigente
 
 | Fase | Objeto | Estado |

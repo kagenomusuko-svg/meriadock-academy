@@ -1,7 +1,7 @@
 # Siguiente etapa de desarrollo funcional de Academia — preparación de la deliberación
 
 - **Fecha:** 2026-12-21.
-- **Estado:** **ABIERTA** (2026-12-21, D-55), pendiente de las decisiones E-1 a E-4 (§4). No autoriza ni inicia ninguna implementación.
+- **Estado:** **RESUELTA** (2026-12-21, D-56): M-1; pendientes y estudio de D-52; estudio autorizado; nuevo mapa rector en `../etapa-funcional-01/00_MAPA_RECTOR.md`.
 - **Fuentes:**
   - mapa rector: horizonte y candidatos posteriores;
   - documento 15, §3 y §4: pendientes y candidatas;
