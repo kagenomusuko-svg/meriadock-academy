@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { BookOpen, ClipboardCheck, FileText, Lightbulb, LockKeyhole, PencilLine } from 'lucide-react';
+import { BookOpen, Calculator, ClipboardCheck, FileText, Lightbulb, LockKeyhole, PencilLine } from 'lucide-react';
 import type { GitHubContentKind } from '@/lib/content/github';
 import { ETIQUETA_DE_TIPO } from '@/lib/formation/presentacion';
 
@@ -14,6 +14,7 @@ const ICONOS: Record<GitHubContentKind, typeof FileText> = {
   reading: BookOpen,
   activity: PencilLine,
   private_tool: LockKeyhole,
+  practice: Calculator,
   assessment: ClipboardCheck,
   supplemental: Lightbulb,
 };
@@ -23,6 +24,7 @@ const TINTES: Record<GitHubContentKind, string> = {
   reading: 'bg-tinte-verde text-verde-900',
   activity: 'bg-tinte-gris text-verde-900',
   private_tool: 'bg-plata/40 text-verde-950',
+  practice: 'bg-tinte-verde text-verde-900',
   assessment: 'bg-verde-900 text-white',
   supplemental: 'bg-verde-100 text-verde-900',
 };

@@ -40,7 +40,7 @@ Tras HC-01, cada push a `main` se publica en producción (RG-27). Por eso:
 | --- | --- | --- | --- |
 | EF-01 | Pendientes en seguimiento: **O-1 / RG-32**, ejecutar la ampliación autorizada (D-53) y comprobar la Biblioteca; **CV-CERT-01**, resultados de Q1 y Q2. Siguen en seguimiento sin plazo: RG-24-R, RG-06 y 8c-L | Operador y comprobación | Pendiente del operador |
 | EF-02 | **Estudio de viabilidad de D-52**, el entorno didáctico de Prometeo: lectura y análisis, sin código | Estudio | **Entregado para dictamen** (`01_EF-02_ESTUDIO_VIABILIDAD_PROMETEO_DIDACTICO.md`): viable; propuesta, la opción A como piloto; decisiones G-1 a G-4 |
-| EF-03 | **Piloto de práctica guiada con Prometeo** (D-57): tipo de recurso «Práctica con Prometeo» en las sesiones, latente tras `ACADEMIA_PROMETEO_DIDACTICO`, con plantilla para la autoría | Implementación latente (M-1) | **En curso** (`02_EF-03_PILOTO_PRACTICA_PROMETEO.md`) |
+| EF-03 | **Piloto de práctica guiada con Prometeo** (D-57): tipo de recurso «Práctica con Prometeo» en las sesiones, latente tras `ACADEMIA_PROMETEO_DIDACTICO`, con plantilla para la autoría | Implementación latente (M-1) | **EN_REVISION** (`02_EF-03_PILOTO_PRACTICA_PROMETEO.md`): latente en producción; regresión sin fallos; activación no solicitada |
 
 Cualquier implementación derivada del estudio requiere una decisión posterior de la dirección, con su alcance y su interruptor. Para EF-03 la da D-57.
 

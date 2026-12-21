@@ -24,6 +24,7 @@ const SLUG_DE_GRUPO: Record<(typeof GRUPOS_DE_SESION)[number], string> = {
   Contenido: 'contenido',
   Lecturas: 'lecturas',
   Actividades: 'actividades',
+  'Práctica con Prometeo': 'practica-con-prometeo',
   'Trabajo privado': 'trabajo-privado',
 };
 

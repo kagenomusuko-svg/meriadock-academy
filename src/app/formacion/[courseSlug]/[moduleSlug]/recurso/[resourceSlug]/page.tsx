@@ -3,7 +3,10 @@ import { ErrorDeFuente, cargarSesion, leerRecursosDeSesion } from '@/lib/formati
 import { ETIQUETA_DE_TIPO, prepararRecursoDeSesion, recursosEnOrdenDeLectura, tituloVisible } from '@/lib/formation/presentacion';
 import { EnlaceDeRegreso, EstadoDeFormacion, NavegacionSecuencial } from '@/components/formation/Formacion';
 import { MarkdownArticle } from '@/components/formation/MarkdownArticle';
+import { AccesoParaLaPractica, SolucionPlegada } from '@/components/formation/PracticaConPrometeo';
 import { Callout } from '@/components/ui/Controls';
+import { separarSolucion } from '@/lib/practica/contrato';
+import { leerMiAccesoAPrometeo } from '@/lib/prometeo/servidor';
 import { LockKeyhole } from 'lucide-react';
 
 /**
@@ -22,7 +25,7 @@ export default async function RecursoPage({
 }) {
   const carga = await cargarSesion(params.courseSlug, params.moduleSlug);
   if (carga.estado === 'pagina') return carga.pagina;
-  const { curso, sesion } = carga.contexto;
+  const { curso, sesion, supabase, user } = carga.contexto;
   const base = `/formacion/${curso.slug}/${sesion.slug}`;
   const volverALaSesion = { href: base, texto: 'Volver a la sesión' };
 
@@ -52,6 +55,12 @@ export default async function RecursoPage({
   // visible del recurso hace de título (presentación, no contenido).
   if (!/^#\s+\S/m.test(preparado)) preparado = `# ${tituloVisible(recurso.title)}\n\n${preparado}`;
 
+  // EF-03 (D-57): sólo se descubren prácticas con el interruptor activo.
+  const esPractica = recurso.kind === 'practice';
+  const practica = esPractica ? separarSolucion(preparado) : null;
+  if (practica) preparado = practica.practica;
+  const accesoAPrometeo = esPractica ? await leerMiAccesoAPrometeo(supabase, user.id) : null;
+
   const anterior = indice > 0 ? navegables[indice - 1] : null;
   const siguiente = indice < navegables.length - 1 ? navegables[indice + 1] : null;
   const evaluacion = sesion.evaluacion?.publicada;
@@ -68,11 +77,18 @@ export default async function RecursoPage({
             Este recurso no se entrega ni forma parte de la calificación.
           </Callout>
         ) : null}
+        {accesoAPrometeo ? <AccesoParaLaPractica lectura={accesoAPrometeo} /> : null}
       </div>
 
       <div className="mx-auto max-w-[44rem] rounded-tarjeta border border-slate-200/80 bg-white px-5 py-8 shadow-tarjeta sm:px-10 sm:py-12 lg:px-16 lg:py-14">
         <MarkdownArticle markdown={preparado} />
       </div>
+
+      {practica?.solucion ? (
+        <div className="mx-auto max-w-[44rem]">
+          <SolucionPlegada markdown={practica.solucion} />
+        </div>
+      ) : null}
 
       <div className="mx-auto max-w-[44rem]">
         <NavegacionSecuencial

@@ -18,7 +18,7 @@ const ETIQUETA_PEDAGOGICA = /^(?:Pregunta|Instrucci[oó]n|Tarea|Consigna|Objetiv
 const LINEA_CON_ETIQUETA = /^\*\*([^*\r\n]{1,60}?):\*\*/;
 
 /** Prefijos organizativos que no forman parte del nombre del recurso (§2, §4). */
-const PREFIJO_ORGANIZATIVO = /^(?:Bloque|Actividad|Herramienta(?:\s+de\s+aplicaci[oó]n)?)\s+\d+\s*(?:[·:—–-]\s*)?/i;
+const PREFIJO_ORGANIZATIVO = /^(?:Bloque|Actividad|Pr[aá]ctica(?:\s+(?:con\s+)?Prometeo)?|Herramienta(?:\s+de\s+aplicaci[oó]n)?)\s+\d+\s*(?:[·:—–-]\s*)?/i;
 
 /** Nombre visible del recurso: sin prefijos organizativos (§2, §4). */
 export function tituloVisible(titulo: string): string {
@@ -31,12 +31,13 @@ export const ETIQUETA_DE_TIPO: Record<GitHubContentKind, string> = {
   reading: 'Lectura',
   activity: 'Actividad',
   private_tool: 'Trabajo privado',
+  practice: 'Práctica con Prometeo',
   assessment: 'Evaluación',
   supplemental: 'Presentación',
 };
 
 /** Categorías vigentes de la sesión, en su orden académico. */
-export const GRUPOS_DE_SESION = ['Contenido', 'Lecturas', 'Actividades', 'Trabajo privado'] as const;
+export const GRUPOS_DE_SESION = ['Contenido', 'Lecturas', 'Actividades', 'Práctica con Prometeo', 'Trabajo privado'] as const;
 
 /**
  * Retira la ficha editorial que sigue al título de una lectura: líneas
@@ -291,6 +292,10 @@ export function prepararRecursoDeSesion(markdown: string, kind: string) {
 
   if (kind === 'reading') {
     prepared = stripLeadingReadingMetadata(prepararLectura(markdown, prepared));
+  }
+
+  if (kind === 'practice') {
+    prepared = prepared.replace(/^(#{1,6})\s+Pr[aá]ctica\s+\d+\s*(?:·|:|-)\s*(.+?)\s*$/gim, '$1 $2');
   }
 
   if (kind === 'activity') {

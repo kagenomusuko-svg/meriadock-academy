@@ -140,6 +140,16 @@ La interfaz debe explicar de forma breve que ese trabajo no se entrega ni forma 
 
 No utilizar la intimidad del estudiante como criterio de acreditación.
 
+## 8 bis. Práctica con Prometeo
+
+Desde la etapa funcional 01 (EF-03, D-57), una sesión puede incluir prácticas guiadas con Prometeo. La práctica se presenta en Academia y se calcula en Prometeo.
+
+- El archivo es un Markdown cuyo nombre contiene `Practica_Prometeo`, con el encabezado `## Práctica N · Título`.
+- La solución comentada es la última sección, `## Solución comentada`. Academia la muestra plegada.
+- Es formativa: no se entrega, no se califica y no cuenta para la acreditación.
+- Plantilla: `docs/etapa-funcional-01/plantillas/NN_Practica_Prometeo_N_Titulo.md`.
+- Sólo se muestra con el interruptor `ACADEMIA_PROMETEO_DIDACTICO` activado en el entorno.
+
 ## 9. Jerarquía visual
 
 La presentación debe mantenerse sobria, clara e institucional.

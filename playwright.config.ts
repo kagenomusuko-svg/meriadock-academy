@@ -18,6 +18,7 @@ import { defineConfig, devices } from '@playwright/test';
  */
 const MOCK_PORT = 54329;
 const APP_PORT = 3100;
+const APP_PORT_INTERRUPTOR = 3101;
 const MOCK_URL = `http://127.0.0.1:${MOCK_PORT}`;
 
 // Fase 05: el contenido académico se sirve desde e2e/contenido-simulado/
@@ -87,6 +88,17 @@ export default defineConfig({
       env: appEnv,
       reuseExistingServer: !process.env.CI,
       timeout: 300_000,
+    },
+    {
+      // Etapa funcional 01, EF-03 (modelo M-1, D-56): la misma compilación con
+      // el interruptor de la práctica con Prometeo activado. La regresión
+      // general corre en APP_PORT, con el interruptor desactivado, como en
+      // producción; sólo e2e/ef03-practica-prometeo.spec.ts usa este servidor.
+      command: `npx next start -p ${APP_PORT_INTERRUPTOR} -H 127.0.0.1`,
+      url: `http://127.0.0.1:${APP_PORT_INTERRUPTOR}/academia/sistema-visual`,
+      env: { ...appEnv, ACADEMIA_PROMETEO_DIDACTICO: '1' },
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
     },
   ],
 });

@@ -1,10 +1,12 @@
 import 'server-only';
+import { esArchivoDePractica, practicaActiva } from '@/lib/practica/contrato';
 
 export type GitHubContentKind =
   | 'content'
   | 'reading'
   | 'activity'
   | 'private_tool'
+  | 'practice'
   | 'assessment'
   | 'supplemental';
 
@@ -484,6 +486,7 @@ function slugify(value: string) {
 function classify(name: string, parent = ''): GitHubContentKind {
   const value = `${parent}/${name}`.toLowerCase();
   if (value.includes('evaluacion')) return 'assessment';
+  if (esArchivoDePractica(name)) return 'practice';
   if (value.includes('herramienta')) return 'private_tool';
   if (value.includes('actividad')) return 'activity';
   if (value.includes('lectura')) return 'reading';
@@ -495,6 +498,7 @@ function groupFor(kind: GitHubContentKind) {
     case 'reading': return 'Lecturas';
     case 'activity': return 'Actividades';
     case 'private_tool': return 'Trabajo privado';
+    case 'practice': return 'Práctica con Prometeo';
     case 'assessment': return 'Evaluación';
     default: return 'Contenido';
   }
@@ -523,7 +527,10 @@ export async function discoverResources(repository: string, directory: string): 
     }
     return [];
   });
-  const pendientes = porCarpeta.flat();
+  // EF-03 (D-57, modelo M-1): sin el interruptor, las prácticas con
+  // Prometeo no se descubren y nada cambia respecto de la versión anterior.
+  const activa = practicaActiva();
+  const pendientes = porCarpeta.flat().filter((p) => activa || p.kind !== 'practice');
 
   const titulos = await conLimite(pendientes, CONCURRENCIA_DE_LECTURA, (p) => titleForResource(repository, p.entrada, p.kind));
   const resources: ContentResource[] = pendientes.map((p, i) => ({
