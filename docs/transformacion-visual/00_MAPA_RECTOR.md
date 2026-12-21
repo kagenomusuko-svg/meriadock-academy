@@ -198,7 +198,10 @@ Commit de partida: `c402d6091c8fe15d135f25f94808f2f98563f63a` (`main`, «Normali
   - Componente 2: acreditado por D-50.
   - Componente 3: **cumplido** (equipo y operador; cinco alias conciliados).
   - O-1: **abierta, en seguimiento posterior; no bloquea (D-54)**. Causa confirmada: el token no alcanza `publicaciones` (404). La ampliación está autorizada por D-53 y sin ejecutar (documento 21, §7.4 y §7.5).
-  - Componente 4: **ejecutado** el 2026-12-21 a las 16:02:48 UTC (D-54). Componente 5: en curso, con la prueba funcional del borrador del acta (`23_HC-01_ACTA_DE_CIERRE.md`). Componente 6: pendiente.
+  - Componente 4: **cumplido** (2026-12-21, 16:02:48 UTC; D-54).
+  - Componente 5: **cumplido** funcionalmente; dominios 4/4 asignados solos a `dpl_2DP7TPGACeBQsqA99dbH3B5Wonkq`.
+  - Componente 6: acta definitiva presentada (`23_HC-01_ACTA_DE_CIERRE.md`), pendiente del dictamen de cierre.
+  - Siguiente etapa: deliberación preparada en `24_DELIBERACION_SIGUIENTE_ETAPA.md`; se abre con el dictamen.
 - **Fundamento:**
   - La desactivación de la asignación automática de dominios productivos (`autoAssignCustomDomains: false`, D-29) es una **medida temporal de control** durante la transformación.
   - No es una modificación permanente del modelo operativo.

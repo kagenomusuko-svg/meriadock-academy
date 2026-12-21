@@ -15,7 +15,7 @@ Este directorio debe poder leerse sin el contexto de conversaciones previas. Es 
 | 05 | Formación, cursos, sesiones, recursos y evaluaciones | **CERRADA_POSITIVA** (2026-12-18, sobre `b6dc056`); RG-26 trasladado a la fase 06; se conservan los pendientes de validación con el servicio real |
 | 06 | Validación integral y control de regresiones | **CERRADA_POSITIVA** (2026-12-19, D-38; sobre `4561ec7`). Informes 12, 13 y 14 y dictamen técnico final (documento 15). Se conservan como seguimiento los pendientes complementarios del documento 15, §3 |
 | 07 | Ampliación funcional posterior | **CERRADA_POSITIVA** (2026-12-20, D-51) con F07-01 a F07-05 en producción (D-50; informes 16 a 21). O-1 en seguimiento posterior, sin bloquear (D-54). Las candidatas no abiertas salen del programa |
-| HC-01 | Hito final: restitución de la configuración original de Vercel (aprobación de la versión definitiva, promoción deliberada, verificación, `autoAssignCustomDomains: true`, verificación de la restitución y acta de cierre) | EN_CURSO (D-51); componente 4 autorizado (D-54); último hito obligatorio |
+| HC-01 | Hito final: restitución de la configuración original de Vercel (aprobación de la versión definitiva, promoción deliberada, verificación, `autoAssignCustomDomains: true`, verificación de la restitución y acta de cierre) | EN_CURSO (D-51): componentes 1 a 5 acreditados; acta presentada, pendiente del dictamen de cierre |
 
 > **El cierre de las fases de implementación no autoriza la puesta en producción.** La apertura de Academia al público requiere una decisión expresa de la dirección, posterior a la fase 06.
 
@@ -48,7 +48,8 @@ Autoridad de transición: **la dirección del proyecto**, mediante autorización
 21. [`20_F07-05_PROMETEO_ACADEMICO.md`](./20_F07-05_PROMETEO_ACADEMICO.md) — F07-05: inventario de Prometeo y de `prometeo_access`, decisiones D-47, acceso en el resumen y administración sin migraciones, verificación y consulta de sólo lectura Q7.
 22. [`21_F07_CONSULTAS_Q5-Q7_Y_PROMOCION.md`](./21_F07_CONSULTAS_Q5-Q7_Y_PROMOCION.md) — consultas de sólo lectura Q5 a Q7 en una sola sentencia ([`consultas/Q5-Q7_solo_lectura.sql`](./consultas/Q5-Q7_solo_lectura.sql)), consecuencias de cada resultado y secuencia de la promoción única de F07-01 a F07-05.
 23. [`22_HC-01_PREPARACION.md`](./22_HC-01_PREPARACION.md) — preparación del hito final HC-01: consecuencia operativa de la restitución, decisiones de la dirección, componentes y su acreditación, y huella de producción previa.
-24. [`23_HC-01_ACTA_DE_CIERRE.md`](./23_HC-01_ACTA_DE_CIERRE.md) — acta de cierre del programa (borrador): estado de los componentes de HC-01, restitución de la asignación automática y su verificación, y asuntos que pasan a seguimiento.
+24. [`23_HC-01_ACTA_DE_CIERRE.md`](./23_HC-01_ACTA_DE_CIERRE.md) — acta de cierre del programa: componentes de HC-01, restitución de la asignación automática y su verificación funcional, asuntos en seguimiento y declaración propuesta.
+25. [`24_DELIBERACION_SIGUIENTE_ETAPA.md`](./24_DELIBERACION_SIGUIENTE_ETAPA.md) — preparación de la deliberación sobre la siguiente etapa: modelo de trabajo tras HC-01, candidatos (incluido D-52), propuesta del equipo y decisiones de la dirección.
 
 ## Reglas permanentes del proyecto
 

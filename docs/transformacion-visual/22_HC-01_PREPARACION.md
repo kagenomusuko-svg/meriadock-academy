@@ -67,9 +67,9 @@ La dirección aprobó las propuestas A a D (§2). La fase 07 queda CERRADA_POSIT
 | 1. Versión definitiva | **Cumplido** (D-54): `e7e5c60`. O-1 deja de bloquear y pasa a seguimiento posterior, abierta (documento 21, §7.4 y §7.5) |
 | 2. Promoción deliberada | **Acreditado** por D-50 |
 | 3. Verificación de Academia e integración | **Cumplido** (§6.2 y §6.4) |
-| 4. Restitución | **Ejecutado** por el operador a las 2026-12-21T16:02:48.214Z (acta, documento 23, §3) |
-| 5. Verificación de la restitución | **En curso**: (a) el campo no es legible con el conector; (b) prueba funcional con el borrador del acta (documento 23, §4) |
-| 6. Acta de cierre | Pendiente |
+| 4. Restitución | **Cumplido**: el operador la ejecutó a las 2026-12-21T16:02:48.214Z (documento 23, §3) |
+| 5. Verificación de la restitución | **Cumplido** funcionalmente: los cuatro dominios se asignaron solos a `dpl_2DP7TPGACeBQsqA99dbH3B5Wonkq`. La lectura directa (a) no se pudo acreditar (documento 23, §4) |
+| 6. Acta de cierre | Acta definitiva presentada (documento 23); dictamen pendiente |
 
 ### 6.2. Componente 3: verificación del equipo (2026-12-20, 09:41 UTC)
 
