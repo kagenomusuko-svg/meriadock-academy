@@ -1,7 +1,7 @@
 # EF-03 — Piloto de práctica guiada con Prometeo
 
 - **Fecha:** 2026-12-21.
-- **Estado:** **EN_REVISION**. Implementación **latente** en `main`: el interruptor `ACADEMIA_PROMETEO_DIDACTICO` **no** está definido en producción y no se ha pedido activarlo.
+- **Estado:** **APROBADA** (D-58, 2026-12-22). Implementación **latente** en producción: el interruptor `ACADEMIA_PROMETEO_DIDACTICO` **no** está definido y la activación requiere autorización expresa (§6).
 - **Autorización:** D-57 (opción A del estudio EF-02; acceso por concesión individual; piloto en *Autodeterminación causal*). Modelo M-1 (D-56).
 - **Sin cambios** en Supabase, Prometeo, `diplomados`, credenciales, permisos ni el sitio institucional. Sin migraciones ni datos nuevos.
 
