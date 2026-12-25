@@ -216,6 +216,17 @@ La definición mínima tiene esta forma:
 
 Los IDs deben corresponder a las preguntas reales del Markdown.
 
+## 8 bis. Programas de estudio autónomo
+
+Un programa sin autoevaluaciones que no acredita ni emite constancia se registra así:
+
+- cada módulo tiene su lección `recorrido-completo` con `is_required = false`;
+- no se crean filas en `assessments` ni en `private.assessment_answer_keys`.
+
+Academia completa la sesión con el recorrido y, como ningún requisito acredita (§11), muestra «Estudio autónomo. No acredita competencias ni emite constancia» antes y después de la inscripción. Conviene repetir esa frase en `courses.description`, que también aparece en el catálogo.
+
+Si después se aprueba una evaluación acreditable, basta con registrarla y cambiar `is_required`; no hay que tocar la plataforma.
+
 ## 9. Formato de evaluación en Markdown
 
 El parser actual (`src/lib/content/assessment.ts`) espera preguntas con marcadores como:
@@ -299,7 +310,7 @@ La verificación pública usa el token y `verify_certificate`.
 
 ### Importante sobre cursos no equivalentes a diplomados
 
-La interfaz actual de Formación y el certificado contienen texto específico de **Diplomado**. Si se incorpora una figura académica distinta —curso breve, seminario, taller, materia, etc.— revisar primero los textos y la plantilla de certificado. No llamar “Diplomado” a otra figura sólo para evitar adaptar la interfaz.
+El certificado toma la figura del comienzo de `courses.title`: «Curso en…», «Taller de…» o «Certificación en…». Cualquier otro título conserva la redacción «el Diplomado en» (`src/lib/certificates/denominacion.ts`). Si se incorpora una figura distinta —seminario, materia, etc.— añadirla ahí primero. No llamar “Diplomado” a otra figura sólo para evitar adaptar la interfaz.
 
 ## 13. Acceso
 

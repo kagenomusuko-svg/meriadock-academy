@@ -69,6 +69,7 @@ const CURSO_FALLO = id('c0000000', 7);
 const CURSO_SIN_SESIONES = id('c0000000', 8);
 const CURSO_CON_COSTO = id('c0000000', 9);
 const CURSO_CON_COSTO_SIN_IMPORTE = id('c0000000', 10);
+const CURSO_AUTONOMO = id('c0000000', 11);
 
 const fuente = (raiz) => ({ source_repository: REPOSITORIO_SIMULADO, source_root: raiz });
 const cursos = [
@@ -83,6 +84,8 @@ const cursos = [
   // F07-04: programas con costo (D-45), con y sin importe registrado.
   { id: CURSO_CON_COSTO, title: 'Programa con costo de prueba', slug: 'programa-con-costo', status: 'published', access_mode: 'paid', price_amount: 1500, currency: 'MXN', description: 'Programa ficticio con costo registrado.', created_at: '2026-01-09T00:00:00Z', ...fuente('programa-restringido') },
   { id: CURSO_CON_COSTO_SIN_IMPORTE, title: 'Programa con costo sin importe', slug: 'programa-con-costo-sin-importe', status: 'published', access_mode: 'paid', price_amount: null, currency: null, description: 'Programa ficticio con costo sin importe registrado.', created_at: '2026-01-10T00:00:00Z', ...fuente('programa-restringido') },
+  // Estudio autónomo: sin autoevaluaciones ni requisitos de acreditación.
+  { id: CURSO_AUTONOMO, title: 'Curso en prueba autónoma', slug: 'curso-autonomo', status: 'published', access_mode: 'free', description: 'Curso ficticio de estudio autónomo.', created_at: '2026-01-11T00:00:00Z', ...fuente('curso-autonomo') },
 ];
 
 const modulos = [];
@@ -92,9 +95,9 @@ const evaluaciones = [];
 const CLAVES = {};
 function agregarModulo(curso, n, posicion, status = 'published', opciones = {}) {
   const m = id('d0000000', n);
-  const { titulo = `Sesión ${posicion}`, ruta = null, descripcion = null, evaluacion = {} } = opciones;
+  const { titulo = `Sesión ${posicion}`, ruta = null, descripcion = null, evaluacion = {}, requerido = true } = opciones;
   modulos.push({ id: m, course_id: curso, title: titulo, slug: `sesion-${posicion}`, position: posicion, status, description: descripcion, source_path: ruta });
-  lecciones.push({ id: id('e0000000', n), module_id: m, course_id: curso, slug: 'recorrido-completo', title: 'Recorrido de la sesión', kind: 'supplemental', status: 'published', is_required: true });
+  lecciones.push({ id: id('e0000000', n), module_id: m, course_id: curso, slug: 'recorrido-completo', title: 'Recorrido de la sesión', kind: 'supplemental', status: 'published', is_required: requerido });
   if (evaluacion !== null) {
     const clave = evaluacion.clave ?? 'abcde';
     const { archivo = null, aprobacion = 80 } = evaluacion;
@@ -167,6 +170,18 @@ agregarModulo(CURSO_FALLO, 320, 1, 'published', {
   ruta: 'fallo-github/Sesion_01',
   evaluacion: { archivo: 'fallo-github/Sesion_01/01_Evaluacion.md', clave: 'ab', aprobacion: 50 },
 });
+agregarModulo(CURSO_AUTONOMO, 330, 1, 'published', {
+  titulo: 'Primera sesión autónoma',
+  ruta: 'curso-autonomo/Sesion_01_Primera',
+  evaluacion: null,
+  requerido: false,
+});
+agregarModulo(CURSO_AUTONOMO, 331, 2, 'published', {
+  titulo: 'Segunda sesión autónoma',
+  ruta: 'curso-autonomo/Sesion_02_Segunda',
+  evaluacion: null,
+  requerido: false,
+});
 
 // ---- Fase 06: registro de prueba de los tres diplomados (apartado V) --------
 // Sólo con MOCK_DIPLOMADOS_COTEJO=<salida JSON de scripts/cotejo-de-fuentes.mjs>
@@ -190,10 +205,12 @@ if (process.env.MOCK_DIPLOMADOS_COTEJO) {
       status: 'published',
       access_mode: 'free',
       description: 'Registro ficticio de pruebas sobre la copia local del repositorio de contenidos.',
-      created_at: `2026-02-0${i + 1}T00:00:00Z`,
+      created_at: `2026-02-${String(i + 1).padStart(2, '0')}T00:00:00Z`,
       source_repository: 'kagenomusuko-svg/diplomados',
       source_root: c.curso,
     });
+    // Sin ninguna autoevaluación, el programa es de estudio autónomo.
+    const requerido = c.sesiones.some((s) => s.evaluaciones.length > 0);
     const sesiones = c.sesiones.map((s, j) => ({
       carpeta: s.sesion,
       visibles: s.visibles,
@@ -201,6 +218,7 @@ if (process.env.MOCK_DIPLOMADOS_COTEJO) {
       ...agregarModulo(curso, 5000 + i * 100 + j, j + 1, 'published', {
         titulo: `Sesión ${j + 1} (${s.sesion.replace(/^Sesion_\d+_?/, '').replace(/_/g, ' ')})`,
         ruta: `${c.curso}/${s.sesion}`,
+        requerido,
         evaluacion: s.evaluaciones.length
           ? { archivo: `${c.curso}/${s.sesion}/${s.evaluaciones[0]}`, clave: 'a'.repeat(s.preguntas), aprobacion: 80 }
           : null,

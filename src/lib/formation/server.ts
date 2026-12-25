@@ -45,6 +45,17 @@ export async function getOwnEnrollment(courseId: string) {
   return data;
 }
 
+/**
+ * Regla de avance, única para toda la Academia: la sesión se completa al
+ * registrar su recorrido («recorrido-completo») y aprobar su autoevaluación
+ * («evaluacion»). Si la sesión no tiene autoevaluación registrada (programas
+ * de estudio autónomo), basta el recorrido. Sin lección de recorrido nunca se
+ * completa. Una autoevaluación registrada cuenta aunque no esté publicada.
+ */
+function sesionCompleta(recorridoRegistrado: boolean, evaluacion: { aprobada: boolean } | null): boolean {
+  return recorridoRegistrado && (evaluacion === null || evaluacion.aprobada);
+}
+
 export async function getCourseProgress(courseId: string): Promise<CourseProgress> {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -71,6 +82,11 @@ export async function getCourseProgress(courseId: string): Promise<CourseProgres
     supabase.from('assessments').select('id,module_id').in('module_id', moduleIds).eq('slug', 'evaluacion'),
   ]);
 
+  // Sin lectura de las autoevaluaciones no se afirma ninguna sesión completa.
+  if (!assessments) {
+    return { completedModules: 0, totalModules: modules.length, percent: 0, accredited: enrollment.status === 'accredited' };
+  }
+
   const lessonIds = (lessons || []).map((lesson: any) => lesson.id);
   const assessmentIds = (assessments || []).map((assessment: any) => assessment.id);
 
@@ -91,7 +107,10 @@ export async function getCourseProgress(courseId: string): Promise<CourseProgres
   const completedModules = modules.filter((module) => {
     const lessonId = lessonByModule.get(module.id);
     const assessmentId = assessmentByModule.get(module.id);
-    return Boolean(lessonId && assessmentId && completedLessonIds.has(lessonId) && passedAssessmentIds.has(assessmentId));
+    return sesionCompleta(
+      Boolean(lessonId && completedLessonIds.has(lessonId)),
+      assessmentId ? { aprobada: passedAssessmentIds.has(assessmentId) } : null,
+    );
   }).length;
 
   return {
@@ -113,7 +132,7 @@ export async function getCourseProgress(courseId: string): Promise<CourseProgres
 // permisos vigentes. Sin claves privilegiadas, migraciones ni RPC nuevas.
 // La regla de avance es la de getCourseProgress (lección
 // «recorrido-completo» registrada y autoevaluación «evaluacion»
-// aprobada); la acreditación es la del enrollment.
+// aprobada, si la sesión la tiene); la acreditación es la del enrollment.
 // ---------------------------------------------------------------------------
 
 /** Tamaño de página de lectura (límite habitual de filas de PostgREST). */
@@ -368,7 +387,10 @@ export async function getResumenAcademico(supabase: Cliente, userId: string): Pr
         .filter((m) => {
           const leccion = leccionPorModulo.get(m.id);
           const evaluacion = evaluacionPorModulo.get(m.id);
-          return Boolean(leccion && evaluacion && leccionesHechas.has(leccion) && evaluacionesAprobadas.has(evaluacion));
+          return sesionCompleta(
+            Boolean(leccion && leccionesHechas.has(leccion)),
+            evaluacion ? { aprobada: evaluacionesAprobadas.has(evaluacion) } : null,
+          );
         })
         .map((m) => m.id),
     );
@@ -563,20 +585,37 @@ export interface SesionDelPrograma {
   source_path: string | null;
   /** Número de orden entre las sesiones publicadas (1…total). */
   numero: number;
-  /** Lección requerida «recorrido-completo» y si el titular la registró. */
-  recorrido: { leccionId: string; registrado: boolean } | null;
+  /** Lección «recorrido-completo», si es requisito de acreditación y si el titular la registró. */
+  recorrido: { leccionId: string; registrado: boolean; requerido: boolean } | null;
   /** Autoevaluación «evaluacion» de la sesión y su resultado. */
   evaluacion: {
     id: string;
     publicada: boolean;
     aprobada: boolean;
+    /** Requisito de acreditación del programa (`is_required`). */
+    requerida: boolean;
     /** Porcentaje de aprobación registrado (`passing_score`), si existe. */
     aprobacion: number | null;
     /** Reactivos de la definición registrada, si consta. */
     preguntas: number | null;
   } | null;
-  /** Recorrido registrado y autoevaluación aprobada (regla de avance). */
+  /** Recorrido registrado y, si la sesión la tiene, autoevaluación aprobada (regla de avance). */
   completa: boolean;
+}
+
+/**
+ * El programa no acredita: tiene sesiones con recorrido o autoevaluación y
+ * ninguna es requisito (`is_required = false` en todas). Es la condición con
+ * la que el servicio no acredita («si no hay ningún requisito configurado, no
+ * acredita»; docs/ALTA_DE_NUEVOS_CURSOS.md §11). Ante un dato ausente se
+ * supone requisito: nunca se niega una acreditación por falta de lectura.
+ */
+export function esEstudioAutonomo(sesiones: SesionDelPrograma[]): boolean {
+  const registros = sesiones.flatMap((s) => [
+    ...(s.recorrido ? [s.recorrido.requerido] : []),
+    ...(s.evaluacion ? [s.evaluacion.requerida] : []),
+  ]);
+  return registros.length > 0 && registros.every((requerido) => !requerido);
 }
 
 type FilaSesion = Omit<SesionDelPrograma, 'numero' | 'recorrido' | 'evaluacion' | 'completa'>;
@@ -584,6 +623,7 @@ type FilaEvaluacionDeSesion = {
   id: string;
   module_id: string;
   status: string | null;
+  is_required: boolean | null;
   passing_score: number | null;
   definition: { questions?: unknown[] } | null;
 };
@@ -612,10 +652,10 @@ export async function leerSesionesDelPrograma(
     );
     const moduleIds = modulos.map((m) => m.id);
     const [lecciones, evaluaciones] = await Promise.all([
-      leerPorBloques<FilaLeccion>(moduleIds, (bloque, desde, hasta) =>
+      leerPorBloques<FilaLeccion & { is_required: boolean | null }>(moduleIds, (bloque, desde, hasta) =>
         supabase
           .from('lessons')
-          .select('id,module_id', { count: 'exact' })
+          .select('id,module_id,is_required', { count: 'exact' })
           .in('module_id', bloque)
           .eq('slug', 'recorrido-completo')
           .order('id')
@@ -624,7 +664,7 @@ export async function leerSesionesDelPrograma(
       leerPorBloques<FilaEvaluacionDeSesion>(moduleIds, (bloque, desde, hasta) =>
         supabase
           .from('assessments')
-          .select('id,module_id,status,passing_score,definition', { count: 'exact' })
+          .select('id,module_id,status,is_required,passing_score,definition', { count: 'exact' })
           .in('module_id', bloque)
           .eq('slug', 'evaluacion')
           .order('id')
@@ -655,20 +695,23 @@ export async function leerSesionesDelPrograma(
         ])
       : [[], []];
 
-    const leccionPorModulo = new Map(lecciones.map((l) => [l.module_id, l.id]));
+    const leccionPorModulo = new Map(lecciones.map((l) => [l.module_id, l]));
     const evaluacionPorModulo = new Map(evaluaciones.map((a) => [a.module_id, a]));
     const registradas = new Set(hechas.map((h) => h.lesson_id));
     const conAprobacion = new Set(aprobadas.map((a) => a.assessment_id));
     return modulos.map((m, i) => {
-      const leccionId = leccionPorModulo.get(m.id);
+      const leccion = leccionPorModulo.get(m.id);
       const evaluacion = evaluacionPorModulo.get(m.id);
-      const recorrido = leccionId ? { leccionId, registrado: registradas.has(leccionId) } : null;
+      const recorrido = leccion
+        ? { leccionId: leccion.id, registrado: registradas.has(leccion.id), requerido: leccion.is_required !== false }
+        : null;
       const preguntas = Array.isArray(evaluacion?.definition?.questions) ? evaluacion!.definition!.questions!.length : null;
       const datosEvaluacion = evaluacion
         ? {
             id: evaluacion.id,
             publicada: evaluacion.status === 'published',
             aprobada: conAprobacion.has(evaluacion.id),
+            requerida: evaluacion.is_required !== false,
             aprobacion: typeof evaluacion.passing_score === 'number' ? evaluacion.passing_score : null,
             preguntas: preguntas && preguntas > 0 ? preguntas : null,
           }
@@ -678,7 +721,7 @@ export async function leerSesionesDelPrograma(
         numero: i + 1,
         recorrido,
         evaluacion: datosEvaluacion,
-        completa: Boolean(recorrido?.registrado && datosEvaluacion?.aprobada),
+        completa: sesionCompleta(Boolean(recorrido?.registrado), datosEvaluacion),
       };
     });
   });

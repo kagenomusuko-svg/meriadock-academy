@@ -81,7 +81,7 @@ export default async function SesionPage({ params }: { params: { courseSlug: str
           ))}
         </ul>
         {estado.completa ? (
-          <p className="mt-4 text-etiqueta font-semibold text-white">Sesión completada: recorrido registrado y autoevaluación aprobada.</p>
+          <p className="mt-4 text-etiqueta font-semibold text-white">{estado.texto}.</p>
         ) : null}
       </IdentityCard>
 
@@ -150,7 +150,10 @@ export default async function SesionPage({ params }: { params: { courseSlug: str
             Cierre de la sesión
           </AccentTitle>
           <p className="mb-5 mt-2 max-w-3xl text-cuerpo text-slate-600">
-            Cuando hayas recorrido los materiales de esta sesión, registra su recorrido. La sesión se completa al registrar el recorrido y aprobar su autoevaluación.
+            Cuando hayas recorrido los materiales de esta sesión, registra su recorrido.{' '}
+            {sesion.evaluacion
+              ? 'La sesión se completa al registrar el recorrido y aprobar su autoevaluación.'
+              : 'La sesión se completa al registrar el recorrido.'}
           </p>
           <CompleteSessionButton lessonId={sesion.recorrido.leccionId} completed={sesion.recorrido.registrado} />
         </SectionCard>

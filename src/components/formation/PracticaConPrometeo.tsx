@@ -54,11 +54,17 @@ export function AccesoParaLaPractica({ lectura }: { lectura: LecturaDePrometeo }
 }
 
 /** Solución comentada, plegada: se consulta después del intento. */
-export function SolucionPlegada({ markdown }: { markdown: string }) {
+export function SolucionPlegada({
+  markdown,
+  rotulo = 'Mostrar la solución comentada',
+}: {
+  markdown: string;
+  rotulo?: string;
+}) {
   return (
     <details className="group rounded-tarjeta border border-slate-200/80 bg-white shadow-tarjeta open:border-verde-200">
       <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 rounded-tarjeta px-5 py-4 font-semibold text-verde-950 hover:bg-verde-50/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-verde-700/40 sm:px-6 [&::-webkit-details-marker]:hidden">
-        <span className="text-etiqueta-lg">Mostrar la solución comentada</span>
+        <span className="text-etiqueta-lg">{rotulo}</span>
         <ChevronDown aria-hidden="true" size={20} className="shrink-0 text-verde-700 transition group-open:rotate-180" />
       </summary>
       <div className="border-t border-slate-200 px-5 pb-8 pt-6 sm:px-10">

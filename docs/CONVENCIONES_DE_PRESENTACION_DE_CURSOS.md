@@ -56,6 +56,10 @@ Esto aplica tanto a:
 
 La interfaz debe decir qué es el contenido, no cuál era su posición técnica en el archivo.
 
+### 4.1. Material y respuestas que se consultan después
+
+En contenidos y actividades, las secciones finales `## Material que se abre después` y `## Respuesta comentada` (o `## Respuestas comentadas`) se muestran plegadas. Deben ir al final del recurso, con ese encabezado exacto; todo lo que las siga queda dentro de ellas. No son una clave de calificación: el texto viaja con la página.
+
 ## 5. Lecturas
 
 Las lecturas requieren una presentación distinta según su procedencia.

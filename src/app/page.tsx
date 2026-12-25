@@ -24,7 +24,7 @@ const FUNCIONES = [
   {
     icon: BookOpen,
     titulo: 'Formación',
-    texto: 'Recorre los diplomados en los que participas: módulos, recursos, evaluaciones y avance.',
+    texto: 'Recorre los programas en los que participas: módulos, recursos, evaluaciones y avance.',
   },
   {
     icon: CircleUser,

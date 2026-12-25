@@ -1,6 +1,7 @@
 import { readMarkdown } from '@/lib/content/github';
 import { ErrorDeFuente, cargarSesion, leerRecursosDeSesion } from '@/lib/formation/contexto';
 import { ETIQUETA_DE_TIPO, prepararRecursoDeSesion, recursosEnOrdenDeLectura, tituloVisible } from '@/lib/formation/presentacion';
+import { separarSeccionesPlegadas } from '@/lib/formation/secciones';
 import { EnlaceDeRegreso, EstadoDeFormacion, NavegacionSecuencial } from '@/components/formation/Formacion';
 import { MarkdownArticle } from '@/components/formation/MarkdownArticle';
 import { AccesoParaLaPractica, SolucionPlegada } from '@/components/formation/PracticaConPrometeo';
@@ -59,6 +60,11 @@ export default async function RecursoPage({
   const esPractica = recurso.kind === 'practice';
   const practica = esPractica ? separarSolucion(preparado) : null;
   if (practica) preparado = practica.practica;
+  // Material y respuestas que se abren después del propio intento.
+  const { cuerpo, plegadas } =
+    recurso.kind === 'content' || recurso.kind === 'activity'
+      ? separarSeccionesPlegadas(preparado)
+      : { cuerpo: preparado, plegadas: [] };
   const accesoAPrometeo = esPractica ? await leerMiAccesoAPrometeo(supabase, user.id) : null;
 
   const anterior = indice > 0 ? navegables[indice - 1] : null;
@@ -81,7 +87,7 @@ export default async function RecursoPage({
       </div>
 
       <div className="mx-auto max-w-[44rem] rounded-tarjeta border border-slate-200/80 bg-white px-5 py-8 shadow-tarjeta sm:px-10 sm:py-12 lg:px-16 lg:py-14">
-        <MarkdownArticle markdown={preparado} />
+        <MarkdownArticle markdown={cuerpo} />
       </div>
 
       {practica?.solucion ? (
@@ -89,6 +95,15 @@ export default async function RecursoPage({
           <SolucionPlegada markdown={practica.solucion} />
         </div>
       ) : null}
+
+      {plegadas.map((seccion, i) => (
+        <div key={i} className="mx-auto max-w-[44rem]">
+          <SolucionPlegada
+            markdown={seccion.markdown}
+            rotulo={`Mostrar ${/^Material/i.test(seccion.titulo) ? 'el' : /^Respuestas/i.test(seccion.titulo) ? 'las' : 'la'} ${seccion.titulo.charAt(0).toLocaleLowerCase('es-MX')}${seccion.titulo.slice(1)}`}
+          />
+        </div>
+      ))}
 
       <div className="mx-auto max-w-[44rem]">
         <NavegacionSecuencial

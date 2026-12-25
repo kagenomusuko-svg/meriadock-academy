@@ -31,6 +31,7 @@ import {
   leerCostos,
   leerInscripcion,
   leerPrograma,
+  esEstudioAutonomo,
   leerSesionesDelPrograma,
   type CertificadoPropio,
   type InscripcionPropia,
@@ -109,6 +110,18 @@ function Panel({ id, titulo, children }: { id: string; titulo: string; children:
   );
 }
 
+/**
+ * Aviso de los programas que no acreditan: visible antes de inscribirse y
+ * durante el estudio (ningún requisito de acreditación registrado).
+ */
+function AvisoDeEstudioAutonomo() {
+  return (
+    <Callout eyebrow="Estudio autónomo" icon={<BookOpenCheck size={16} />}>
+      Estudio autónomo. No acredita competencias ni emite constancia.
+    </Callout>
+  );
+}
+
 function plural(n: number, singular: string, varios: string) {
   return `${n} ${n === 1 ? singular : varios}`;
 }
@@ -141,16 +154,29 @@ function ResumenInscrito({
   const aprobadas = conEvaluacion.filter((s) => s.evaluacion?.aprobada).length;
   const completas = lista.filter((s) => s.completa).length;
   const porcentaje = lista.length ? Math.round((completas / lista.length) * 100) : 0;
+  // Estudio autónomo: sin tarjeta de acreditación ni, si no las hay, de
+  // autoevaluaciones; una acreditación ya registrada siempre se muestra.
+  const autonomo = esEstudioAutonomo(lista) && !acreditado;
+  const sinEvaluaciones = autonomo && conEvaluacion.length === 0;
+  const requisito = autonomo ? 'Avance por sesión' : 'Requisito por sesión';
 
   return (
-    <Panel id="resumen" titulo="Requisitos del programa">
+    <Panel id="resumen" titulo={autonomo ? 'Avance del programa' : 'Requisitos del programa'}>
       <p className="-mt-2 mb-6 max-w-3xl text-cuerpo text-slate-600">
-        Cada sesión se completa al registrar su recorrido y aprobar su autoevaluación. El avance considera sólo las sesiones publicadas.
+        {sinEvaluaciones
+          ? 'Cada sesión se completa al registrar su recorrido.'
+          : 'Cada sesión se completa al registrar su recorrido y aprobar su autoevaluación.'}{' '}
+        El avance considera sólo las sesiones publicadas.
       </p>
+      {autonomo ? (
+        <div className="mb-6">
+          <AvisoDeEstudioAutonomo />
+        </div>
+      ) : null}
       <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
         <RequirementCard
           icon={<Route size={28} />}
-          eyebrow="Requisito por sesión"
+          eyebrow={requisito}
           title="Recorrido de las sesiones"
           description={
             conRecorrido.length
@@ -159,20 +185,22 @@ function ResumenInscrito({
           }
           achieved={conRecorrido.length > 0 && recorridos === conRecorrido.length}
         />
-        <RequirementCard
-          icon={<ClipboardCheck size={28} />}
-          eyebrow="Requisito por sesión"
-          title="Autoevaluaciones"
-          description={
-            conEvaluacion.length
-              ? `${aprobadas} de ${plural(conEvaluacion.length, 'autoevaluación aprobada', 'autoevaluaciones aprobadas')}`
-              : 'Ninguna sesión publicada registra autoevaluación.'
-          }
-          achieved={conEvaluacion.length > 0 && aprobadas === conEvaluacion.length}
-        />
+        {sinEvaluaciones ? null : (
+          <RequirementCard
+            icon={<ClipboardCheck size={28} />}
+            eyebrow={requisito}
+            title="Autoevaluaciones"
+            description={
+              conEvaluacion.length
+                ? `${aprobadas} de ${plural(conEvaluacion.length, 'autoevaluación aprobada', 'autoevaluaciones aprobadas')}`
+                : 'Ninguna sesión publicada registra autoevaluación.'
+            }
+            achieved={conEvaluacion.length > 0 && aprobadas === conEvaluacion.length}
+          />
+        )}
         <RequirementCard
           icon={<ListChecks size={28} />}
-          eyebrow="Recorrido y autoevaluación"
+          eyebrow={sinEvaluaciones ? 'Recorrido' : 'Recorrido y autoevaluación'}
           title="Sesiones completadas"
           description={lista.length ? `${completas} de ${plural(lista.length, 'sesión completada', 'sesiones completadas')}` : 'El programa no tiene sesiones publicadas.'}
           achieved={lista.length > 0 && completas === lista.length}
@@ -184,27 +212,29 @@ function ResumenInscrito({
             </div>
           ) : null}
         </RequirementCard>
-        <RequirementCard
-          icon={<ShieldCheck size={28} />}
-          eyebrow="Programa"
-          title={acreditado ? 'Programa acreditado' : 'Acreditación del programa'}
-          description={
-            acreditado
-              ? fecha(inscripcion.accredited_at)
-                ? `Acreditación registrada el ${fecha(inscripcion.accredited_at)}.`
-                : 'Acreditación registrada.'
-              : 'Aún no consta la acreditación del programa.'
-          }
-          achieved={acreditado}
-        >
-          {certificado?.status === CERTIFICADO_EMITIDO && certificado.verification_token ? (
-            <div className="mt-4">
-              <ButtonLink href={`/certificado/${certificado.verification_token}`} variant="outline" icon={<Award size={18} />}>
-                Ver certificado
-              </ButtonLink>
-            </div>
-          ) : null}
-        </RequirementCard>
+        {autonomo ? null : (
+          <RequirementCard
+            icon={<ShieldCheck size={28} />}
+            eyebrow="Programa"
+            title={acreditado ? 'Programa acreditado' : 'Acreditación del programa'}
+            description={
+              acreditado
+                ? fecha(inscripcion.accredited_at)
+                  ? `Acreditación registrada el ${fecha(inscripcion.accredited_at)}.`
+                  : 'Acreditación registrada.'
+                : 'Aún no consta la acreditación del programa.'
+            }
+            achieved={acreditado}
+          >
+            {certificado?.status === CERTIFICADO_EMITIDO && certificado.verification_token ? (
+              <div className="mt-4">
+                <ButtonLink href={`/certificado/${certificado.verification_token}`} variant="outline" icon={<Award size={18} />}>
+                  Ver certificado
+                </ButtonLink>
+              </div>
+            ) : null}
+          </RequirementCard>
+        )}
       </div>
     </Panel>
   );
@@ -263,8 +293,15 @@ function ResumenSinInscripcion({
   const acceso = modalidadDeAcceso(curso.access_mode);
   const autorizado = concesion?.situacion === 'vigente';
   const inscripcionPorCorreo = acceso.tipo === 'con-costo' && !autorizado;
+  const lista = sesiones.estado === 'ok' ? sesiones.valor : [];
+  const sinEvaluaciones = lista.length > 0 && lista.every((s) => !s.evaluacion);
   return (
     <Panel id="resumen" titulo="Iniciar el programa">
+      {esEstudioAutonomo(lista) ? (
+        <div className="mb-6">
+          <AvisoDeEstudioAutonomo />
+        </div>
+      ) : null}
       <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
         <RequirementCard
           icon={iconoDeModalidad(acceso, 28)}
@@ -272,7 +309,9 @@ function ResumenSinInscripcion({
           title={etiquetaDeModalidad(acceso, costo)}
           description={
             acceso.abierto
-              ? 'Al iniciar el programa se registra tu inscripción y se habilitan sus sesiones, tu avance y las autoevaluaciones.'
+              ? sinEvaluaciones
+                ? 'Al iniciar el programa se registra tu inscripción y se habilitan sus sesiones y tu avance.'
+                : 'Al iniciar el programa se registra tu inscripción y se habilitan sus sesiones, tu avance y las autoevaluaciones.'
               : inscripcionPorCorreo
                 ? textoDeInscripcionConCosto(costo, concesion)
                 : textoDeAutorizacion(concesion)
@@ -409,12 +448,24 @@ function PanelSesiones({ curso, sesiones, inscrito }: { curso: FormationCourse; 
 function PanelCertificado({
   inscripcion,
   certificados,
+  autonomo,
 }: {
   inscripcion: InscripcionPropia | null;
   certificados: Lectura<CertificadoPropio[]>;
+  autonomo: boolean;
 }) {
   let cuerpo: React.ReactNode;
-  if (!inscripcion) {
+  const sinCertificados = certificados.estado === 'ok' && certificados.valor.length === 0;
+  if (autonomo && sinCertificados && inscripcion?.status !== 'accredited') {
+    cuerpo = (
+      <EmptyState
+        dashed
+        icon={<Award />}
+        title="Este programa no emite certificado"
+        description="Estudio autónomo. No acredita competencias ni emite constancia."
+      />
+    );
+  } else if (!inscripcion) {
     cuerpo = (
       <EmptyState
         dashed
@@ -643,7 +694,7 @@ export default async function ProgramaPage({
             id: 'certificado',
             etiqueta: 'Certificado',
             icono: <Award size={18} />,
-            panel: <PanelCertificado inscripcion={inscripcion} certificados={certificados} />,
+            panel: <PanelCertificado inscripcion={inscripcion} certificados={certificados} autonomo={lista ? esEstudioAutonomo(lista) : false} />,
           },
         ]}
       />

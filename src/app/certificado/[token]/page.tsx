@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { clasificarVerificacion } from '@/lib/certificados/verificacion';
 import { createClient } from '@/lib/supabase/server';
+import { denominacionDelPrograma } from '@/lib/certificates/denominacion';
 import { createCertificateQrDataUri } from '@/lib/certificates/qr';
 import { EscalaDelCertificado } from '@/components/formation/EscalaDelCertificado';
 import { EstadoDeFormacion } from '@/components/formation/Formacion';
@@ -36,6 +37,7 @@ export default async function CertificatePage({ params }: { params: { token: str
   if (verificacion.estado === 'inexistente') notFound();
   const certificate = verificacion.certificado;
   const horas = horasAcademicas(certificate.academic_hours);
+  const { formula, nombre } = denominacionDelPrograma(String(certificate.course_title ?? ''));
 
   // Sólo para ofrecer el regreso a Formación a quien tiene sesión; la
   // consulta del certificado no depende de ello.
@@ -113,14 +115,14 @@ export default async function CertificatePage({ params }: { params: { token: str
           <div className="mx-auto mt-[.58in] w-[86%] text-center text-[17px] not-italic leading-[1.45] text-[#444]">
             {/* Fase 06, ampliación correctiva 01 (V-06): sin cifra sustitutiva;
                 sin duración válida registrada se omite la mención a las horas. */}
-            Por haber concluido el Diplomado en<br/>
+            Por haber concluido {formula}<br/>
             {horas !== null ? (
               <>
-                {certificate.course_title} en línea con una carga académica de<br/>
+                {nombre} en línea con una carga académica de<br/>
                 {cifraDeHoras(horas)} horas
               </>
             ) : (
-              <>{certificate.course_title} en línea</>
+              <>{nombre} en línea</>
             )}
           </div>
 

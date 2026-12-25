@@ -1,4 +1,5 @@
 import { CERTIFICATE_INSTITUTION, getIssuedYear } from '@/lib/certificates/config';
+import { denominacionDelPrograma } from '@/lib/certificates/denominacion';
 import styles from './CertificateDocument.module.css';
 
 function getProgramName(courseTitle: string) {
@@ -28,7 +29,8 @@ export function CertificateDocument({
   issuedPlace,
   qrDataUrl,
 }: CertificateDocumentProps) {
-  const programName = getProgramName(courseTitle);
+  const { formula, nombre } = denominacionDelPrograma(courseTitle);
+  const programName = getProgramName(nombre);
   const year = getIssuedYear(issuedAt);
   const place = issuedPlace || CERTIFICATE_INSTITUTION.issuedPlace;
 
@@ -69,7 +71,7 @@ export function CertificateDocument({
           <div className={styles.holderName}>{holderName}</div>
 
           <div className={styles.reason}>
-            Por haber concluido el Diplomado en
+            Por haber concluido {formula}
             <br />
             {programName} en línea con una duración de
             <br />

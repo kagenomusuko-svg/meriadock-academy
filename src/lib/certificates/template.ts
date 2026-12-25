@@ -1,3 +1,5 @@
+import { denominacionDelPrograma } from '@/lib/certificates/denominacion';
+
 export interface CertificateTemplateData {
   holderName: string;
   courseTitle: string;
@@ -18,6 +20,7 @@ const escapeHtml = (value: string) =>
   }[char] || char));
 
 export function renderCertificateHtml(data: CertificateTemplateData) {
+  const { formula, nombre } = denominacionDelPrograma(data.courseTitle);
   const issuedAt = new Date(data.issuedAt);
   const year = new Intl.DateTimeFormat('es-MX', {
     year: 'numeric',
@@ -87,7 +90,7 @@ export function renderCertificateHtml(data: CertificateTemplateData) {
   <div class="title">CERTIFICADO</div>
   <div class="to">A</div>
   <div class="name">${escapeHtml(data.holderName)}</div>
-  <div class="reason">Por haber concluido el Diplomado en<br/>${escapeHtml(data.courseTitle)} en línea con una carga académica de<br/>${data.academicHours} horas</div>
+  <div class="reason">Por haber concluido ${formula}<br/>${escapeHtml(nombre)} en línea con una carga académica de<br/>${data.academicHours} horas</div>
   <footer class="bottom">
     <div class="place">Guanajuato ${year}</div>
     <div class="signature">${signature}<div class="sig-line"></div><div class="sig-name">Miguel Hilario Olvera Aguilar</div><div class="sig-role">Presidente</div></div>

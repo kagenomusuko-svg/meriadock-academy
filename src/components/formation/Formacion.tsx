@@ -223,7 +223,8 @@ export function EnlaceDeRegreso({ href, children }: { href: string; children: Re
 /**
  * Estado de cumplimiento de una sesión con sus dos requisitos (fase 05):
  * se distinguen «recorrido completado», «autoevaluación aprobada» y
- * «sesión completada» (ambos). La acreditación es del programa, no de la
+ * «sesión completada» (ambos, o sólo el recorrido si la sesión no tiene
+ * autoevaluación). La acreditación es del programa, no de la
  * sesión, y no se menciona aquí.
  */
 export function estadoDeSesion(sesion: {
@@ -231,7 +232,11 @@ export function estadoDeSesion(sesion: {
   evaluacion: { aprobada: boolean } | null;
   completa: boolean;
 }): { texto: string; completa: boolean } {
-  if (sesion.completa) return { texto: 'Sesión completada: recorrido registrado y autoevaluación aprobada', completa: true };
+  if (sesion.completa)
+    return {
+      texto: sesion.evaluacion ? 'Sesión completada: recorrido registrado y autoevaluación aprobada' : 'Sesión completada: recorrido registrado',
+      completa: true,
+    };
   const recorrido = sesion.recorrido?.registrado ?? false;
   const aprobada = sesion.evaluacion?.aprobada ?? false;
   if (recorrido && sesion.evaluacion) return { texto: 'Recorrido completado · autoevaluación pendiente', completa: false };
