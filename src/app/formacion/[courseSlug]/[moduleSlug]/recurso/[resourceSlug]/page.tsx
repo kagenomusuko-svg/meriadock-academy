@@ -1,3 +1,4 @@
+import { enlazarRemisiones } from '@/lib/formation/remisiones';
 import { readMarkdown } from '@/lib/content/github';
 import { ErrorDeFuente, cargarSesion, leerRecursosDeSesion } from '@/lib/formation/contexto';
 import { ETIQUETA_DE_TIPO, prepararRecursoDeSesion, recursosEnOrdenDeLectura, tituloVisible } from '@/lib/formation/presentacion';
@@ -61,6 +62,7 @@ export default async function RecursoPage({
   if (practica) preparado = practica.practica;
   const accesoAPrometeo = esPractica ? await leerMiAccesoAPrometeo(supabase, user.id) : null;
 
+  preparado = await enlazarRemisiones(preparado, curso, carga.contexto.sesiones);
   const anterior = indice > 0 ? navegables[indice - 1] : null;
   const siguiente = indice < navegables.length - 1 ? navegables[indice + 1] : null;
   const evaluacion = sesion.evaluacion?.publicada;
@@ -99,7 +101,7 @@ export default async function RecursoPage({
               ? { href: `${base}/recurso/${siguiente.slug}`, titulo: tituloVisible(siguiente.title) }
               : evaluacion
                 ? { href: `${base}/evaluacion`, titulo: 'Autoevaluación de la sesión' }
-                : null
+                : curso.institutional_review ? { href: base, titulo: 'Volver a la sesión y registrar el recorrido' } : null
           }
         />
       </div>

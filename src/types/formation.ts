@@ -6,6 +6,7 @@ export interface FormationCourse {
   access_mode: 'free' | 'paid' | 'restricted';
   slug: string;
   source_repository: string | null;
+  institutional_review?: boolean;
   source_root: string | null;
 }
 

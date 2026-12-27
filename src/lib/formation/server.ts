@@ -13,7 +13,7 @@ export async function getCourseBySlug(slug: string): Promise<FormationCourse | n
   const supabase = createClient();
   const { data } = await supabase
     .from('courses')
-    .select('id,title,description,status,access_mode,slug,source_repository,source_root')
+    .select('id,title,description,status,access_mode,slug,source_repository,source_root,institutional_review')
     .eq('slug', slug)
     .eq('status', 'published')
     .maybeSingle();
@@ -211,7 +211,7 @@ export interface ResumenAcademico {
 }
 
 type FilaInscripcion = { id: string; course_id: string; status: string; started_at: string | null; accredited_at: string | null };
-type FilaCurso = { id: string; title: string | null; slug: string | null };
+type FilaCurso = { institutional_review?: boolean; id: string; title: string | null; slug: string | null };
 type FilaModulo = { id: string; course_id: string; title: string; slug: string; position: number };
 type FilaLeccion = { id: string; module_id: string };
 type FilaEvaluacion = { id: string; module_id: string; slug: string | null };
@@ -266,7 +266,7 @@ export async function getResumenAcademico(supabase: Cliente, userId: string): Pr
   const [cursos, modulos] = await Promise.all([
     intentar(() =>
       leerPorBloques<FilaCurso>(courseIds, (bloque, desde, hasta) =>
-        supabase.from('courses').select('id,title,slug', { count: 'exact' }).in('id', bloque).order('id').range(desde, hasta),
+        supabase.from('courses').select('id,title,slug,institutional_review', { count: 'exact' }).in('id', bloque).order('id').range(desde, hasta),
       ),
     ),
     intentar(() =>
@@ -361,6 +361,7 @@ export async function getResumenAcademico(supabase: Cliente, userId: string): Pr
     const evaluacionPorModulo = new Map(
       evaluaciones.valor.filter((a) => a.slug === 'evaluacion').map((a) => [a.module_id, a.id]),
     );
+    const revision = new Set(cursos.estado === 'ok' ? cursos.valor.filter(c => c.institutional_review).map(c => c.id) : []);
     const leccionesHechas = new Set(completadas.valor.map((c) => c.lesson_id));
     evaluacionesAprobadas = new Set(aprobados.valor.map((a) => a.assessment_id));
     modulosCompletos = new Set(
@@ -368,7 +369,7 @@ export async function getResumenAcademico(supabase: Cliente, userId: string): Pr
         .filter((m) => {
           const leccion = leccionPorModulo.get(m.id);
           const evaluacion = evaluacionPorModulo.get(m.id);
-          return Boolean(leccion && evaluacion && leccionesHechas.has(leccion) && evaluacionesAprobadas.has(evaluacion));
+          return Boolean(leccion && leccionesHechas.has(leccion) && (evaluacion ? evaluacionesAprobadas.has(evaluacion) : revision.has(m.course_id)));
         })
         .map((m) => m.id),
     );
@@ -522,7 +523,7 @@ export async function leerCostos(supabase: Cliente, ids: string[]): Promise<Lect
 export async function leerPrograma(supabase: Cliente, slug: string): Promise<Busqueda<FormationCourse>> {
   const { data, error } = await supabase
     .from('courses')
-    .select('id,title,description,status,access_mode,slug,source_repository,source_root')
+    .select('id,title,description,status,access_mode,slug,source_repository,source_root,institutional_review')
     .eq('slug', slug)
     .limit(1);
   if (error || !Array.isArray(data)) return { estado: 'error' };
@@ -598,6 +599,7 @@ export async function leerSesionesDelPrograma(
   supabase: Cliente,
   courseId: string,
   userId: string | null,
+  revision = false,
 ): Promise<Lectura<SesionDelPrograma[]>> {
   return intentar(async () => {
     const modulos = await leerTodo<FilaSesion>((desde, hasta) =>
@@ -678,7 +680,7 @@ export async function leerSesionesDelPrograma(
         numero: i + 1,
         recorrido,
         evaluacion: datosEvaluacion,
-        completa: Boolean(recorrido?.registrado && datosEvaluacion?.aprobada),
+        completa: Boolean(recorrido?.registrado && (datosEvaluacion ? datosEvaluacion.aprobada : revision)),
       };
     });
   });

@@ -90,7 +90,7 @@ async function cargarSesionSinCache(courseSlug: string, moduleSlug: string): Pro
   const [inscripcion, sesion, sesiones] = await Promise.all([
     leerInscripcion(supabase, user.id, curso.id),
     leerSesion(supabase, curso.id, moduleSlug),
-    leerSesionesDelPrograma(supabase, curso.id, user.id),
+    leerSesionesDelPrograma(supabase, curso.id, user.id, curso.institutional_review),
   ]);
 
   if (inscripcion.estado === 'error')

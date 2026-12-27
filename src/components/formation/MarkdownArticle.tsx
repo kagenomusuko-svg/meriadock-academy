@@ -18,6 +18,7 @@ const ESQUEMA_PERMITIDO = /^(?:https?:\/\/|mailto:)/i;
 
 export function enlaceSeguro(href: string): string | null {
   const limpio = href.trim();
+  if (/^\/academia\/formacion\/[a-z0-9-]+\/[a-z0-9-]+\/recurso\/[a-z0-9-]+(?:#(?:respuesta-\d+|hoja-[a-z0-9-]+))?$/.test(limpio)) return limpio;
   return ESQUEMA_PERMITIDO.test(limpio) ? limpio : null;
 }
 
@@ -196,7 +197,7 @@ function celdas(fila: string) {
   return resultado;
 }
 
-function bloques(lineas: string[], clave: string): ReactNode[] {
+function bloques(lineas: string[], clave: string, hojas = false): ReactNode[] {
   const nodos: ReactNode[] = [];
   let i = 0;
   while (i < lineas.length) {
@@ -216,7 +217,8 @@ function bloques(lineas: string[], clave: string): ReactNode[] {
       const nivel = Math.min(marcas.length, 4) as 1 | 2 | 3 | 4;
       const Tag = (`h${Math.min(marcas.length, 6)}`) as 'h1';
       nodos.push(
-        <Tag key={k} className={H[nivel]}>
+        <Tag key={k} id={/^Respuesta \d+$/i.test(texto) ? texto.toLowerCase().replace(' ', '-') :
+            hojas && marcas.length > 1 ? 'hoja-' + texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : undefined} className={H[nivel]}>
           {enLinea(texto, k)}
         </Tag>,
       );
@@ -357,7 +359,7 @@ export function MarkdownArticle({ markdown, className = '' }: { markdown: string
       lang="es"
       className={`lectura mx-auto max-w-[27em] text-lectura text-slate-800 [hyphens:manual] [overflow-wrap:break-word] lg:text-lectura-lg [&>*:first-child]:mt-0 ${className}`}
     >
-      {bloques(lineas, 'b')}
+      {bloques(lineas, 'b', /^# Hojas (de trabajo|complementarias)/m.test(markdown))}
     </article>
   );
 }

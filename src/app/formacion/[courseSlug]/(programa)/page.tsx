@@ -118,12 +118,14 @@ function plural(n: number, singular: string, varios: string) {
 // ---------------------------------------------------------------------------
 
 function ResumenInscrito({
+  revision,
   sesiones,
   inscripcion,
   certificado,
 }: {
   sesiones: Lectura<SesionDelPrograma[]>;
   inscripcion: InscripcionPropia;
+  revision?: boolean;
   certificado: CertificadoPropio | null;
 }) {
   const acreditado = inscripcion.status === 'accredited';
@@ -145,12 +147,12 @@ function ResumenInscrito({
   return (
     <Panel id="resumen" titulo="Requisitos del programa">
       <p className="-mt-2 mb-6 max-w-3xl text-cuerpo text-slate-600">
-        Cada sesión se completa al registrar su recorrido y aprobar su autoevaluación. El avance considera sólo las sesiones publicadas.
+        {revision ? 'Registra cada recorrido para conservar tu avance. La revisión privada no genera acreditación ni certificado.' : 'Cada sesión se completa al registrar su recorrido y aprobar su autoevaluación.'} El avance considera sólo las sesiones publicadas.
       </p>
       <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
         <RequirementCard
           icon={<Route size={28} />}
-          eyebrow="Requisito por sesión"
+          eyebrow={revision ? "Estudio autónomo" : "Requisito por sesión"}
           title="Recorrido de las sesiones"
           description={
             conRecorrido.length
@@ -161,7 +163,7 @@ function ResumenInscrito({
         />
         <RequirementCard
           icon={<ClipboardCheck size={28} />}
-          eyebrow="Requisito por sesión"
+          eyebrow={revision ? "Estudio autónomo" : "Requisito por sesión"}
           title="Autoevaluaciones"
           description={
             conEvaluacion.length
@@ -172,7 +174,7 @@ function ResumenInscrito({
         />
         <RequirementCard
           icon={<ListChecks size={28} />}
-          eyebrow="Recorrido y autoevaluación"
+          eyebrow={revision ? "Recorrido" : "Recorrido y autoevaluación"}
           title="Sesiones completadas"
           description={lista.length ? `${completas} de ${plural(lista.length, 'sesión completada', 'sesiones completadas')}` : 'El programa no tiene sesiones publicadas.'}
           achieved={lista.length > 0 && completas === lista.length}
@@ -187,9 +189,9 @@ function ResumenInscrito({
         <RequirementCard
           icon={<ShieldCheck size={28} />}
           eyebrow="Programa"
-          title={acreditado ? 'Programa acreditado' : 'Acreditación del programa'}
+          title={revision ? 'Revisión privada' : acreditado ? 'Programa acreditado' : 'Acreditación del programa'}
           description={
-            acreditado
+            revision ? 'Emisión documental deshabilitada.' : acreditado
               ? fecha(inscripcion.accredited_at)
                 ? `Acreditación registrada el ${fecha(inscripcion.accredited_at)}.`
                 : 'Acreditación registrada.'
@@ -520,7 +522,7 @@ export default async function ProgramaPage({
   const modalidad = modalidadDeAcceso(curso.access_mode);
   const restringido = !modalidad.abierto;
   const [sesiones, certificados, presentacion, concesion, costos] = await Promise.all([
-    leerSesionesDelPrograma(supabase, curso.id, inscripcion ? user.id : null),
+    leerSesionesDelPrograma(supabase, curso.id, inscripcion ? user.id : null, curso.institutional_review),
     inscripcion
       ? leerCertificadosDeInscripcion(supabase, user.id, inscripcion.id)
       : Promise.resolve<Lectura<CertificadoPropio[]>>({ estado: 'ok', valor: [] }),
@@ -622,7 +624,7 @@ export default async function ProgramaPage({
             etiqueta: 'Resumen',
             icono: <Compass size={18} />,
             panel: inscripcion ? (
-              <ResumenInscrito sesiones={sesiones} inscripcion={inscripcion} certificado={certificado} />
+              <ResumenInscrito revision={curso.institutional_review} sesiones={sesiones} inscripcion={inscripcion} certificado={certificado} />
             ) : (
               <ResumenSinInscripcion curso={curso} sesiones={sesiones} concesion={concesion} costo={costo} />
             ),
@@ -643,7 +645,7 @@ export default async function ProgramaPage({
             id: 'certificado',
             etiqueta: 'Certificado',
             icono: <Award size={18} />,
-            panel: <PanelCertificado inscripcion={inscripcion} certificados={certificados} />,
+            panel: curso.institutional_review ? <Panel id="certificado" titulo="Revisión privada">El seguimiento del estudio no genera acreditaciones ni documentos.</Panel> : <PanelCertificado inscripcion={inscripcion} certificados={certificados} />,
           },
         ]}
       />

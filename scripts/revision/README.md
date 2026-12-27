@@ -1,0 +1,9 @@
+# Revisión privada de Formación
+
+Desde la raíz de meriadock-academy, con Borrador-cursos (220b401) y diplomados (15b72a5) como repositorios hermanos. El archivo revision.json identifica las 49 raíces que el servidor lee de main incluso si la referencia de Vercel difiere. Los listados caducan a los 300 segundos y los blobs se identifican por SHA. No se incluyen contenidos ni datos de cuentas en este directorio.
+
+1. Aplicar proteccion.sql como migración antes de las altas. Conserva las funciones instaladas, introduce dos guardas y restringe la lectura de los cursos marcados a las concesiones activas. Ante divergencia de las funciones, detener la operación.
+2. Ejecutar python3 scripts/revision/alta.py y vincular el parámetro :email del resultado como literal SQL desde el cliente del operador, sin guardar el valor en Git. La operación comprueba el manifiesto y exige una única cuenta confirmada. No crea inscripciones.
+3. Ejecutar ensayo.sql completo en una sola conexión transaccional. Rol de estudiante sintético, primero sin concesiones y luego con ellas. Exigir 49 inicios, 291 recorridos, cero acreditaciones y cero certificados. El ensayo termina con rollback. Verificar inventario.sql con el mismo parámetro y exportar el resultado como JSON local.
+4. Ejecutar npm run build, node scripts/revision/lector.cjs /tmp/db.json y node scripts/revision/pantallas.cjs en un entorno aislado con Chromium. El lector reemplaza GitHub por la copia local. Los ensayos de pantalla usan los artículos renderizados y CSS compilado.
+5. Ante incidencia, revertir el despliegue de Academia al anterior y ejecutar revertir.sql para suspender sólo las 26 altas. No retirar las guardas ni revertir el historial. El área 02 conserva sus concesiones previas. Comprobar nuevamente los tres originales y que no existan emisiones para la revisión.

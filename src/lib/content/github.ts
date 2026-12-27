@@ -1,4 +1,5 @@
 import 'server-only';
+import revision from './revision.json';
 import { esArchivoDePractica, practicaActiva } from '@/lib/practica/contrato';
 
 export type GitHubContentKind =
@@ -97,7 +98,7 @@ async function consultarGitHub<T>({ url, cache }: LecturaDeGitHub): Promise<T> {
   }
 }
 
-async function githubRequest<T>(repository: string, path: string, ref = DEFAULT_REF): Promise<T> {
+async function githubRequest<T>(repository: string, path: string, ref = revision.includes(path.split('/')[0]) ? 'main' : DEFAULT_REF): Promise<T> {
   return consultarGitHub<T>({
     url: `https://api.github.com/repos/${repository}/contents/${encodePath(path)}?ref=${encodeURIComponent(ref)}`,
     cache: 'revalidar',
@@ -474,7 +475,7 @@ async function titleForResource(
   return extractContentTitle(markdown) || fallback;
 }
 
-function slugify(value: string) {
+export function slugify(value: string) {
   return value
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
