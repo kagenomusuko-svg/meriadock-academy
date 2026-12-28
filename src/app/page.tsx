@@ -82,12 +82,12 @@ export default function Home() {
           En teléfono el cuadro queda bajo la imagen, sin tapar a los personajes. */}
       <section className="relative bg-verde-900 pb-8 sm:h-[clamp(520px,56.25vw,820px)] sm:pb-0">
         <img
-          src="/instituto-politecnico-meriadock/marca/instituto-portada.webp"
+          src="/instituto-politecnico-meriadock/marca/instituto-portada-2.webp"
           alt=""
           width={1672}
           height={941}
           fetchPriority="high"
-          className="h-[380px] w-full object-cover object-[50%_0%] sm:absolute sm:inset-0 sm:h-full sm:object-[40%_10%]"
+          className="h-[380px] w-full object-cover object-[56%_0%] sm:absolute sm:inset-0 sm:h-full sm:object-[40%_10%]"
         />
         <div className="relative -mt-12 pr-6 sm:absolute sm:bottom-10 sm:left-0 sm:mt-0 sm:pr-0 lg:bottom-14">
           <h1 className="rounded-r-[28px] border border-l-0 border-white/25 bg-verde-900/70 py-5 pl-6 pr-6 shadow-flotante backdrop-blur-xl sm:py-7 sm:pl-8 sm:pr-10 lg:pl-10">
