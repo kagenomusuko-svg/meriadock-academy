@@ -101,7 +101,7 @@ export default function Home() {
           </h1>
         </div>
         <div className="relative mt-6 flex flex-col gap-3 px-6 sm:absolute sm:bottom-10 sm:right-8 sm:mt-0 sm:flex-row sm:px-0 lg:bottom-14 lg:right-10">
-          <ButtonLink href="/register" variant="light" arrow="next">
+          <ButtonLink href="/register" variant="light">
             Crear cuenta
           </ButtonLink>
           <ButtonLink href="/login" variant="primary" className="border border-white/40">
