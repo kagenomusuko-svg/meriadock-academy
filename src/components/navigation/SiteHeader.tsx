@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { Menu } from 'lucide-react';
@@ -54,9 +53,6 @@ export function SiteHeader() {
     </div>
   ) : null;
 
-  const enlace =
-    'inline-flex h-11 items-center rounded-boton text-[15.75px] text-plata underline-offset-[6px] transition hover:underline focus-visible:outline-white';
-
   return (
     <header
       data-marco={isPortalRoute(pathname) ? 'autenticado' : 'publico'}
@@ -65,29 +61,8 @@ export function SiteHeader() {
       <div className="mx-auto flex h-[82px] w-full items-center justify-between gap-4 px-5 sm:px-8 lg:max-w-marco-escritorio lg:px-10">
         <AssociationLockup />
         <div className="flex shrink-0 items-center gap-3 sm:gap-5">
-          <Link href="/" className={`${enlace} hidden sm:inline-flex`}>
-            Instituto
-          </Link>
-          {session.checked && !session.authenticated ? (
-            <>
-              <Link
-                href="/login"
-                aria-current={pathname === '/login' ? 'page' : undefined}
-                className={`${enlace} hidden sm:inline-flex`}
-              >
-                Iniciar sesión
-              </Link>
-              <Link
-                href="/register"
-                aria-current={pathname === '/register' ? 'page' : undefined}
-                className={`${enlace} hidden sm:inline-flex`}
-              >
-                Registrarse
-              </Link>
-            </>
-          ) : session.authenticated ? (
-            <AccountMenu session={session} onSignOut={handleSignOut} />
-          ) : null}
+          {/* El acceso y el registro están en el menú; con sesión iniciada se conserva la cuenta. */}
+          {session.authenticated ? <AccountMenu session={session} onSignOut={handleSignOut} /> : null}
           <button
             type="button"
             aria-label="Abrir menú de navegación"

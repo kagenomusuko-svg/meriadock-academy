@@ -19,13 +19,8 @@ const VERIFICACION_VIGENTE = '0123456789abcdef0123456789abcdef';
 const VERIFICACION_REVOCADA = 'fedcba9876543210fedcba9876543210';
 
 async function abrirAccesoDesdeEncabezado(page: import('@playwright/test').Page) {
-  const vw = page.viewportSize()!.width;
-  if (vw >= 640) {
-    await page.locator('header.site-header').getByRole('link', { name: 'Iniciar sesión' }).click();
-  } else {
-    await page.getByRole('button', { name: 'Abrir menú de navegación' }).click();
-    await page.getByRole('dialog', { name: 'Menú de navegación' }).getByRole('link', { name: 'Iniciar sesión' }).click();
-  }
+  await page.getByRole('button', { name: 'Abrir menú de navegación' }).click();
+  await page.getByRole('dialog', { name: 'Menú de navegación' }).getByRole('link', { name: 'Iniciar sesión' }).click();
   await page.waitForURL(/\/instituto-politecnico-meriadock\/login$/);
 }
 

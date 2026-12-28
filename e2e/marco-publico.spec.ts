@@ -35,11 +35,8 @@ test.describe('Marco público (R-01, R-05; D-01, D-19)', () => {
     const color = await header.getByText('Centro Multidisciplinario Meriadock').evaluate((el) => getComputedStyle(el).color);
     expect(color).toBe('rgb(217, 217, 217)');
 
-    // Acciones de acceso visibles desde tableta (R-01); hamburguesa en todos los tamaños.
-    // Fase 03: el acceso es una página completa; la acción es un enlace.
-    const acceder = header.getByRole('link', { name: 'Iniciar sesión' });
-    if (vw >= 640) await expect(acceder).toBeVisible();
-    else await expect(acceder).toBeHidden();
+    // Sin enlaces sueltos: el acceso y el registro están en el menú, en todos los tamaños.
+    await expect(header.getByRole('link')).toHaveCount(1);
     await expect(header.getByRole('button', { name: 'Abrir menú de navegación' })).toBeVisible();
 
     await expectNoHorizontalOverflow(page);

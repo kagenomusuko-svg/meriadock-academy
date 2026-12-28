@@ -167,12 +167,13 @@ test.describe('Portada', () => {
   test('identidad institucional sin el degradado ni las tarjetas de colores anteriores', async ({ page }) => {
     await page.goto('');
     await listo(page);
-    // Portada del Instituto: Verde Meriadock liso, unido al encabezado, y logotipo cargado.
+    // Portada del Instituto: Verde Meriadock unido al encabezado; foto y logotipo cargados.
     const portada = await page.locator('main > section').first().evaluate((el) => ({
       bg: getComputedStyle(el).backgroundColor,
       top: Math.round(el.getBoundingClientRect().top + window.scrollY),
     }));
     expect(portada).toEqual({ bg: VERDE_900, top: 82 });
+    expect(await page.locator('main > section').first().locator('img[alt=""]').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     const logotipo = page.getByRole('img', { name: 'Instituto Politécnico Meriadock' });
     expect(await logotipo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 

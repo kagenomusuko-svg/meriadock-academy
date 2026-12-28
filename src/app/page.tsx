@@ -7,7 +7,7 @@ import { Beaker, BookOpen, CircleUser, Home as HomeIcon, ShieldCheck, Users } fr
 import { ButtonLink } from '@/components/ui/Button';
 import { IconTile } from '@/components/ui/Cards';
 import { AccentTitle, Eyebrow } from '@/components/ui/Typography';
-import { DESCRIPCION_INSTITUTO, NOMBRE_INSTITUTO } from '@/lib/institucional';
+import { NOMBRE_INSTITUTO } from '@/lib/institucional';
 
 /**
  * Funciones reales del portal (fase 03). Cada entrada describe una ruta
@@ -78,32 +78,35 @@ export default function Home() {
 
   return (
     <main className="bg-verde-50">
-      {/* Portada del Instituto. */}
-      <section className="bg-verde-900 text-white">
-        <div className="mx-auto max-w-marco-escritorio px-6 pb-16 pt-12 sm:px-8 sm:pb-20 sm:pt-16 lg:px-10 lg:pb-24 lg:pt-20">
-          <h1>
+      {/* Portada: el logotipo va en un cuadro de vidrio para distinguirse de la foto.
+          En teléfono el cuadro queda bajo la imagen, sin tapar a los personajes. */}
+      <section className="relative bg-verde-900 pb-8 sm:h-[clamp(520px,56.25vw,820px)] sm:pb-0">
+        <img
+          src="/instituto-politecnico-meriadock/marca/instituto-portada.webp"
+          alt=""
+          width={1672}
+          height={941}
+          fetchPriority="high"
+          className="h-[380px] w-full object-cover object-[50%_0%] sm:absolute sm:inset-0 sm:h-full sm:object-[40%_10%]"
+        />
+        <div className="relative -mt-12 pr-6 sm:absolute sm:bottom-10 sm:left-0 sm:mt-0 sm:pr-0 lg:bottom-14">
+          <h1 className="rounded-r-[28px] border border-l-0 border-white/25 bg-verde-900/70 py-5 pl-6 pr-6 shadow-flotante backdrop-blur-xl sm:py-7 sm:pl-8 sm:pr-10 lg:pl-10">
             <img
               src="/instituto-politecnico-meriadock/marca/instituto-politecnico-horizontal-plateado.svg"
               alt={NOMBRE_INSTITUTO}
               width={1604}
               height={604}
-              className="-ml-2 h-auto w-full max-w-[640px] sm:-ml-3.5"
+              className="h-auto w-full sm:w-[clamp(300px,36vw,480px)]"
             />
           </h1>
-          <div className="mt-8 max-w-2xl">
-            <p className="text-lectura text-white/85 lg:text-lectura-lg">{DESCRIPCION_INSTITUTO}</p>
-            <p className="mt-3 text-cuerpo text-plata">
-              Una plataforma integral de formación, investigación y desarrollo tecnológico.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <ButtonLink href="/register" variant="light" arrow="next">
-                Crear cuenta
-              </ButtonLink>
-              <ButtonLink href="/login" variant="outlineLight">
-                Iniciar sesión
-              </ButtonLink>
-            </div>
-          </div>
+        </div>
+        <div className="relative mt-6 flex flex-col gap-3 px-6 sm:absolute sm:bottom-10 sm:right-8 sm:mt-0 sm:flex-row sm:px-0 lg:bottom-14 lg:right-10">
+          <ButtonLink href="/register" variant="light" arrow="next">
+            Crear cuenta
+          </ButtonLink>
+          <ButtonLink href="/login" variant="primary" className="border border-white/40">
+            Iniciar sesión
+          </ButtonLink>
         </div>
       </section>
 
