@@ -72,7 +72,7 @@ test.describe('F07-03 · página pública', () => {
     const crear = page.locator('details#crear-cuenta');
     await crear.locator('summary').click();
     await expect(crear).toHaveAttribute('open', '');
-    await expect(crear.getByRole('link', { name: 'Crear cuenta' })).toHaveAttribute('href', '/academia/register');
+    await expect(crear.getByRole('link', { name: 'Crear cuenta' })).toHaveAttribute('href', '/instituto-politecnico-meriadock/register');
     await crear.locator('summary').click();
     await expect(crear).not.toHaveAttribute('open', '');
     const certificado = page.locator('details#certificado');
@@ -100,9 +100,9 @@ test.describe('F07-03 · página pública', () => {
     await page.goto('login');
     await page.waitForLoadState('networkidle');
     const enlace = page.locator('footer.site-footer').getByRole('link', { name: 'Preguntas frecuentes' });
-    await expect(enlace).toHaveAttribute('href', '/academia/preguntas-frecuentes');
+    await expect(enlace).toHaveAttribute('href', '/instituto-politecnico-meriadock/preguntas-frecuentes');
     await enlace.click();
-    await expect(page).toHaveURL(/\/academia\/preguntas-frecuentes$/);
+    await expect(page).toHaveURL(/\/instituto-politecnico-meriadock\/preguntas-frecuentes$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Preguntas frecuentes' })).toBeVisible();
   });
 });

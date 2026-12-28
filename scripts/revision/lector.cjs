@@ -28,11 +28,11 @@ for(const c of JSON.parse(fs.readFileSync(process.argv[2]))){
  let md=pres?p.prepararRecursoDePresentacion(original):p.prepararRecursoDeSesion(original,r.kind)
  if(c.v&&!pres)md=await enlazarRemisiones(md,curso,sesiones)
  const page=dom.renderToStaticMarkup(React.createElement(MarkdownArticle,{markdown:md}))
- const ruta='/academia/formacion/'+c.s+'/'+m.slug+'/recurso/'+r.slug
+ const ruta='/instituto-politecnico-meriadock/formacion/'+c.s+'/'+m.slug+'/recurso/'+r.slug
  assert(!html.has(ruta)&&page.replace(/<[^>]*>/g,'').trim(),ruta)
  html.set(ruta,page)
  if(c.v){
- for(const x of page.matchAll(/href="(\/academia\/[^"]+)"/g))links.push(x[1])
+ for(const x of page.matchAll(/href="(\/instituto-politecnico-meriadock\/[^"]+)"/g))links.push(x[1])
  if(/sesión \d+, «/.test(md.replace(/\[sesión [^\]]+\]/gi,'')))console.error('texto',r.path)
  all.push(page)
  }

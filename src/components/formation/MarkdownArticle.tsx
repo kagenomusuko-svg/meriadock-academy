@@ -18,7 +18,7 @@ const ESQUEMA_PERMITIDO = /^(?:https?:\/\/|mailto:)/i;
 
 export function enlaceSeguro(href: string): string | null {
   const limpio = href.trim();
-  if (/^\/academia\/formacion\/[a-z0-9-]+\/[a-z0-9-]+\/recurso\/[a-z0-9-]+(?:#(?:respuesta-\d+|hoja-[a-z0-9-]+))?$/.test(limpio)) return limpio;
+  if (/^\/(?:instituto-politecnico-meriadock|academia)\/formacion\/[a-z0-9-]+\/[a-z0-9-]+\/recurso\/[a-z0-9-]+(?:#(?:respuesta-\d+|hoja-[a-z0-9-]+))?$/.test(limpio)) return limpio;
   return ESQUEMA_PERMITIDO.test(limpio) ? limpio : null;
 }
 

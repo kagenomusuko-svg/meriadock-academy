@@ -2,7 +2,7 @@
  * Cabeceras de seguridad de Academia (fase 06, ampliación correctiva 01,
  * SEG-01). Se aplican a todas las respuestas de esta aplicación, también
  * cuando llegan por la reescritura del sitio institucional
- * (www.meriadock.org.mx/academia). No incluyen HSTS: la plataforma de
+ * (www.meriadock.org.mx/instituto-politecnico-meriadock). No incluyen HSTS: la plataforma de
  * despliegue ya la envía y se conserva allí. La política de contenido (CSP)
  * se publica primero sólo en modo de informe (Content-Security-Policy-Report-Only):
  * no bloquea nada; los navegadores señalan en la consola lo que la
@@ -52,10 +52,20 @@ const cabecerasDeSeguridad = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  basePath: '/academia',
+  // Dirección pública. El sitio institucional desvía la anterior, /academia,
+  // porque la usan los certificados ya emitidos y los correos de acceso.
+  basePath: '/instituto-politecnico-meriadock',
   reactStrictMode: true,
   typescript: {
     tsconfigPath: './tsconfig.json'
+  },
+  async redirects() {
+    return ['/academia', '/academia/:path*'].map((source) => ({
+      source,
+      destination: source.replace('/academia', 'https://www.meriadock.org.mx/instituto-politecnico-meriadock'),
+      basePath: false,
+      permanent: false,
+    }));
   },
   async headers() {
     return [{ source: '/:path*', headers: cabecerasDeSeguridad }];

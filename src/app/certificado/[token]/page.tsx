@@ -129,7 +129,7 @@ export default async function CertificatePage({ params }: { params: { token: str
             <div className="text-center">
               <div className="flex h-[62px] items-end justify-center" aria-hidden="true">
                 <img
-                  src="/academia/firma.svg"
+                  src="/instituto-politecnico-meriadock/firma.svg"
                   alt=""
                   className="block h-auto max-h-[60px] w-auto max-w-[230px]"
                 />

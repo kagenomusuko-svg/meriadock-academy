@@ -6,10 +6,8 @@ import { useEffect } from 'react';
 import { Beaker, BookOpen, CircleUser, Home as HomeIcon, ShieldCheck, Users } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/Button';
 import { IconTile } from '@/components/ui/Cards';
-import { Seal } from '@/components/ui/Identity';
-import { IdentityBackdrop } from '@/components/ui/PublicShell';
 import { AccentTitle, Eyebrow } from '@/components/ui/Typography';
-import { DESCRIPCION_ACADEMIA, NOMBRE_CENTRO } from '@/lib/institucional';
+import { DESCRIPCION_ACADEMIA, NOMBRE_INSTITUTO } from '@/lib/institucional';
 
 /**
  * Funciones reales del portal (fase 03). Cada entrada describe una ruta
@@ -80,14 +78,20 @@ export default function Home() {
 
   return (
     <main className="bg-verde-50">
-      <IdentityBackdrop as="section" className="text-white">
-        <div className="mx-auto grid max-w-marco-escritorio items-center gap-10 px-6 pb-16 pt-10 sm:px-8 sm:pb-20 sm:pt-16 lg:grid-cols-[1fr_auto] lg:px-10 lg:pb-24 lg:pt-20">
-          <div className="max-w-2xl">
-            <Eyebrow tone="dark">{NOMBRE_CENTRO}</Eyebrow>
-            <AccentTitle tone="dark" className="mt-3 sm:text-[3rem] sm:leading-[3.5rem]">
-              Academia Meriadock
-            </AccentTitle>
-            <p className="mt-5 text-lectura text-white/85 lg:text-lectura-lg">{DESCRIPCION_ACADEMIA}</p>
+      {/* Portada del Instituto. El margen negativo la extiende bajo el encabezado flotante. */}
+      <section className="-mt-[84px] bg-verde-900 pt-[84px] text-white">
+        <div className="mx-auto max-w-marco-escritorio px-6 pb-16 pt-12 sm:px-8 sm:pb-20 sm:pt-16 lg:px-10 lg:pb-24 lg:pt-20">
+          <h1>
+            <img
+              src="/instituto-politecnico-meriadock/marca/instituto-politecnico-horizontal-plateado.svg"
+              alt={NOMBRE_INSTITUTO}
+              width={1604}
+              height={604}
+              className="-ml-2 h-auto w-full max-w-[640px] sm:-ml-3.5"
+            />
+          </h1>
+          <div className="mt-8 max-w-2xl">
+            <p className="text-lectura text-white/85 lg:text-lectura-lg">{DESCRIPCION_ACADEMIA}</p>
             <p className="mt-3 text-cuerpo text-plata">
               Una plataforma integral de formación, investigación y desarrollo tecnológico.
             </p>
@@ -100,13 +104,8 @@ export default function Home() {
               </ButtonLink>
             </div>
           </div>
-          <div aria-hidden="true" className="hidden justify-center lg:flex">
-            <span className="inline-flex rounded-full bg-white p-4 shadow-flotante">
-              <Seal size={184} />
-            </span>
-          </div>
         </div>
-      </IdentityBackdrop>
+      </section>
 
       <section aria-labelledby="titulo-portal" className="mx-auto max-w-marco-escritorio px-6 py-14 sm:px-8 lg:px-10 lg:py-20">
         <Eyebrow>El portal académico</Eyebrow>

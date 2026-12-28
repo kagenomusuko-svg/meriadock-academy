@@ -82,7 +82,7 @@ test.describe('Fase 04 · Restablecimiento: conclusión de la recuperación', ()
     await cambiarContrasena(page);
     await expect(page.getByRole('heading', ACTUALIZADA)).toBeVisible();
     await expect(page.getByText('La sesión de recuperación se cerró.', { exact: false })).toBeVisible();
-    await page.waitForURL(/\/academia\/login$/, { timeout: 10_000 });
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/login$/, { timeout: 10_000 });
 
     // El servidor recibió el cierre de esa sesión y no queda sesión guardada.
     expect(await cierresRegistrados(page, sesion)).toHaveLength(1);
@@ -98,7 +98,7 @@ test.describe('Fase 04 · Restablecimiento: conclusión de la recuperación', ()
     await expect(page.getByRole('heading', ACTUALIZADA)).toBeVisible();
     await expect(page.getByText(/se cerró en este dispositivo, pero el servicio no confirmó el cierre/)).toBeVisible();
     await expect(page.getByText('La sesión de recuperación se cerró.', { exact: false })).toHaveCount(0);
-    await page.waitForURL(/\/academia\/login\?sesion=cierre-sin-confirmar$/, { timeout: 10_000 });
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/login\?sesion=cierre-sin-confirmar$/, { timeout: 10_000 });
     await expect(page.getByText('Sesión cerrada en este dispositivo')).toBeVisible();
     expect(await sinSesionGuardada(page)).toBe(true);
   });
@@ -123,7 +123,7 @@ test.describe('Fase 04 · Restablecimiento: conclusión de la recuperación', ()
     await expect(page.getByText('La sesión de recuperación se cerró.', { exact: false })).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Ir al acceso' })).toHaveCount(0);
     await page.clock.fastForward(5000);
-    await expect(page).toHaveURL(/\/academia\/reset-password$/);
+    await expect(page).toHaveURL(/\/instituto-politecnico-meriadock\/reset-password$/);
     expect(await cierresRegistrados(page, sesion)).toHaveLength(0);
 
     // La prueba de recuperación ya no habilita el formulario.
@@ -136,7 +136,7 @@ test.describe('Fase 04 · Restablecimiento: conclusión de la recuperación', ()
     await page.getByRole('button', { name: 'Cerrar la sesión de recuperación' }).click();
     await expect(page.getByText('La sesión de recuperación se cerró.', { exact: false })).toBeVisible();
     await page.clock.fastForward(3000);
-    await page.waitForURL(/\/academia\/login$/, { timeout: 10_000 });
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/login$/, { timeout: 10_000 });
     expect(await cierresRegistrados(page, sesion)).toHaveLength(1);
   });
 
@@ -165,7 +165,7 @@ test.describe('Fase 04 · Restablecimiento: conclusión de la recuperación', ()
   test('la evidencia de recuperación no se reutiliza: enlace usado y acceso ordinario posterior', async ({ page }) => {
     const { enlace } = await abrirFormulario(page);
     await cambiarContrasena(page);
-    await page.waitForURL(/\/academia\/login$/, { timeout: 10_000 });
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/login$/, { timeout: 10_000 });
 
     // El mismo enlace ya no sirve.
     await page.goto(enlace);
@@ -192,7 +192,7 @@ test.describe('Fase 04 · Restablecimiento: cambios de sesión en otra pestaña'
     await otra.goto('dashboard');
     await expect(otra.getByRole('button', { name: /^Cuenta de / })).toBeVisible();
     await abrirMenuYCerrar(otra);
-    await otra.waitForURL(/\/academia\/?$/);
+    await otra.waitForURL(/\/instituto-politecnico-meriadock\/?$/);
 
     await expect(page.getByRole('heading', INVALIDO)).toBeVisible();
     await expect(page.locator('input[type="password"]')).toHaveCount(0);
@@ -206,10 +206,10 @@ test.describe('Fase 04 · Restablecimiento: cambios de sesión en otra pestaña'
     await otra.goto('dashboard');
     await expect(otra.getByRole('button', { name: /^Cuenta de / })).toBeVisible();
     await abrirMenuYCerrar(otra);
-    await otra.waitForURL(/\/academia\/?$/);
+    await otra.waitForURL(/\/instituto-politecnico-meriadock\/?$/);
     await otra.goto('login');
     await enviarAcceso(otra, CUENTAS.estudiante);
-    await otra.waitForURL(/\/academia\/dashboard$/);
+    await otra.waitForURL(/\/instituto-politecnico-meriadock\/dashboard$/);
 
     await expect(page.getByRole('heading', ORDINARIA)).toBeVisible();
     await expect(page.locator('input[type="password"]')).toHaveCount(0);

@@ -226,7 +226,7 @@ test.describe('RG-26 · investigación (instrumentada)', () => {
         const crear = page.getByRole('button', { name: 'Crear cuenta' });
         await expect(crear).toBeEnabled();
         await crear.click();
-        await page.waitForURL(/\/academia\/dashboard\?registro=1/);
+        await page.waitForURL(/\/instituto-politecnico-meriadock\/dashboard\?registro=1/);
         await expect(page.getByRole('button', { name: /^Cuenta de / })).toBeVisible();
         await page.waitForLoadState('networkidle');
         marcar('alta-concluida');
@@ -265,7 +265,7 @@ test.describe('RG-26 · investigación (instrumentada)', () => {
           marcas[`goto:${ruta}`] = rel();
           await page.goto(ruta);
           marcas[`cargada:${ruta}`] = rel();
-          await expect(page).toHaveURL(/\/academia\/login/);
+          await expect(page).toHaveURL(/\/instituto-politecnico-meriadock\/login/);
           marcas[`acceso:${ruta}`] = rel();
         }
       } catch (e) {

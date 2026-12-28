@@ -10,7 +10,7 @@ export const CERTIFICATE_INSTITUTION = {
 } as const;
 
 export function getAcademiaBaseUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.meriadock.org.mx/academia').replace(/\/$/, '');
+  return (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.meriadock.org.mx/instituto-politecnico-meriadock').replace(/\/$/, '');
 }
 
 export function getCertificateVerificationUrl(token: string) {

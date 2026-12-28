@@ -12,7 +12,7 @@ import path from 'node:path';
  * Variables obligatorias:
  *   E2E_SERVICIO_REAL=1
  *   E2E_BASE_URL                instancia de la Academia conectada al
- *                               proyecto de prueba (p. ej. http://127.0.0.1:3200/academia/)
+ *                               proyecto de prueba (p. ej. http://127.0.0.1:3200/instituto-politecnico-meriadock/)
  *   E2E_SUPABASE_URL            URL del proyecto de Supabase de PRUEBA
  *   E2E_REF_NO_PRODUCCION       referencia de ese proyecto (subdominio)
  *   E2E_REF_PRODUCCION          referencia del proyecto de producción, para

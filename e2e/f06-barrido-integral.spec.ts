@@ -82,7 +82,7 @@ async function alta(page: Page) {
   const crear = page.getByRole('button', { name: 'Crear cuenta' });
   await expect(crear).toBeEnabled();
   await crear.click();
-  await page.waitForURL(/\/academia\/dashboard\?registro=1/);
+  await page.waitForURL(/\/instituto-politecnico-meriadock\/dashboard\?registro=1/);
   await page.waitForLoadState('networkidle');
 }
 
@@ -320,7 +320,7 @@ async function medir(page: Page, paleta: Record<string, string>): Promise<Medici
           alto: Math.round(i.getBoundingClientRect().height),
         }));
 
-      const base = `${location.origin}/academia`;
+      const base = `${location.origin}/instituto-politecnico-meriadock`;
       const anclas = Array.from(document.querySelectorAll('a[href]')) as HTMLAnchorElement[];
       const enlaces = { internos: 0, institucionales: [] as string[], externosDelPie: [] as string[], externosDelContenido: [] as string[], ajenos: [] as string[], internosFueraDeBase: [] as string[] };
       for (const a of anclas) {
@@ -490,7 +490,7 @@ test.describe('Fase 06 · barrido integral (apartado IV)', () => {
         await iniciarPrograma(page, INICIOS[p.id]);
       } else if (p.cuenta === 'lento') {
         await enviarAcceso(page, CUENTAS.lento);
-        await page.waitForURL(/\/academia\/dashboard$/);
+        await page.waitForURL(/\/instituto-politecnico-meriadock\/dashboard$/);
       } else if (p.cuenta !== 'anonimo') {
         await login(page, CUENTAS[p.cuenta]);
       }
@@ -535,7 +535,7 @@ test.describe('Fase 06 · barrido integral (apartado IV)', () => {
       expect.soft(medicion.fueraDeVista, 'elementos fuera de la vista sin recorte').toEqual([]);
       expect.soft(medicion.tipografiaAjena, 'F-ID-01 tipografía').toEqual([]);
       expect.soft(medicion.enlaces.ajenos, 'F-NAV-02 enlaces ajenos').toEqual([]);
-      expect.soft(medicion.enlaces.internosFueraDeBase, 'F-NAV-02 enlaces fuera de /academia').toEqual([]);
+      expect.soft(medicion.enlaces.internosFueraDeBase, 'F-NAV-02 enlaces fuera de /instituto-politecnico-meriadock').toEqual([]);
       expect.soft(medicion.valoresCrudos, 'F-DATA-03 valores crudos').toEqual([]);
       expect.soft(externas, 'F-ID-04 recursos externos').toEqual([]);
       expect.soft(medicion.lang).toBe('es');

@@ -47,7 +47,7 @@ function desenlaceDelEnvio(codigo: string): string {
   }
 }
 
-const RUTA = '/academia/api/formation/assessment';
+const RUTA = '/instituto-politecnico-meriadock/api/formation/assessment';
 
 function Parrafos({ texto, clave }: { texto: string; clave: string }) {
   return (

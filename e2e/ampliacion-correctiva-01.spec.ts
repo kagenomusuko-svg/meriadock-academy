@@ -31,7 +31,7 @@ test.describe('AC-01 §1 · Cierre de sesión con resultado comprobado', () => {
     await login(page, CUENTAS.estudiante);
     const sesion = await sesionGuardada(page);
     await abrirMenuYCerrar(page);
-    await page.waitForURL(/\/academia\/?$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/?$/);
     await expect(page.getByRole('button', { name: /^Cuenta de / })).toHaveCount(0);
     expect(await cierresRegistrados(page, sesion)).toHaveLength(1);
     await page.reload();
@@ -55,7 +55,7 @@ test.describe('AC-01 §1 · Cierre de sesión con resultado comprobado', () => {
     await expect(aviso).toBeVisible({ timeout: 60_000 });
     await expect(aviso).toContainText('Tu sesión sigue abierta en este dispositivo.');
     await expect(page.getByRole('button', { name: /^Cuenta de / })).toBeEnabled();
-    await expect(page).toHaveURL(/\/academia\/dashboard$/);
+    await expect(page).toHaveURL(/\/instituto-politecnico-meriadock\/dashboard$/);
     await expect(page.getByRole('button', { name: /^Cuenta de / })).toBeVisible();
     // page.request no depende de la emulación sin conexión del navegador.
     expect(await cierresRegistrados(page, sesion)).toHaveLength(0);
@@ -66,7 +66,7 @@ test.describe('AC-01 §1 · Cierre de sesión con resultado comprobado', () => {
     await page.context().setOffline(false);
     await expect(async () => {
       await abrirMenuYCerrar(page, 5_000);
-      await page.waitForURL(/\/academia\/?$/, { timeout: 8_000 });
+      await page.waitForURL(/\/instituto-politecnico-meriadock\/?$/, { timeout: 8_000 });
     }).toPass({ timeout: 110_000, intervals: [2_000] });
     expect(await cierresRegistrados(page, sesion)).toHaveLength(1);
     await expect(page.getByRole('button', { name: /^Cuenta de / })).toHaveCount(0);
@@ -80,20 +80,20 @@ test.describe('AC-01 §1 · Cierre de sesión con resultado comprobado', () => {
       await login(page, CUENTAS.estudiante);
       await page.route(LOGOUT, falla);
       await abrirMenuYCerrar(page);
-      await page.waitForURL(/\/academia\/login\?sesion=cierre-sin-confirmar$/);
+      await page.waitForURL(/\/instituto-politecnico-meriadock\/login\?sesion=cierre-sin-confirmar$/);
       await expect(page.getByRole('status').filter({ hasText: 'El servidor no confirmó el cierre de la sesión.' })).toBeVisible();
       await expect(page.getByRole('button', { name: /^Cuenta de / })).toHaveCount(0);
       // auth-js retiró la sesión de este navegador: no hay acceso residual.
       await page.unroute(LOGOUT);
       await page.goto('dashboard');
-      await page.waitForURL(/\/academia\/login$/);
+      await page.waitForURL(/\/instituto-politecnico-meriadock\/login$/);
     });
   }
 
   test('aviso de cuenta: cierre fallido con la sesión vigente', async ({ page }) => {
     test.setTimeout(180_000);
     await enviarAcceso(page, CUENTAS.suspendida);
-    await page.waitForURL(/\/academia\/account-suspended$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/account-suspended$/);
     await page.waitForLoadState('networkidle');
     await page.context().setOffline(true);
     await vencerSesionGuardada(page);
@@ -101,23 +101,23 @@ test.describe('AC-01 §1 · Cierre de sesión con resultado comprobado', () => {
     await boton.click();
     const aviso = page.getByRole('main').getByRole('alert').filter({ hasText: 'No se pudo cerrar la sesión' });
     await expect(aviso).toBeVisible({ timeout: 60_000 });
-    await expect(page).toHaveURL(/\/academia\/account-suspended$/);
+    await expect(page).toHaveURL(/\/instituto-politecnico-meriadock\/account-suspended$/);
     await expect(boton).toBeEnabled();
 
     // Véase la prueba anterior: el reintento prospera al vencer el lapso de 60 s.
     await page.context().setOffline(false);
     await expect(async () => {
       await boton.click({ timeout: 5_000 });
-      await page.waitForURL(/\/academia\/login$/, { timeout: 8_000 });
+      await page.waitForURL(/\/instituto-politecnico-meriadock\/login$/, { timeout: 8_000 });
     }).toPass({ timeout: 110_000, intervals: [2_000] });
   });
 
   test('aviso de cuenta: cierre sin confirmar por el servidor', async ({ page }) => {
     await enviarAcceso(page, CUENTAS.inactiva);
-    await page.waitForURL(/\/academia\/account-inactive$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/account-inactive$/);
     await page.route(LOGOUT, (route) => route.fulfill({ status: 503, body: '' }));
     await page.getByRole('main').getByRole('button', { name: 'Cerrar sesión' }).click();
-    await page.waitForURL(/\/academia\/login\?sesion=cierre-sin-confirmar$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/login\?sesion=cierre-sin-confirmar$/);
     await expect(page.getByRole('status').filter({ hasText: 'El servidor no confirmó el cierre de la sesión.' })).toBeVisible();
   });
 });
@@ -153,7 +153,7 @@ test.describe('AC-01 §2 · Alta y actualización del perfil', () => {
     await llenarAlta(page, email);
     // Fase 04 (ajuste de integración): con sesión se entra al resumen
     // académico sin volver a pedir las credenciales.
-    await page.waitForURL(/\/academia\/dashboard\?registro=1$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/dashboard\?registro=1$/);
     await expect(page.getByRole('status').filter({ hasText: 'Cuenta creada' })).toBeVisible();
     await expect(page.locator('input[type="password"]')).toHaveCount(0);
     await expect(page.getByText(/No fue posible confirmar que tu nombre/)).toHaveCount(0);
@@ -165,18 +165,18 @@ test.describe('AC-01 §2 · Alta y actualización del perfil', () => {
   test('alta con sesión y perfil inexistente (0 filas): no se afirma el guardado', async ({ page }) => {
     const email = correoUnico('sesion-sin-fila');
     await llenarAlta(page, email);
-    await page.waitForURL(/\/academia\/dashboard\?registro=1&perfil=pendiente$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/dashboard\?registro=1&perfil=pendiente$/);
     const aviso = page.getByRole('status').filter({ hasText: 'Cuenta creada' });
     await expect(aviso).toBeVisible();
     await expect(aviso.getByText(/No fue posible confirmar que tu nombre se guardara en el perfil/)).toBeVisible();
-    await expect(aviso.getByRole('link', { name: 'Mi perfil' })).toHaveAttribute('href', '/academia/profile');
+    await expect(aviso.getByRole('link', { name: 'Mi perfil' })).toHaveAttribute('href', '/instituto-politecnico-meriadock/profile');
     expect((await escrituraDePerfil(page, email))?.autenticado).toBe(true);
   });
 
   test('alta con sesión y error al actualizar el perfil: no se afirma el guardado', async ({ page }) => {
     const email = correoUnico('sesion-perfil-error');
     await llenarAlta(page, email);
-    await page.waitForURL(/\/academia\/dashboard\?registro=1&perfil=pendiente$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/dashboard\?registro=1&perfil=pendiente$/);
     const aviso = page.getByRole('status').filter({ hasText: 'Cuenta creada' });
     await expect(aviso.getByText(/No fue posible confirmar que tu nombre se guardara en el perfil/)).toBeVisible();
     await expect(aviso.getByRole('link', { name: 'Mi perfil' })).toBeVisible();
@@ -185,7 +185,7 @@ test.describe('AC-01 §2 · Alta y actualización del perfil', () => {
   test('alta con confirmación por correo (usuario sin sesión): sin «Cuenta creada»', async ({ page }) => {
     const email = correoUnico('confirmar');
     await llenarAlta(page, email);
-    await page.waitForURL(/\/academia\/login\?registro=confirmar$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/login\?registro=confirmar$/);
     await expect(page.getByRole('status').filter({ hasText: 'Solicitud de registro recibida' })).toBeVisible();
     await expect(page.getByText('Cuenta creada')).toHaveCount(0);
     // El contrato de actualización se conserva; sin sesión no se comprueba.
@@ -220,8 +220,8 @@ test.describe('AC-01 §3 · Validación del enlace de recuperación', () => {
     await page.goto('reset-password');
     await expect(page.getByRole('heading', { level: 1, name: 'Esta página requiere un enlace de recuperación' })).toBeVisible();
     await expect(page.locator('input[type="password"]')).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Solicitar un enlace', exact: true })).toHaveAttribute('href', '/academia/forgot-password');
-    await expect(page.getByRole('link', { name: 'Ir al resumen académico' })).toHaveAttribute('href', '/academia/dashboard');
+    await expect(page.getByRole('link', { name: 'Solicitar un enlace', exact: true })).toHaveAttribute('href', '/instituto-politecnico-meriadock/forgot-password');
+    await expect(page.getByRole('link', { name: 'Ir al resumen académico' })).toHaveAttribute('href', '/instituto-politecnico-meriadock/dashboard');
   });
 
   for (const [nombre, sufijo] of [
@@ -296,7 +296,7 @@ test.describe('AC-01 §3 · Contraseñas fuera de la URL', () => {
   test('login sin hidratación: no hay formulario que pueda enviar la contraseña', async ({ page }) => {
     // /login usa useSearchParams: Next lo renderiza sólo en el navegador,
     // así que sin hidratación no existe el campo de contraseña.
-    await page.route(/\/academia\/_next\/static\/chunks\//, (route) => route.abort());
+    await page.route(/\/instituto-politecnico-meriadock\/_next\/static\/chunks\//, (route) => route.abort());
     await page.goto('login');
     await expect(page.getByRole('main')).toBeAttached();
     await expect(page.locator('input[type="password"]')).toHaveCount(0);
@@ -304,7 +304,7 @@ test.describe('AC-01 §3 · Contraseñas fuera de la URL', () => {
 
   test('register sin hidratación: el envío nativo no expone la contraseña en la URL', async ({ page }) => {
     // Los fragmentos de JavaScript de la aplicación no llegan: no hay hidratación.
-    await page.route(/\/academia\/_next\/static\/chunks\//, (route) => route.abort());
+    await page.route(/\/instituto-politecnico-meriadock\/_next\/static\/chunks\//, (route) => route.abort());
     await page.goto('register');
     await page.getByLabel('Nombre', { exact: true }).fill('Persona');
     await page.getByLabel('Apellido').fill('De Prueba');
@@ -319,7 +319,7 @@ test.describe('AC-01 §3 · Contraseñas fuera de la URL', () => {
     expect(page.url()).not.toContain('secreto');
 
     // Aun forzando el envío nativo, la contraseña viaja en el cuerpo POST.
-    const solicitud = page.waitForRequest((r) => r.method() === 'POST' && r.url().includes('/academia/register'));
+    const solicitud = page.waitForRequest((r) => r.method() === 'POST' && r.url().includes('/instituto-politecnico-meriadock/register'));
     await enviar.evaluate((boton) => boton.removeAttribute('disabled'));
     await enviar.click();
     const enviada = await solicitud;
@@ -359,7 +359,7 @@ test.describe('AC-01 §4 · Contacto institucional', () => {
   ] as const) {
     test(`${ruta}: contacto@meriadock.org.mx`, async ({ page }) => {
       await enviarAcceso(page, cuenta);
-      await page.waitForURL(new RegExp(`/academia/${ruta}$`));
+      await page.waitForURL(new RegExp(`/instituto-politecnico-meriadock/${ruta}$`));
       const enlace = page.getByRole('main').getByRole('link', { name: 'contacto@meriadock.org.mx' });
       await expect(enlace).toHaveAttribute('href', 'mailto:contacto@meriadock.org.mx');
       await expect(page.getByText('admin@meriadock.org.mx')).toHaveCount(0);

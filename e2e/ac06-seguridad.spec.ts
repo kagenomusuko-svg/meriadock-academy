@@ -34,9 +34,9 @@ function comprobarCabeceras(cabeceras: Record<string, string>, ruta: string) {
 }
 
 test.describe('AC06-VI · cabeceras de seguridad', () => {
-  // '/academia' (portada) se pide sin barra final: con ella, Next.js responde
+  // '/instituto-politecnico-meriadock' (portada) se pide sin barra final: con ella, Next.js responde
   // 308 hacia la forma sin barra.
-  for (const ruta of ['/academia', 'login', 'forgot-password', `certificado/${CERTIFICADO}`, `verificar/${CERTIFICADO}`, 'ruta-que-no-existe']) {
+  for (const ruta of ['/instituto-politecnico-meriadock', 'login', 'forgot-password', `certificado/${CERTIFICADO}`, `verificar/${CERTIFICADO}`, 'ruta-que-no-existe']) {
     test(`respuesta de «${ruta}»`, async ({ page }) => {
       const r = await page.request.get(ruta, { maxRedirects: 0 });
       expect([200, 404]).toContain(r.status());
@@ -119,7 +119,7 @@ test.describe('AC06-VI · compatibilidad de la política de contenido', () => {
     expect(await infracciones(page)).toEqual([]);
     // Navegación del lado del cliente desde el marco.
     await page.getByRole('link', { name: 'Formación' }).first().click();
-    await page.waitForURL(/\/academia\/formacion$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/formacion$/);
     // El enrutador actualiza el historial dos veces; se espera a que la
     // página quede presentada antes de la siguiente navegación.
     await titulo(page);

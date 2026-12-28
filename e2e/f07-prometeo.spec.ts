@@ -51,7 +51,7 @@ async function titularNuevo(browser: Browser, baseURL: string | undefined, prefi
   const crear = page.getByRole('button', { name: 'Crear cuenta' });
   await expect(crear).toBeEnabled();
   await crear.click();
-  await page.waitForURL(/\/academia\/dashboard\?registro=1/);
+  await page.waitForURL(/\/instituto-politecnico-meriadock\/dashboard\?registro=1/);
   await page.waitForLoadState('networkidle');
   return { contexto, page, email };
 }
@@ -110,7 +110,7 @@ test.describe('F07-05 · administración', () => {
   test('sin sesión, /admin/prometeo redirige al acceso antes de transmitir contenido', async ({ request }) => {
     const r = await request.get('admin/prometeo', { maxRedirects: 0 });
     expect(r.status()).toBe(307);
-    expect(r.headers()['location']).toMatch(/\/academia\/login$/);
+    expect(r.headers()['location']).toMatch(/\/instituto-politecnico-meriadock\/login$/);
     expect(await r.text()).not.toContain('Habilitar Prometeo');
   });
 

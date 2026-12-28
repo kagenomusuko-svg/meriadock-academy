@@ -1,10 +1,10 @@
 // Comprobación en producción de F07-01 a F07-05: anónima, sólo GET, sin seguir redirecciones.
-// Uso: node scripts/comprobacion-produccion-f07.mjs [base]  (por omisión, https://www.meriadock.org.mx/academia)
-const BASE = (process.argv[2] || 'https://www.meriadock.org.mx/academia').replace(/\/$/, '');
+// Uso: node scripts/comprobacion-produccion-f07.mjs [base]  (por omisión, https://www.meriadock.org.mx/instituto-politecnico-meriadock)
+const BASE = (process.argv[2] || 'https://www.meriadock.org.mx/instituto-politecnico-meriadock').replace(/\/$/, '');
 const pedir = (ruta) => fetch(BASE + ruta, { redirect: 'manual', headers: { 'user-agent': 'comprobacion-academia' } });
 const res = [];
 const ok = (id, cumple, detalle) => res.push({ id, cumple, detalle });
-const aLogin = (r) => r.status === 307 && /\/academia\/login(\?|$)/.test(r.headers.get('location') || '');
+const aLogin = (r) => r.status === 307 && /\/instituto-politecnico-meriadock\/login(\?|$)/.test(r.headers.get('location') || '');
 
 for (const [id, ruta] of [['F07-01 biblioteca sin sesión → login', '/biblioteca'], ['F07-02 admin/accesos sin sesión → login', '/admin/accesos'], ['F07-05 admin/prometeo sin sesión → login', '/admin/prometeo'], ['Formación sin sesión → login (sin cambio)', '/formacion']]) {
   const r = await pedir(ruta); ok(id, aLogin(r), `${r.status} ${r.headers.get('location') || ''}`);

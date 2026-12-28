@@ -41,8 +41,8 @@ function destinoDe(r: APIResponse) {
 
 async function esRedireccionA(r: APIResponse, destino: string) {
   expect(r.status(), `${r.url()} → ${destinoDe(r)}`).toBe(307);
-  // El prefijo /academia se conserva (basePath).
-  expect(destinoDe(r)).toMatch(new RegExp(`^(https?://[^/]+)?/academia/${destino.replace(/[?]/g, '\\?')}$`));
+  // El prefijo /instituto-politecnico-meriadock se conserva (basePath).
+  expect(destinoDe(r)).toMatch(new RegExp(`^(https?://[^/]+)?/instituto-politecnico-meriadock/${destino.replace(/[?]/g, '\\?')}$`));
   const cuerpo = await r.text();
   for (const m of PROTEGIDO) expect(cuerpo, `${r.url()}: contenido protegido en la redirección`).not.toMatch(m);
 }
@@ -58,7 +58,7 @@ async function altaConSesion(page: Page, prefijo: string) {
   const crear = page.getByRole('button', { name: 'Crear cuenta' });
   await expect(crear).toBeEnabled();
   await crear.click();
-  await page.waitForURL(/\/academia\/dashboard\?registro=1/);
+  await page.waitForURL(/\/instituto-politecnico-meriadock\/dashboard\?registro=1/);
   return email;
 }
 
@@ -69,7 +69,7 @@ async function sinJavaScript(browser: Browser, page: Page, baseURL: string | und
 }
 
 test.describe('AC06-II · B-1: redirecciones de acceso antes de transmitir', () => {
-  test('visitante anónimo: 307 a /academia/login en todas las rutas protegidas, sin contenido', async ({ page }) => {
+  test('visitante anónimo: 307 a /instituto-politecnico-meriadock/login en todas las rutas protegidas, sin contenido', async ({ page }) => {
     for (const ruta of PROTEGIDAS) await esRedireccionA(await sinSeguir(page, ruta), 'login');
   });
 
@@ -77,7 +77,7 @@ test.describe('AC06-II · B-1: redirecciones de acceso antes de transmitir', () 
     for (const ruta of ['formacion', S1, 'dashboard', 'profile', 'admin']) {
       const r = await page.request.get(ruta);
       expect(r.status()).toBe(200);
-      expect(new URL(r.url()).pathname).toBe('/academia/login');
+      expect(new URL(r.url()).pathname).toBe('/instituto-politecnico-meriadock/login');
     }
     // La página de acceso no redirige a nadie anónimo.
     expect((await sinSeguir(page, 'login')).status()).toBe(200);
@@ -91,7 +91,7 @@ test.describe('AC06-II · B-1: redirecciones de acceso antes de transmitir', () 
       // La página de acceso es estática: en visitas repetidas Firefox la
       // revalida desde su caché (304).
       expect([200, 304]).toContain(r?.status());
-      await expect(p).toHaveURL(/\/academia\/login$/);
+      await expect(p).toHaveURL(/\/instituto-politecnico-meriadock\/login$/);
     }
     await contexto.close();
   });
@@ -149,7 +149,7 @@ test.describe('AC06-II · B-1: redirecciones de acceso antes de transmitir', () 
       await p.waitForURL(new RegExp(aviso));
       for (const ruta of ['formacion', A, S1, 'dashboard', 'profile', 'admin']) await esRedireccionA(await sinSeguir(p, ruta), aviso);
       const final = await p.request.get('formacion');
-      expect(new URL(final.url()).pathname).toBe(`/academia/${aviso}`);
+      expect(new URL(final.url()).pathname).toBe(`/instituto-politecnico-meriadock/${aviso}`);
       expect(final.status()).toBe(200);
       await contexto.close();
     }
@@ -209,20 +209,20 @@ test.describe('AC06-II · B-1: redirecciones de acceso antes de transmitir', () 
     // iniciaba ambas casi a la vez y su orden no estaba determinado:
     // Chromium abortó una vez la segunda en la regresión de la AC01.)
     const RETENCION_MS = 1500;
-    await page.route(`**/academia/${S1}`, async (route) => {
+    await page.route(`**/instituto-politecnico-meriadock/${S1}`, async (route) => {
       await new Promise((r) => setTimeout(r, RETENCION_MS));
       await route.continue().catch(() => undefined);
     });
-    const primera = page.waitForRequest((r) => r.isNavigationRequest() && r.url().endsWith(`/academia/${S1}`));
+    const primera = page.waitForRequest((r) => r.isNavigationRequest() && r.url().endsWith(`/instituto-politecnico-meriadock/${S1}`));
     await page.evaluate((ruta) => {
       window.location.href = ruta;
-    }, `/academia/${S1}`);
+    }, `/instituto-politecnico-meriadock/${S1}`);
     await primera;
     await page.goto('formacion');
-    await expect(page).toHaveURL(/\/academia\/formacion$/);
+    await expect(page).toHaveURL(/\/instituto-politecnico-meriadock\/formacion$/);
     // Pasado el plazo de la respuesta retenida, la página sigue en Formación.
     await page.waitForTimeout(RETENCION_MS + 500);
-    await expect(page).toHaveURL(/\/academia\/formacion$/);
+    await expect(page).toHaveURL(/\/instituto-politecnico-meriadock\/formacion$/);
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
   });
 });

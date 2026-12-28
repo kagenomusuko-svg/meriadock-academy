@@ -167,7 +167,14 @@ test.describe('Portada', () => {
   test('identidad institucional sin el degradado ni las tarjetas de colores anteriores', async ({ page }) => {
     await page.goto('');
     await listo(page);
-    await expectFondoIdentidad(page);
+    // Portada del Instituto: Verde Meriadock liso bajo el encabezado y logotipo cargado.
+    const portada = await page.locator('main > section').first().evaluate((el) => ({
+      bg: getComputedStyle(el).backgroundColor,
+      top: Math.round(el.getBoundingClientRect().top + window.scrollY),
+    }));
+    expect(portada).toEqual({ bg: VERDE_900, top: 0 });
+    const logotipo = page.getByRole('img', { name: 'Instituto Politécnico Meriadock' });
+    expect(await logotipo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 
     // Colores de la portada anterior (azul, verde y morado de Tailwind).
     const ajenos = await page.locator('main').evaluate((main) => {
@@ -188,8 +195,8 @@ test.describe('Portada', () => {
 
     // Funciones y enlaces reales.
     const main = page.getByRole('main');
-    await expect(main.getByRole('link', { name: 'Crear cuenta' })).toHaveAttribute('href', '/academia/register');
-    await expect(main.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('href', '/academia/login');
+    await expect(main.getByRole('link', { name: 'Crear cuenta' })).toHaveAttribute('href', '/instituto-politecnico-meriadock/register');
+    await expect(main.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('href', '/instituto-politecnico-meriadock/login');
     await expect(main.getByRole('heading', { level: 2, name: /Pilares de Academia Meriadock/ })).toBeVisible();
     for (const pilar of ['Formación', 'Investigación y Desarrollo', 'Trabajo Comunitario']) {
       await expect(main.getByRole('heading', { level: 3, name: pilar }).first()).toBeVisible();

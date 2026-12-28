@@ -16,11 +16,11 @@ Scripts del experimento del anexo `docs/transformacion-visual/fase-06-ac01/01_RE
 **Muestras de `servidor2.cjs`.** Se generan desde la instancia local y no se versionan:
 
 ```bash
-curl -s http://127.0.0.1:3100/academia/login | sed 's#"/academia/_next#"http://127.0.0.1:3100/academia/_next#g' > <dir>/login.html
+curl -s http://127.0.0.1:3100/instituto-politecnico-meriadock/login | sed 's#"/instituto-politecnico-meriadock/_next#"http://127.0.0.1:3100/instituto-politecnico-meriadock/_next#g' > <dir>/login.html
 ```
 
 ```bash
-curl -s http://127.0.0.1:3100/academia/formacion > <dir>/cuerpo307.html
+curl -s http://127.0.0.1:3100/instituto-politecnico-meriadock/formacion > <dir>/cuerpo307.html
 ```
 
 **Ejecución.** Cinco navegaciones encadenadas por contexto, `n` contextos:

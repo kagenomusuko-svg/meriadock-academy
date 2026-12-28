@@ -41,7 +41,7 @@ async function altaConSesion(page: Page, prefijo: string) {
   const crear = page.getByRole('button', { name: 'Crear cuenta' });
   await expect(crear).toBeEnabled();
   await crear.click();
-  await page.waitForURL(/\/academia\/dashboard\?registro=1/);
+  await page.waitForURL(/\/instituto-politecnico-meriadock\/dashboard\?registro=1/);
   await expect(page.getByRole('button', { name: /^Cuenta de / })).toBeVisible();
   await page.waitForLoadState('networkidle');
   return email;
@@ -144,7 +144,7 @@ test.describe('Fase 05 · Presentación y seguimiento del programa', () => {
     await irA(page, A);
     const identidad = page.locator('main header').filter({ has: page.getByRole('heading', { level: 1 }) });
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Programa de prueba A.');
-    await expect(identidad.getByRole('link', { name: 'Mis programas' })).toHaveAttribute('href', '/academia/formacion#mis-programas');
+    await expect(identidad.getByRole('link', { name: 'Mis programas' })).toHaveAttribute('href', '/instituto-politecnico-meriadock/formacion#mis-programas');
     await expect(identidad).toContainText('Seguimiento académico del programa');
     await expect(identidad).toContainText('En curso');
     await expect(identidad).toContainText('Inscripción: 10 de enero de 2026');
@@ -214,7 +214,7 @@ test.describe('Fase 05 · Presentación y seguimiento del programa', () => {
     await expect(panel).toContainText('Folio PRUEBA-A-0002');
     await expect(panel.getByRole('link', { name: 'Ver y descargar certificado' })).toHaveAttribute(
       'href',
-      '/academia/certificado/token-prueba-emitido',
+      '/instituto-politecnico-meriadock/certificado/token-prueba-emitido',
     );
     await expect(panel).toContainText('Certificado revocado');
     await expect(panel).toContainText('Este certificado ya no es válido.');
@@ -234,7 +234,7 @@ test.describe('Fase 05 · Presentación y seguimiento del programa', () => {
     await expect(page.locator('main')).not.toContainText(/Presentación del diplomado|\.md|Presentacion_Diplomado/);
     await expect(page.getByRole('link', { name: 'Programa de prueba B' })).toHaveAttribute(
       'href',
-      '/academia/formacion/programa-de-prueba-b#presentacion',
+      '/instituto-politecnico-meriadock/formacion/programa-de-prueba-b#presentacion',
     );
   });
 
@@ -291,7 +291,7 @@ test.describe('Fase 05 · Sesión', () => {
     await irA(page, S1);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Primera sesión de prueba.');
     const identidad = page.locator('main header').filter({ has: page.getByRole('heading', { level: 1 }) });
-    await expect(identidad.getByRole('link', { name: 'Volver al programa' })).toHaveAttribute('href', '/academia/formacion/programa-de-prueba-a#sesiones');
+    await expect(identidad.getByRole('link', { name: 'Volver al programa' })).toHaveAttribute('href', '/instituto-politecnico-meriadock/formacion/programa-de-prueba-a#sesiones');
     await expect(identidad).toContainText('Sesión 1 de 3');
     await expect(identidad).toContainText('Programa de prueba A');
     await expect(identidad.getByRole('listitem')).toHaveCount(4);
@@ -585,7 +585,7 @@ test.describe('Fase 05 · O-03-04 en Formación', () => {
   test('sin sesión: todas las rutas de Formación llevan al acceso', async ({ page }) => {
     for (const ruta of ['formacion', A, S1, `${S1}/evaluacion`, LECTURA_EXTERNA]) {
       await page.goto(ruta);
-      await expect(page).toHaveURL(/\/academia\/login/);
+      await expect(page).toHaveURL(/\/instituto-politecnico-meriadock\/login/);
     }
   });
 

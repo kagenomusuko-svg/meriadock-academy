@@ -90,7 +90,7 @@ test.describe('Capturas — fase 03, ampliación correctiva 01', () => {
   test('cierre de sesión fallido con la sesión vigente', async ({ page }, info) => {
     test.setTimeout(150_000);
     await enviarAcceso(page, CUENTAS.suspendida);
-    await page.waitForURL(/\/academia\/account-suspended$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/account-suspended$/);
     await page.waitForLoadState('networkidle');
     await page.context().setOffline(true);
     await vencerSesionGuardada(page);

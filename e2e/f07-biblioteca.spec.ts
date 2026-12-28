@@ -67,7 +67,7 @@ test.describe('F07-01 · acceso', () => {
     test(`sin sesión, /${ruta} redirige al acceso antes de transmitir contenido`, async ({ request }) => {
       const r = await request.get(ruta, { maxRedirects: 0 });
       expect(r.status()).toBe(307);
-      expect(r.headers()['location']).toMatch(/\/academia\/login$/);
+      expect(r.headers()['location']).toMatch(/\/instituto-politecnico-meriadock\/login$/);
       expect(await r.text()).not.toContain('Publicaciones');
     });
   }
@@ -101,7 +101,7 @@ test.describe('F07-01 · Biblioteca con sesión', () => {
     expect(a11y.violations, JSON.stringify(a11y.violations, null, 2)).toEqual([]);
 
     await tarjetas.first().getByRole('link', { name: 'El Contrato Fiscal', exact: true }).click();
-    await page.waitForURL(new RegExp(`/academia/biblioteca/${KRATOS}$`));
+    await page.waitForURL(new RegExp(`/instituto-politecnico-meriadock/biblioteca/${KRATOS}$`));
   });
 
   test('ficha: datos de edición, DOI, lectura y descarga', async ({ page }) => {
@@ -112,7 +112,7 @@ test.describe('F07-01 · Biblioteca con sesión', () => {
     const doi = page.getByRole('link', { name: /10\.0000\/prueba\.0001/ });
     await expect(doi).toHaveAttribute('href', 'https://doi.org/10.0000/prueba.0001');
     await expect(doi).toHaveAttribute('target', '_blank');
-    await expect(page.getByRole('link', { name: 'Leer El Contrato Fiscal: Kratos' })).toHaveAttribute('href', `/academia/biblioteca/${KRATOS}/leer`);
+    await expect(page.getByRole('link', { name: 'Leer El Contrato Fiscal: Kratos' })).toHaveAttribute('href', `/instituto-politecnico-meriadock/biblioteca/${KRATOS}/leer`);
     const descarga = page.getByRole('link', { name: 'Descargar el PDF de El Contrato Fiscal: Kratos' });
     await expect(descarga).toHaveAttribute('href', PDF_KRATOS);
     await expect(descarga).toHaveAttribute('download', '');
@@ -135,7 +135,7 @@ test.describe('F07-01 · Biblioteca con sesión', () => {
 
     await page.goto(`biblioteca/${SIN_UBICACION}/leer`);
     await expect(page.getByRole('heading', { level: 1, name: /Lectura no disponible/ })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Volver a la ficha' })).toHaveAttribute('href', `/academia/biblioteca/${SIN_UBICACION}`);
+    await expect(page.getByRole('link', { name: 'Volver a la ficha' })).toHaveAttribute('href', `/instituto-politecnico-meriadock/biblioteca/${SIN_UBICACION}`);
   });
 
   test('obra inexistente: se informa como tal, no como fallo', async ({ page }) => {
@@ -196,6 +196,6 @@ test.describe('F07-01 · Biblioteca con sesión', () => {
     await page.goto(`biblioteca/${CAOS}/leer`);
     await expect(page.locator('[data-pagina="1"]')).toHaveAttribute('data-estado', 'lista', { timeout: 15_000 });
     await page.getByRole('link', { name: 'Volver a la ficha' }).click();
-    await page.waitForURL(new RegExp(`/academia/biblioteca/${CAOS}$`));
+    await page.waitForURL(new RegExp(`/instituto-politecnico-meriadock/biblioteca/${CAOS}$`));
   });
 });

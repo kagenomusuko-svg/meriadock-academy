@@ -94,13 +94,13 @@ test.describe('Marco público (R-01, R-05; D-01, D-19)', () => {
     await page.goto('');
     await page.getByRole('button', { name: 'Abrir menú de navegación' }).click();
     await page.getByRole('dialog', { name: 'Menú de navegación' }).getByRole('link', { name: 'Iniciar sesión' }).click();
-    await page.waitForURL(/\/academia\/login$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/login$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Acceso al portal' })).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Abrir menú de navegación' }).click();
     await page.getByRole('dialog', { name: 'Menú de navegación' }).getByRole('link', { name: 'Registrarse' }).click();
-    await page.waitForURL(/\/academia\/register$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/register$/);
     await expect(page.getByRole('heading', { level: 1, name: /Crea tu cuenta/ })).toBeVisible();
   });
 
@@ -139,7 +139,7 @@ test.describe('Marco público (R-01, R-05; D-01, D-19)', () => {
     const hrefs = await pie.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
     for (const href of hrefs) {
       expect(href).toMatch(
-        /^(https:\/\/www\.meriadock\.org\.mx\/|https:\/\/drive\.google\.com\/file\/d\/1iE31g4YxZgIZ2Z9GIJuSqmh9gX-fyh2F\/|https:\/\/www\.youtube\.com\/@CentroMeriadock$|mailto:contacto@meriadock\.org\.mx$|\/academia\/preguntas-frecuentes$)/,
+        /^(https:\/\/www\.meriadock\.org\.mx\/|https:\/\/drive\.google\.com\/file\/d\/1iE31g4YxZgIZ2Z9GIJuSqmh9gX-fyh2F\/|https:\/\/www\.youtube\.com\/@CentroMeriadock$|mailto:contacto@meriadock\.org\.mx$|\/instituto-politecnico-meriadock\/preguntas-frecuentes$)/,
       );
     }
 

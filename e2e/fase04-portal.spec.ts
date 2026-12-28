@@ -64,7 +64,7 @@ async function altaConSesion(page: Page, prefijo: string) {
   const crear = page.getByRole('button', { name: 'Crear cuenta' });
   await expect(crear).toBeEnabled();
   await crear.click();
-  await page.waitForURL(/\/academia\/dashboard\?registro=1/);
+  await page.waitForURL(/\/instituto-politecnico-meriadock\/dashboard\?registro=1/);
   await expect(page.getByRole('button', { name: /^Cuenta de / })).toBeVisible();
   await page.waitForLoadState('networkidle');
   return email;
@@ -108,7 +108,7 @@ test.describe('Fase 04 · Resumen académico: indicadores (D-08)', () => {
     await expect(continuar.getByText('Segunda sesión de prueba')).toBeVisible();
     await expect(continuar.getByRole('link', { name: 'Continuar' })).toHaveAttribute(
       'href',
-      '/academia/formacion/programa-de-prueba-a/sesion-2',
+      '/instituto-politecnico-meriadock/formacion/programa-de-prueba-a/sesion-2',
     );
   });
 
@@ -136,7 +136,7 @@ test.describe('Fase 04 · Resumen académico: indicadores (D-08)', () => {
     await expect(certificados.getByRole('link', { name: 'Ver certificado' })).toHaveCount(1);
     await expect(certificados.getByRole('link', { name: 'Ver certificado' })).toHaveAttribute(
       'href',
-      '/academia/certificado/token-prueba-emitido',
+      '/instituto-politecnico-meriadock/certificado/token-prueba-emitido',
     );
     // El programa en curso es el que se ofrece para continuar.
     await expect(page.getByRole('region', { name: 'Programa de prueba B' }).getByText('Primera sesión del programa B')).toBeVisible();
@@ -189,8 +189,8 @@ test.describe('Fase 04 · Resumen académico: composición (CAP-02)', () => {
     const tarjeta = page.locator('header[aria-labelledby="resumen-titulo"]');
     await expect(tarjeta.getByText('Portal académico')).toBeVisible();
     await expect(tarjeta.getByText('Estudiante: Acreditación Completa')).toBeVisible();
-    await expect(tarjeta.getByRole('link', { name: 'Ir a Formación' })).toHaveAttribute('href', '/academia/formacion');
-    await expect(tarjeta.getByRole('link', { name: 'Mi perfil' })).toHaveAttribute('href', '/academia/profile');
+    await expect(tarjeta.getByRole('link', { name: 'Ir a Formación' })).toHaveAttribute('href', '/instituto-politecnico-meriadock/formacion');
+    await expect(tarjeta.getByRole('link', { name: 'Mi perfil' })).toHaveAttribute('href', '/instituto-politecnico-meriadock/profile');
     const fondo = await tarjeta.evaluate((el) => getComputedStyle(el).backgroundImage);
     expect(fondo).toContain('linear-gradient');
     expect(await tarjeta.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe('20px');
@@ -282,10 +282,10 @@ test.describe('Fase 04 · Acceso (O-03-04) en el resumen del servidor', () => {
   test('fallo al consultar el estado de la cuenta: se informa sin redirigir', async ({ page }) => {
     await login(page, CUENTAS.errorEstado);
     await expect(page.getByRole('heading', { level: 1, name: 'No se pudo cargar el resumen académico' })).toBeVisible();
-    await expect(page).toHaveURL(/\/academia\/dashboard$/);
+    await expect(page).toHaveURL(/\/instituto-politecnico-meriadock\/dashboard$/);
     await page.goto('profile');
     await expect(page.getByRole('heading', { level: 1, name: 'No se pudo comprobar el acceso' })).toBeVisible();
-    await expect(page).toHaveURL(/\/academia\/profile$/);
+    await expect(page).toHaveURL(/\/instituto-politecnico-meriadock\/profile$/);
   });
 
   test('resumen: fallo de comunicación con Auth en el servidor, sin redirigir; reintento', async ({ page }) => {
@@ -294,7 +294,7 @@ test.describe('Fase 04 · Acceso (O-03-04) en el resumen del servidor', () => {
     await page.goto('dashboard');
     await expect(page.getByRole('heading', { level: 1, name: 'No se pudo cargar el resumen académico' })).toBeVisible();
     await expect(page.getByRole('alert').filter({ hasText: 'No fue posible comunicarse' })).toContainText('Tu sesión no se cerró');
-    await expect(page).toHaveURL(/\/academia\/dashboard$/);
+    await expect(page).toHaveURL(/\/instituto-politecnico-meriadock\/dashboard$/);
     await page.request.get(`${MOCK_URL}/__fallo-servidor?email=${encodeURIComponent(email)}&activo=0`);
     await page.getByRole('button', { name: 'Reintentar' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Resumen académico' })).toBeVisible();
@@ -323,13 +323,13 @@ test.describe('Fase 04 · Acceso (O-03-04) en el resumen del servidor', () => {
     void page.goto('dashboard').catch(() => undefined);
     await expect.poll(async () => (await consultasLentas(page, sesion)).servidor.iniciadas, { timeout: PREPARACION_DEL_RESUMEN }).toBeGreaterThan(antes);
     await page.goto('formacion');
-    await expect(page).toHaveURL(/\/academia\/formacion$/);
+    await expect(page).toHaveURL(/\/instituto-politecnico-meriadock\/formacion$/);
 
     // Todas las consultas de esta sesión terminaron, incluidas las de la
     // navegación abandonada: el destino se conserva.
     await expect.poll(enCurso, { timeout: 30_000 }).toBe(0);
     await page.waitForLoadState('networkidle');
-    await expect(page).toHaveURL(/\/academia\/formacion$/);
+    await expect(page).toHaveURL(/\/instituto-politecnico-meriadock\/formacion$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Formación' })).toBeVisible({ timeout: PREPARACION_DEL_RESUMEN });
   });
 });

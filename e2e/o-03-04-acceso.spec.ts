@@ -31,7 +31,7 @@ test.describe('O-03-04 · Acceso a resumen, perfil y administración', () => {
   for (const ruta of ['dashboard', 'profile', 'admin', 'admin/users']) {
     test(`1. ${ruta}: sin sesión, al acceso`, async ({ page }) => {
       await page.goto(ruta);
-      await page.waitForURL(/\/academia\/login$/);
+      await page.waitForURL(/\/instituto-politecnico-meriadock\/login$/);
     });
   }
 
@@ -44,7 +44,7 @@ test.describe('O-03-04 · Acceso a resumen, perfil y administración', () => {
       'Tu sesión no se cerró',
     );
     await page.waitForTimeout(500);
-    await expect(page).toHaveURL(/\/academia\/profile$/);
+    await expect(page).toHaveURL(/\/instituto-politecnico-meriadock\/profile$/);
     await page.unroute(USUARIO);
     await page.getByRole('button', { name: 'Reintentar' }).click();
     await expect(page.getByRole('heading', { level: 1, name: /perfil/i })).toBeVisible();
@@ -57,11 +57,11 @@ test.describe('O-03-04 · Acceso a resumen, perfil y administración', () => {
     await page.goto('admin');
     await expect(page.getByRole('heading', FALLO)).toBeVisible();
     await page.waitForTimeout(500);
-    await expect(page).toHaveURL(/\/academia\/admin$/);
+    await expect(page).toHaveURL(/\/instituto-politecnico-meriadock\/admin$/);
     await page.unroute(ESTADO);
     await page.getByRole('button', { name: 'Reintentar' }).click();
     await expect(page.getByRole('heading', FALLO)).toHaveCount(0);
-    await expect(page).toHaveURL(/\/academia\/admin$/);
+    await expect(page).toHaveURL(/\/instituto-politecnico-meriadock\/admin$/);
   });
 
   test('3. perfil: salir mientras se comprueba la sesión no redirige al acceso', async ({ page }) => {
@@ -76,7 +76,7 @@ test.describe('O-03-04 · Acceso a resumen, perfil y administración', () => {
     await page.unroute(USUARIO);
     await page.goto('formacion');
     await page.waitForTimeout(2500);
-    await expect(page).toHaveURL(/\/academia\/formacion$/);
+    await expect(page).toHaveURL(/\/instituto-politecnico-meriadock\/formacion$/);
   });
 
   test('3. una respuesta tardía de una página abandonada no secuestra la navegación', async ({ page }) => {
@@ -92,10 +92,10 @@ test.describe('O-03-04 · Acceso a resumen, perfil y administración', () => {
     // Navegación de cliente a otra página del portal mientras espera.
     await page.getByRole('button', { name: 'Abrir menú de navegación' }).click();
     await page.getByRole('dialog', { name: 'Menú de navegación' }).getByRole('link', { name: 'Formación' }).click();
-    await page.waitForURL(/\/academia\/formacion$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/formacion$/);
     await page.unroute(ESTADO);
     await page.waitForTimeout(3000);
-    await expect(page).toHaveURL(/\/academia\/formacion$/);
+    await expect(page).toHaveURL(/\/instituto-politecnico-meriadock\/formacion$/);
   });
 
   for (const [cuenta, destino] of [
@@ -108,10 +108,10 @@ test.describe('O-03-04 · Acceso a resumen, perfil y administración', () => {
       await page.getByLabel('Correo electrónico').fill(cuenta.email);
       await page.getByLabel('Contraseña', { exact: true }).fill(cuenta.password);
       await page.getByRole('button', { name: 'Entrar al portal' }).click();
-      await page.waitForURL(new RegExp(`/academia/${destino}$`));
+      await page.waitForURL(new RegExp(`/instituto-politecnico-meriadock/${destino}$`));
       for (const ruta of ['dashboard', 'profile', 'admin']) {
         await page.goto(ruta);
-        await page.waitForURL(new RegExp(`/academia/${destino}$`));
+        await page.waitForURL(new RegExp(`/instituto-politecnico-meriadock/${destino}$`));
         // La redirección de cliente termina de cargar antes de la siguiente
         // navegación (WebKit interrumpió una vez el `goto` con «internal error»).
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -125,9 +125,9 @@ test.describe('O-03-04 · Acceso a resumen, perfil y administración', () => {
       await login(page, CUENTAS.estudiante);
       await page.goto(ruta);
       await expect(page.getByRole('heading', { level: 1, name: 'Acceso no autorizado' })).toBeVisible();
-      await expect(page.getByRole('link', { name: 'Ir al resumen académico' })).toHaveAttribute('href', '/academia/dashboard');
+      await expect(page.getByRole('link', { name: 'Ir al resumen académico' })).toHaveAttribute('href', '/instituto-politecnico-meriadock/dashboard');
       await page.waitForTimeout(500);
-      await expect(page).toHaveURL(new RegExp(`/academia/${ruta}$`));
+      await expect(page).toHaveURL(new RegExp(`/instituto-politecnico-meriadock/${ruta}$`));
       await expect(page.locator('table')).toHaveCount(0);
     });
   }

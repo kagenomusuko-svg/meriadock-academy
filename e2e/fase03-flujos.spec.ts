@@ -26,7 +26,7 @@ async function abrirAccesoDesdeEncabezado(page: import('@playwright/test').Page)
     await page.getByRole('button', { name: 'Abrir menú de navegación' }).click();
     await page.getByRole('dialog', { name: 'Menú de navegación' }).getByRole('link', { name: 'Iniciar sesión' }).click();
   }
-  await page.waitForURL(/\/academia\/login$/);
+  await page.waitForURL(/\/instituto-politecnico-meriadock\/login$/);
 }
 
 test.describe('Acceso (F-AUTH)', () => {
@@ -40,7 +40,7 @@ test.describe('Acceso (F-AUTH)', () => {
     const alerta = page.getByRole('main').getByRole('alert');
     await expect(alerta).toContainText('No se pudo iniciar sesión');
     await expect(alerta).toContainText('El correo o la contraseña no son correctos.');
-    await expect(page).toHaveURL(/\/academia\/login$/);
+    await expect(page).toHaveURL(/\/instituto-politecnico-meriadock\/login$/);
     await expect(page.locator('header[data-marco="publico"]')).toBeVisible();
     await expect(page.getByRole('button', { name: /^Cuenta de / })).toHaveCount(0);
   });
@@ -52,23 +52,23 @@ test.describe('Acceso (F-AUTH)', () => {
     expect(await correo.evaluate((el: HTMLInputElement) => el.validity.valueMissing)).toBe(true);
     await correo.fill('sin-arroba');
     expect(await correo.evaluate((el: HTMLInputElement) => el.validity.typeMismatch)).toBe(true);
-    await expect(page).toHaveURL(/\/academia\/login$/);
+    await expect(page).toHaveURL(/\/instituto-politecnico-meriadock\/login$/);
   });
 
   test('cierre de sesión desde el menú de cuenta', async ({ page }) => {
     await login(page, CUENTAS.estudiante);
     await page.getByRole('button', { name: /^Cuenta de / }).click();
     await page.locator('#menu-cuenta').getByRole('button', { name: 'Cerrar sesión' }).click();
-    await page.waitForURL(/\/academia\/?$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/?$/);
     await expect(page.locator('header[data-marco="publico"]')).toBeVisible();
     await expect(page.getByRole('button', { name: /^Cuenta de / })).toHaveCount(0);
 
     // Sin estado autenticado residual: ni tras recargar ni en rutas protegidas.
     await page.reload();
-    await expect(page.getByRole('heading', { level: 1, name: /Academia Meriadock/ })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /Instituto Politécnico Meriadock/ })).toBeVisible();
     await expect(page.getByRole('button', { name: /^Cuenta de / })).toHaveCount(0);
     await page.goto('dashboard');
-    await page.waitForURL(/\/academia\/login$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/login$/);
   });
 
   test('persistencia de la sesión al recargar y al volver a la portada', async ({ page }) => {
@@ -78,7 +78,7 @@ test.describe('Acceso (F-AUTH)', () => {
     await expect(page.getByRole('button', { name: /^Cuenta de / })).toBeVisible();
     // La portada conserva su redirección para una sesión activa.
     await page.goto('');
-    await page.waitForURL(/\/academia\/dashboard$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/dashboard$/);
   });
 });
 
@@ -97,7 +97,7 @@ test.describe('Registro (F-REG)', () => {
     await page.getByLabel('Confirmar contraseña').fill('clave-segura');
     await page.getByRole('button', { name: 'Crear cuenta' }).click();
 
-    await page.waitForURL(/\/academia\/login\?registro=confirmar$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/login\?registro=confirmar$/);
     await expect(page.getByText('Solicitud de registro recibida')).toBeVisible();
 
     const registro = await registroSimulado(page);
@@ -136,7 +136,7 @@ test.describe('Registro (F-REG)', () => {
     await expect(page.getByText('La contraseña debe tener al menos 6 caracteres.')).toBeVisible();
     await expect(clave).toHaveAttribute('aria-invalid', 'true');
 
-    await expect(page).toHaveURL(/\/academia\/register$/);
+    await expect(page).toHaveURL(/\/instituto-politecnico-meriadock\/register$/);
     const registro = await registroSimulado(page);
     expect(registro.some((r) => r.tipo === 'alta' && r.email === email)).toBe(false);
   });
@@ -150,7 +150,7 @@ test.describe('Registro (F-REG)', () => {
     await page.getByLabel('Confirmar contraseña').fill('clave-segura');
     await page.getByRole('button', { name: 'Crear cuenta' }).click();
     await expect(page.getByRole('main').getByRole('alert')).toContainText('Ya existe una cuenta con este correo.');
-    await expect(page).toHaveURL(/\/academia\/register$/);
+    await expect(page).toHaveURL(/\/instituto-politecnico-meriadock\/register$/);
   });
 
   test('sólo solicita los datos del registro vigente', async ({ page }) => {
@@ -165,7 +165,7 @@ test.describe('Registro (F-REG)', () => {
 });
 
 test.describe('Recuperación y restablecimiento (F-REC)', () => {
-  test('solicitud de recuperación con redirección bajo /academia', async ({ page }) => {
+  test('solicitud de recuperación con redirección bajo /instituto-politecnico-meriadock', async ({ page }) => {
     const email = correoUnico('recupera');
     await page.goto('forgot-password');
     await page.getByLabel('Correo electrónico').fill(email);
@@ -175,17 +175,17 @@ test.describe('Recuperación y restablecimiento (F-REC)', () => {
 
     const registro = await registroSimulado(page);
     const solicitud = registro.find((r) => r.tipo === 'recuperacion' && r.email === email);
-    expect(solicitud?.redirect_to).toBe('http://127.0.0.1:3100/academia/reset-password');
+    expect(solicitud?.redirect_to).toBe('http://127.0.0.1:3100/instituto-politecnico-meriadock/reset-password');
 
     await page.getByRole('link', { name: 'Volver al acceso' }).click();
-    await page.waitForURL(/\/academia\/login$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/login$/);
   });
 
   test('enlace sin sesión de recuperación: aviso y nuevo enlace', async ({ page }) => {
     await page.goto('reset-password');
     await expect(page.getByRole('heading', { level: 1, name: 'Enlace no válido' })).toBeVisible();
     await page.getByRole('link', { name: 'Solicitar un nuevo enlace' }).click();
-    await page.waitForURL(/\/academia\/forgot-password$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/forgot-password$/);
   });
 
   // Ampliación correctiva 01: el formulario exige una sesión obtenida con
@@ -194,7 +194,7 @@ test.describe('Recuperación y restablecimiento (F-REC)', () => {
   test('cambio de contraseña con sesión de recuperación válida', async ({ page }) => {
     const { enlace } = await solicitarEnlace(page, CUENTAS.estudiante.email);
     await page.goto(enlace);
-    await expect(page).toHaveURL(/\/academia\/reset-password$/);
+    await expect(page).toHaveURL(/\/instituto-politecnico-meriadock\/reset-password$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Restablecer contraseña' })).toBeVisible();
 
     await page.getByLabel('Nueva contraseña').fill('nueva-clave');
@@ -212,7 +212,7 @@ test.describe('Recuperación y restablecimiento (F-REC)', () => {
     ).toBe(true);
     // Fase 04: la sesión de recuperación se cierra antes de volver al acceso.
     await expect(page.getByText('La sesión de recuperación se cerró.', { exact: false })).toBeVisible();
-    await page.waitForURL(/\/academia\/login$/, { timeout: 10_000 });
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/login$/, { timeout: 10_000 });
   });
 });
 
@@ -223,13 +223,13 @@ test.describe('Estado de la cuenta (F-EST)', () => {
   ] as const) {
     test(`${titulo}: redirección desde el panel y cierre de sesión`, async ({ page }) => {
       await enviarAcceso(page, cuenta);
-      await page.waitForURL(new RegExp(`/academia/${ruta}$`));
+      await page.waitForURL(new RegExp(`/instituto-politecnico-meriadock/${ruta}$`));
       await expect(page.getByRole('heading', { level: 1, name: titulo })).toBeVisible();
       await page.getByRole('main').getByRole('button', { name: 'Cerrar sesión' }).click();
-      await page.waitForURL(/\/academia\/login$/);
+      await page.waitForURL(/\/instituto-politecnico-meriadock\/login$/);
       await expect(page.getByRole('button', { name: /^Cuenta de / })).toHaveCount(0);
       await page.goto('dashboard');
-      await page.waitForURL(/\/academia\/login$/);
+      await page.waitForURL(/\/instituto-politecnico-meriadock\/login$/);
     });
   }
 });
@@ -270,28 +270,28 @@ test.describe('Verificación pública de certificados (F-VER)', () => {
   });
 });
 
-test.describe('Navegación pública y rutas bajo /academia (F-NAV)', () => {
+test.describe('Navegación pública y rutas bajo /instituto-politecnico-meriadock (F-NAV)', () => {
   test('portada → registro → portada → acceso → recuperación → acceso', async ({ page }) => {
     await page.goto('');
-    await expect(page.getByRole('heading', { level: 1, name: /Academia Meriadock/ })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /Instituto Politécnico Meriadock/ })).toBeVisible();
     await page.getByRole('main').getByRole('link', { name: 'Crear cuenta' }).click();
-    await page.waitForURL(/\/academia\/register$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/register$/);
     await page.getByRole('link', { name: 'Volver al portal' }).click();
-    await page.waitForURL(/\/academia\/?$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/?$/);
 
     await abrirAccesoDesdeEncabezado(page);
     await page.getByRole('main').getByRole('link', { name: 'Crear cuenta' }).click();
-    await page.waitForURL(/\/academia\/register$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/register$/);
     await page.getByRole('main').getByRole('link', { name: 'Iniciar sesión' }).click();
-    await page.waitForURL(/\/academia\/login$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/login$/);
     await page.getByRole('link', { name: 'Recuperar contraseña' }).click();
-    await page.waitForURL(/\/academia\/forgot-password$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/forgot-password$/);
     await page.getByRole('link', { name: 'Volver al acceso' }).click();
-    await page.waitForURL(/\/academia\/login$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/login$/);
   });
 
   const RUTAS: Array<[string, RegExp]> = [
-    ['', /Academia Meriadock/],
+    ['', /Instituto Politécnico Meriadock/],
     ['login', /Acceso al portal/],
     ['register', /Crea tu cuenta/],
     ['forgot-password', /Recuperar contraseña/],
@@ -302,14 +302,14 @@ test.describe('Navegación pública y rutas bajo /academia (F-NAV)', () => {
     ['verificar-certificado/token-de-prueba', /Verificación de certificado/],
   ];
 
-  test('acceso directo a cada ruta y enlaces internos con /academia', async ({ page }) => {
+  test('acceso directo a cada ruta y enlaces internos con /instituto-politecnico-meriadock', async ({ page }) => {
     for (const [ruta, titulo] of RUTAS) {
       const respuesta = await page.goto(ruta);
       expect(respuesta?.status(), ruta).toBe(200);
       await expect(page.getByRole('heading', { level: 1, name: titulo })).toBeVisible();
       const internos = await page.locator('a[href^="/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
-      const fuera = internos.filter((href) => !href.startsWith('/academia'));
-      expect(fuera, `enlaces fuera de /academia en «${ruta}»`).toEqual([]);
+      const fuera = internos.filter((href) => !href.startsWith('/instituto-politecnico-meriadock'));
+      expect(fuera, `enlaces fuera de /instituto-politecnico-meriadock en «${ruta}»`).toEqual([]);
     }
   });
 });
@@ -317,7 +317,7 @@ test.describe('Navegación pública y rutas bajo /academia (F-NAV)', () => {
 test.describe('Sesión del marco (usePortalSession)', () => {
   test('una respuesta retrasada no restablece la sesión después de cerrarla', async ({ page }) => {
     await enviarAcceso(page, CUENTAS.suspendida);
-    await page.waitForURL(/\/academia\/account-suspended$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/account-suspended$/);
 
     // Los roles tardan: la consulta del encabezado sigue en curso al cerrar sesión.
     let retrasadas = 0;
@@ -331,7 +331,7 @@ test.describe('Sesión del marco (usePortalSession)', () => {
     await expect.poll(() => retrasadas).toBeGreaterThan(0);
 
     await page.getByRole('main').getByRole('button', { name: 'Cerrar sesión' }).click();
-    await page.waitForURL(/\/academia\/login$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/login$/);
     // Tiempo suficiente para que llegue la respuesta retrasada.
     await page.waitForTimeout(3500);
     await expect(page.locator('header.site-header').getByRole('link', { name: 'Iniciar sesión' }).or(

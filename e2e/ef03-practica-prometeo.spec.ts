@@ -14,7 +14,7 @@ import { esArchivoDePractica, separarSolucion } from '../src/lib/practica/contra
  * Las cookies de sesión no distinguen puertos: se entra por 3100.
  */
 const ETIQUETAS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
-const CON_INTERRUPTOR = 'http://127.0.0.1:3101/academia/';
+const CON_INTERRUPTOR = 'http://127.0.0.1:3101/instituto-politecnico-meriadock/';
 const S1 = 'formacion/programa-de-prueba-a/sesion-1';
 const PRACTICA = `${S1}/recurso/07-practica-prometeo-1-caso-ficticio-md`;
 

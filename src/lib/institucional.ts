@@ -13,6 +13,7 @@ export const SELLO_ALT = 'Sello del Centro Multidisciplinario Meriadock';
 export const INICIO_URL = `${SITE_URL}/home`;
 
 export const NOMBRE_ACADEMIA = 'Academia Meriadock';
+export const NOMBRE_INSTITUTO = 'Instituto Politécnico Meriadock';
 export const NOMBRE_CENTRO = 'Centro Multidisciplinario Meriadock';
 export const RAZON_SOCIAL = 'Formación y Asesoría A.C.';
 export const LEMA = 'La fuerza interior nos impulsa, un pequeño apoyo de los demás nos bendice';

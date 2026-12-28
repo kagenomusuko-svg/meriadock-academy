@@ -28,6 +28,6 @@ export async function enlazarRemisiones(texto: string, curso: FormationCourse, s
     const archivo = archivos.length === 1 ? archivos[0] : archivos.find(a => a.replace(/^\d+-/, '') === nombre + '-md');
     if (!archivo) return original;
     const ancla = pregunta ? '#respuesta-' + pregunta : seccion ? '#hoja-' + slugify(seccion) : '';
-    return '[' + original + '](/academia/formacion/' + curso.slug + '/' + sesiones[Number(n)-1].slug + '/recurso/' + archivo + ancla + ')';
+    return '[' + original + '](/instituto-politecnico-meriadock/formacion/' + curso.slug + '/' + sesiones[Number(n)-1].slug + '/recurso/' + archivo + ancla + ')';
   });
 }

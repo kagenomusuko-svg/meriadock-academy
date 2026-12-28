@@ -29,7 +29,7 @@ const appEnv = {
   NODE_OPTIONS: `--require ${SIMULADOR_GITHUB}`,
   NEXT_PUBLIC_SUPABASE_URL: MOCK_URL,
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'clave-publica-de-prueba',
-  NEXT_PUBLIC_SITE_URL: `http://127.0.0.1:${APP_PORT}/academia`,
+  NEXT_PUBLIC_SITE_URL: `http://127.0.0.1:${APP_PORT}/instituto-politecnico-meriadock`,
   ACADEMIA_SISTEMA_VISUAL: '1',
   NEXT_TELEMETRY_DISABLED: '1',
   // Fase 07, F07-01: catálogo y archivos simulados de publicaciones.
@@ -52,7 +52,7 @@ export default defineConfig({
   reporter: [['list']],
   timeout: 45_000,
   use: {
-    baseURL: `http://127.0.0.1:${APP_PORT}/academia/`,
+    baseURL: `http://127.0.0.1:${APP_PORT}/instituto-politecnico-meriadock/`,
     trace: 'off',
     screenshot: 'off',
     locale: 'es-MX',
@@ -84,7 +84,7 @@ export default defineConfig({
       // La caché de datos de fetch se vacía: el contenido simulado puede
       // cambiar entre ejecuciones y no debe servirse una copia anterior.
       command: `${build}rm -rf .next/cache/fetch-cache && npx next start -p ${APP_PORT} -H 127.0.0.1`,
-      url: `http://127.0.0.1:${APP_PORT}/academia/sistema-visual`,
+      url: `http://127.0.0.1:${APP_PORT}/instituto-politecnico-meriadock/sistema-visual`,
       env: appEnv,
       reuseExistingServer: !process.env.CI,
       timeout: 300_000,
@@ -95,7 +95,7 @@ export default defineConfig({
       // general corre en APP_PORT, con el interruptor desactivado, como en
       // producción; sólo e2e/ef03-practica-prometeo.spec.ts usa este servidor.
       command: `npx next start -p ${APP_PORT_INTERRUPTOR} -H 127.0.0.1`,
-      url: `http://127.0.0.1:${APP_PORT_INTERRUPTOR}/academia/sistema-visual`,
+      url: `http://127.0.0.1:${APP_PORT_INTERRUPTOR}/instituto-politecnico-meriadock/sistema-visual`,
       env: { ...appEnv, ACADEMIA_PROMETEO_DIDACTICO: '1' },
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,

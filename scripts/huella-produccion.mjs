@@ -1,7 +1,7 @@
 // Huella del despliegue que sirve Academia (HC-01): anónima y sólo con GET.
 // buildId cambia con cada compilación; los hashes de recursos sólo si cambia el código.
-// Uso: node scripts/huella-produccion.mjs [base]  (por omisión, https://www.meriadock.org.mx/academia)
-const BASE = (process.argv[2] || 'https://www.meriadock.org.mx/academia').replace(/\/$/, '');
+// Uso: node scripts/huella-produccion.mjs [base]  (por omisión, https://www.meriadock.org.mx/instituto-politecnico-meriadock)
+const BASE = (process.argv[2] || 'https://www.meriadock.org.mx/instituto-politecnico-meriadock').replace(/\/$/, '');
 const r = await fetch(`${BASE}/login`, { headers: { 'user-agent': 'comprobacion-academia' } });
 const html = await r.text();
 const buildId = (html.match(/buildId\\?":\\?"([A-Za-z0-9_-]+)/) || [])[1] ?? 'no encontrado';

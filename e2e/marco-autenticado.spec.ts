@@ -56,7 +56,7 @@ test.describe('Marco autenticado (R-02, R-03; D-02, D-07)', () => {
 
     // Navegación: Mi perfil queda activo y el cajón se cierra.
     await nav.getByRole('link', { name: 'Mi perfil' }).click();
-    await page.waitForURL(/\/academia\/profile$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/profile$/);
     await expect(cajon).toBeHidden();
     await page.getByRole('button', { name: 'Abrir menú de navegación' }).click();
     await expect(
@@ -69,9 +69,9 @@ test.describe('Marco autenticado (R-02, R-03; D-02, D-07)', () => {
     await page.getByRole('button', { name: 'Abrir menú de navegación' }).click();
     const cajon = page.getByRole('dialog', { name: 'Menú de navegación' });
     await expect(cajon.getByText('Administración', { exact: true })).toBeVisible();
-    await expect(cajon.getByRole('link', { name: 'Panel de administración' })).toHaveAttribute('href', '/academia/admin');
+    await expect(cajon.getByRole('link', { name: 'Panel de administración' })).toHaveAttribute('href', '/instituto-politecnico-meriadock/admin');
     await cajon.getByRole('link', { name: 'Usuarios' }).click();
-    await page.waitForURL(/\/academia\/admin\/users$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/admin\/users$/);
     await page.getByRole('button', { name: 'Abrir menú de navegación' }).click();
     const cajon2 = page.getByRole('dialog', { name: 'Menú de navegación' });
     await expect(cajon2.getByRole('link', { name: 'Usuarios' })).toHaveAttribute('aria-current', 'page');
@@ -86,7 +86,7 @@ test.describe('Marco autenticado (R-02, R-03; D-02, D-07)', () => {
     const menu = page.locator('#menu-cuenta');
     await expect(menu).toContainText('Cuenta Prueba');
     await expect(menu).toContainText(CUENTAS.estudiante.email);
-    await expect(menu.getByRole('link', { name: 'Mi perfil' })).toHaveAttribute('href', '/academia/profile');
+    await expect(menu.getByRole('link', { name: 'Mi perfil' })).toHaveAttribute('href', '/instituto-politecnico-meriadock/profile');
     await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();
     await expect(avatar).toBeFocused();
@@ -96,18 +96,18 @@ test.describe('Marco autenticado (R-02, R-03; D-02, D-07)', () => {
     await login(page, CUENTAS.estudiante);
     await page.getByRole('button', { name: 'Abrir menú de navegación' }).click();
     await page.getByRole('dialog', { name: 'Menú de navegación' }).getByRole('button', { name: 'Cerrar sesión' }).click();
-    await page.waitForURL(/\/academia\/?$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/?$/);
     await expect(page.locator('header.site-header[data-marco="publico"]')).toBeVisible();
     // La sesión ya no existe: el resumen redirige al acceso.
     await page.goto('dashboard');
-    await page.waitForURL(/\/academia\/login$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/login$/);
   });
 
   test('cerrar sesión desde el menú de cuenta', async ({ page }) => {
     await login(page, CUENTAS.estudiante);
     await page.getByRole('button', { name: /^Cuenta de / }).click();
     await page.locator('#menu-cuenta').getByRole('button', { name: 'Cerrar sesión' }).click();
-    await page.waitForURL(/\/academia\/?$/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/?$/);
     await expect(page.locator('header.site-header[data-marco="publico"]')).toBeVisible();
   });
 
@@ -121,7 +121,7 @@ test.describe('Marco autenticado (R-02, R-03; D-02, D-07)', () => {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await page.waitForLoadState('networkidle');
       await expect(page.locator('header.site-header[data-marco="autenticado"]')).toBeVisible();
-      await expect(page).toHaveURL(new RegExp(`/academia/${ruta}$`));
+      await expect(page).toHaveURL(new RegExp(`/instituto-politecnico-meriadock/${ruta}$`));
       await expect(page.locator('footer.site-footer')).toBeAttached();
       await expectNoHorizontalOverflow(page);
     }

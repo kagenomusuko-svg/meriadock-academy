@@ -79,7 +79,7 @@ test.describe('Capturas — fase 04', () => {
     const crear = page.getByRole('button', { name: 'Crear cuenta' });
     await expect(crear).toBeEnabled();
     await crear.click();
-    await page.waitForURL(/\/academia\/dashboard\?registro=1/);
+    await page.waitForURL(/\/instituto-politecnico-meriadock\/dashboard\?registro=1/);
 
     await page.goto('profile');
     await expect(page.getByRole('heading', { level: 1, name: 'Mi perfil' })).toBeVisible();

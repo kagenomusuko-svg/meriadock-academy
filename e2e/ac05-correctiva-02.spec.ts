@@ -75,7 +75,7 @@ async function altaConSesion(page: Page, prefijo: string) {
   const crear = page.getByRole('button', { name: 'Crear cuenta' });
   await expect(crear).toBeEnabled();
   await crear.click();
-  await page.waitForURL(/\/academia\/dashboard\?registro=1/);
+  await page.waitForURL(/\/instituto-politecnico-meriadock\/dashboard\?registro=1/);
   await expect(page.getByRole('button', { name: /^Cuenta de / })).toBeVisible();
   await page.waitForLoadState('networkidle');
   return email;

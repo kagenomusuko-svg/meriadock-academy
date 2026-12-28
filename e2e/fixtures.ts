@@ -113,7 +113,7 @@ export async function enviarAcceso(page: Page, cuenta: { email: string; password
 
 export async function login(page: Page, cuenta: { email: string; password: string }) {
   await enviarAcceso(page, cuenta);
-  await page.waitForURL(/\/academia\/dashboard$/);
+  await page.waitForURL(/\/instituto-politecnico-meriadock\/dashboard$/);
   await expect(page.locator('header[data-marco="autenticado"]')).toBeVisible();
   // El avatar muestra las iniciales cuando la sesión del marco terminó de cargar.
   await expect(page.getByRole('button', { name: /^Cuenta de / })).toBeVisible();
