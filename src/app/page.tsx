@@ -79,28 +79,29 @@ export default function Home() {
   return (
     <main className="bg-verde-50">
       {/* Portada: el logotipo va en un cuadro de vidrio para distinguirse de la foto.
-          En teléfono el cuadro queda bajo la imagen, sin tapar a los personajes. */}
-      <section className="relative bg-verde-900 pb-8 sm:h-[clamp(520px,56.25vw,820px)] sm:pb-0">
+          En teléfono el cuadro queda bajo la imagen, sin tapar a los personajes.
+          La altura es común a los tres heros (Asociación, Editorial e Instituto). */}
+      <section className="relative min-h-[540px] bg-verde-900 pb-8 min-[769px]:h-[clamp(440px,40vw,620px)] min-[769px]:min-h-0 sm:pb-0">
         <img
           src="/instituto-politecnico-meriadock/marca/instituto-portada-2.webp"
           alt=""
           width={1672}
           height={941}
           fetchPriority="high"
-          className="h-[380px] w-full object-cover object-[56%_0%] sm:absolute sm:inset-0 sm:h-full sm:object-[40%_10%]"
+          className="h-[324px] w-full object-cover object-[56%_0%] sm:absolute sm:inset-0 sm:h-full sm:object-[40%_18%]"
         />
-        <div className="relative -mt-12 pr-6 sm:absolute sm:bottom-10 sm:left-0 sm:mt-0 sm:pr-0 lg:bottom-14">
-          <h1 className="rounded-r-[28px] border border-l-0 border-white/25 bg-verde-900/70 py-5 pl-6 pr-6 shadow-flotante backdrop-blur-xl sm:py-7 sm:pl-8 sm:pr-10 lg:pl-10">
+        <div className="relative -mt-12 pr-6 sm:absolute sm:bottom-8 sm:left-0 sm:mt-0 sm:pr-0 lg:bottom-10">
+          <h1 className="rounded-r-[28px] border border-l-0 border-white/25 bg-verde-900/70 py-5 pl-6 pr-6 shadow-flotante backdrop-blur-xl sm:py-6 sm:pl-8 sm:pr-10 lg:pl-10">
             <img
               src="/instituto-politecnico-meriadock/marca/instituto-politecnico-horizontal-plateado.svg"
               alt={NOMBRE_INSTITUTO}
               width={1604}
               height={604}
-              className="h-auto w-full sm:w-[clamp(300px,36vw,480px)]"
+              className="h-auto w-full sm:w-[clamp(240px,28vw,420px)]"
             />
           </h1>
         </div>
-        <div className="relative mt-6 flex flex-col gap-3 px-6 sm:absolute sm:bottom-10 sm:right-8 sm:mt-0 sm:flex-row sm:px-0 lg:bottom-14 lg:right-10">
+        <div className="relative mt-6 flex gap-3 px-6 max-sm:[&>*]:flex-1 sm:absolute sm:flex-col sm:bottom-8 sm:right-8 sm:mt-0 sm:px-0 lg:bottom-10 lg:right-10">
           <ButtonLink href="/register" variant="light">
             Crear cuenta
           </ButtonLink>
