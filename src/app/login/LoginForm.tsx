@@ -58,7 +58,7 @@ export function LoginForm() {
 
   return (
     <AuthCard
-      eyebrow="Academia Meriadock"
+      eyebrow="Instituto Politécnico Meriadock"
       title="Acceso al portal"
       description="Ingresa con tu correo electrónico y tu contraseña para consultar tus programas, sesiones y avance."
     >

@@ -32,7 +32,7 @@ function Tarjeta({
         >
           {icono}
         </span>
-        <Eyebrow className="justify-center">Academia Meriadock</Eyebrow>
+        <Eyebrow className="justify-center">Instituto Politécnico Meriadock</Eyebrow>
         <AccentTitle as="h1" size="section" className="mt-2" id="aviso-acceso-titulo">
           {titulo}
         </AccentTitle>
@@ -93,7 +93,7 @@ export function AvisoAcceso({
           }
         >
           Tu cuenta no tiene autorización para {nombreFuncion}. Si crees que debería tenerla, consulta con la
-          administración de Academia.
+          administración del Instituto.
         </Tarjeta>
       );
     case 'sesion-concluida':

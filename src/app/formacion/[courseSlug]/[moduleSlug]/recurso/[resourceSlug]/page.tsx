@@ -13,7 +13,7 @@ import { LockKeyhole } from 'lucide-react';
 /**
  * Recurso de una sesión: lectura editorial (fase 05, R-26). Fondo claro de
  * página y superficie blanca de lectura; el Markdown se presenta con el
- * renderizador seguro de la Academia, sin modificar la fuente. Mismas
+ * renderizador seguro del Instituto, sin modificar la fuente. Mismas
  * restricciones que la sesión (cargarSesion): programa y sesión publicados
  * e inscripción propia, también en el acceso directo por URL.
  */

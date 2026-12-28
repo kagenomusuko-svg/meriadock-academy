@@ -10,7 +10,7 @@ import '@fontsource/eb-garamond/800.css';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Academia Meriadock',
+  title: 'Instituto Politécnico Meriadock',
   description: 'Plataforma de formación, investigación y tecnología',
 };
 

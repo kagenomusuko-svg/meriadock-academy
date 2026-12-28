@@ -67,7 +67,7 @@ async function cargarSesionSinCache(courseSlug: string, moduleSlug: string): Pro
         <EstadoDeFormacion
           variante="inexistente"
           titulo="No encontramos este programa"
-          mensaje="La dirección no corresponde a ningún programa de la Academia. Revisa el enlace o consulta el catálogo académico."
+          mensaje="La dirección no corresponde a ningún programa del Instituto. Revisa el enlace o consulta el catálogo académico."
           volver={volverAFormacion}
         />
       ),

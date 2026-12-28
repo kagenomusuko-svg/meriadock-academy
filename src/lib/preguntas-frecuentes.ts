@@ -1,4 +1,4 @@
-import { CORREO_CONTACTO, DESCRIPCION_ACADEMIA, SITE_URL } from '@/lib/institucional';
+import { CORREO_CONTACTO, DESCRIPCION_INSTITUTO, SITE_URL } from '@/lib/institucional';
 
 /**
  * F07-03 — Preguntas frecuentes (FD-11; D-44: borrador verificable).
@@ -41,12 +41,12 @@ export const PREGUNTAS_FRECUENTES: Grupo[] = [
     preguntas: [
       {
         id: 'que-es',
-        pregunta: '¿Qué es Academia Meriadock?',
+        pregunta: '¿Qué es el Instituto Politécnico Meriadock?',
         respuesta: [
-          DESCRIPCION_ACADEMIA,
+          DESCRIPCION_INSTITUTO,
           'Para recorrer los programas de Formación y consultar la Biblioteca necesitas una cuenta con la sesión iniciada.',
         ],
-        fuente: 'src/lib/institucional.ts (DESCRIPCION_ACADEMIA); comprobación de acceso de servidor en Formación y Biblioteca',
+        fuente: 'src/lib/institucional.ts (DESCRIPCION_INSTITUTO); comprobación de acceso de servidor en Formación y Biblioteca',
       },
       {
         id: 'crear-cuenta',
@@ -101,7 +101,7 @@ export const PREGUNTAS_FRECUENTES: Grupo[] = [
         id: 'acceso-autorizacion',
         pregunta: '¿Qué significa «Acceso sujeto a autorización»?',
         respuesta: [
-          'El programa requiere una autorización vigente para tu cuenta, que concede la administración de la Academia. Se comprueba al iniciar el programa. En la página del programa verás si tu autorización está vigente, vencida o revocada.',
+          'El programa requiere una autorización vigente para tu cuenta, que concede la administración del Instituto. Se comprueba al iniciar el programa. En la página del programa verás si tu autorización está vigente, vencida o revocada.',
           `Para solicitarla, escribe a ${CORREO_CONTACTO}.`,
         ],
         enlaces: [correo],
@@ -112,7 +112,7 @@ export const PREGUNTAS_FRECUENTES: Grupo[] = [
         pregunta: '¿Algunos programas tienen costo?',
         respuesta: [
           'Sí. En el catálogo, cada programa indica si es «Gratuito» o «Con costo»; en un programa con costo, su página muestra el importe registrado.',
-          `Academia no recibe pagos en línea. Para inscribirte en un programa con costo, escribe a ${CORREO_CONTACTO}. Una vez confirmado el pago, la administración concede el acceso a tu cuenta y podrás iniciar el programa desde su página.`,
+          `El Instituto no recibe pagos en línea. Para inscribirte en un programa con costo, escribe a ${CORREO_CONTACTO}. Una vez confirmado el pago, la administración concede el acceso a tu cuenta y podrás iniciar el programa desde su página.`,
         ],
         enlaces: [correo],
         fuente: 'F07-04, D-45 (modalidadDeAcceso y costo registrado en src/lib/costos.ts; inscripción por correo y concesión de F07-02)',
@@ -159,7 +159,7 @@ export const PREGUNTAS_FRECUENTES: Grupo[] = [
         id: 'que-ofrece',
         pregunta: '¿Qué ofrece la Biblioteca?',
         respuesta: [
-          'Las publicaciones que el Centro Meriadock difunde en su sitio. Con tu sesión iniciada puedes consultar la ficha de cada obra, leerla en la propia Academia y descargarla en PDF.',
+          'Las publicaciones que el Centro Meriadock difunde en su sitio. Con tu sesión iniciada puedes consultar la ficha de cada obra, leerla en el propio Instituto y descargarla en PDF.',
         ],
         fuente: 'F07-01 (catálogo, ficha, lector integrado y descarga; acceso sólo con sesión, D-39)',
       },

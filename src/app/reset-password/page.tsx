@@ -386,7 +386,7 @@ export default function ResetPasswordPage() {
   return (
     <AuthLayout>
       <AuthCard
-        eyebrow="Academia Meriadock"
+        eyebrow="Instituto Politécnico Meriadock"
         title="Restablecer contraseña"
         description="Escribe tu nueva contraseña y confírmala."
       >

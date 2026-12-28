@@ -34,7 +34,7 @@ export function CatalogoSistemaVisual() {
   const [tab, setTab] = useState('a');
   return (
     <main className="marco space-y-10 py-8 lg:py-12">
-      <PageHeading eyebrow="Academia Meriadock · Sistema visual" date="Catálogo de componentes">
+      <PageHeading eyebrow="Instituto Politécnico Meriadock · Sistema visual" date="Catálogo de componentes">
         <AccentTitle>Sistema visual</AccentTitle>
         <p className="max-w-2xl text-cuerpo text-slate-600">
           Componentes comunes de la fase 02 con textos de muestra. Esta página sólo existe en entornos de revisión.

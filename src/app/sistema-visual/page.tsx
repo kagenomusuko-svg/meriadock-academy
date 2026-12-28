@@ -5,7 +5,7 @@ import { CatalogoSistemaVisual } from './Catalogo';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Sistema visual · Academia Meriadock',
+  title: 'Sistema visual · Instituto Politécnico Meriadock',
   robots: { index: false, follow: false },
 };
 

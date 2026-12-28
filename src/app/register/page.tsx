@@ -6,7 +6,7 @@ import { SITE_URL } from '@/lib/institucional';
 import { RegisterForm } from './RegisterForm';
 
 export const metadata: Metadata = {
-  title: 'Crear cuenta · Academia Meriadock',
+  title: 'Crear cuenta · Instituto Politécnico Meriadock',
 };
 
 /**
@@ -19,7 +19,7 @@ export default function RegisterPage() {
     <main className="bg-verde-50">
       <IdentityBackdrop as="section" className="text-center">
         <div className="marco py-10 sm:py-14">
-          <p className="text-antetitulo font-bold uppercase text-plata">Academia Meriadock</p>
+          <p className="text-antetitulo font-bold uppercase text-plata">Instituto Politécnico Meriadock</p>
           <p className="mt-3 text-seccion font-bold uppercase tracking-[0.06em] text-white lg:text-seccion-lg">
             Crea tu cuenta
           </p>
@@ -61,7 +61,7 @@ export default function RegisterPage() {
               Datos de la cuenta
             </h2>
             <p className="mt-2 text-cuerpo text-slate-600">
-              Completa los datos requeridos para crear tu cuenta en Academia Meriadock.
+              Completa los datos requeridos para crear tu cuenta en el Instituto Politécnico Meriadock.
             </p>
           </header>
           <RegisterForm />

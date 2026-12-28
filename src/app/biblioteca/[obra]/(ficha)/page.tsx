@@ -98,9 +98,9 @@ export default async function FichaDeObraPage({ params }: { params: { obra: stri
           {obra.pdf ? (
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <ButtonLink href={`/biblioteca/${obra.id}/leer`} icon={<BookOpenText size={18} />} aria-label={`Leer ${nombre}`}>
-                Leer en la Academia
+                Leer en el Instituto
               </ButtonLink>
-              {/* Enlace directo al archivo servido por publicaciones: fuera del basePath de la Academia. */}
+              {/* Enlace directo al archivo servido por publicaciones: fuera del basePath del Instituto. */}
               <a href={obra.pdf} download className={buttonClasses('outline')} aria-label={`Descargar el PDF de ${nombre}`}>
                 <Download aria-hidden="true" size={18} className="shrink-0" />
                 <span>Descargar PDF</span>

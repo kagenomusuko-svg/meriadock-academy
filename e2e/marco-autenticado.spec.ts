@@ -1,19 +1,18 @@
 import { test, expect, login, expectNoHorizontalOverflow, CUENTAS, INICIO_URL, SELLO_URL } from './fixtures';
 
 test.describe('Marco autenticado (R-02, R-03; D-02, D-07)', () => {
-  test('encabezado blanco: geometría de §5.3, hamburguesa y avatar', async ({ page }) => {
+  test('encabezado verde: el mismo de las páginas públicas, hamburguesa y avatar', async ({ page }) => {
     await login(page, CUENTAS.estudiante);
     const header = page.locator('header.site-header[data-marco="autenticado"]');
 
     const estilo = await header.evaluate((el) => {
       const s = getComputedStyle(el);
-      return { bg: s.backgroundColor, borde: s.borderBottomWidth, ancho: el.getBoundingClientRect().width };
+      return { bg: s.backgroundColor, ancho: el.getBoundingClientRect().width };
     });
-    expect(estilo.bg).toBe('rgb(255, 255, 255)');
-    expect(estilo.borde).toBe('1px');
+    expect(estilo.bg).toBe('rgb(30, 76, 69)');
     expect(Math.round(estilo.ancho)).toBe(page.viewportSize()!.width);
     const alto = (await header.boundingBox())!.height;
-    expect(Math.round(alto)).toBe(73); // 72 px + filete de 1 px
+    expect(Math.round(alto)).toBe(82);
 
     const hamburguesa = header.getByRole('button', { name: 'Abrir menú de navegación' });
     const hb = (await hamburguesa.boundingBox())!;

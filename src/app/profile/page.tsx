@@ -5,7 +5,7 @@ import { Briefcase, Building2, CircleUser, PencilLine, Phone, UserRound } from '
 import type { User } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
 import { anunciarPerfilActualizado } from '@/lib/eventos-portal';
-import { NOMBRE_ACADEMIA, NOMBRE_CENTRO } from '@/lib/institucional';
+import { NOMBRE_INSTITUTO, NOMBRE_CENTRO } from '@/lib/institucional';
 import { initialsFrom } from '@/components/navigation/usePortalSession';
 import { AvisoAcceso } from '@/components/portal/AvisoAcceso';
 import { useAccesoPortal } from '@/components/portal/useAccesoPortal';
@@ -210,7 +210,7 @@ function PaginaPerfil({ user }: { user: User }) {
       <header className="space-y-2">
         <Eyebrow>Identidad institucional</Eyebrow>
         <AccentTitle>Mi perfil</AccentTitle>
-        <p className="text-cuerpo text-slate-600">Datos de identificación y de acceso de tu cuenta en {NOMBRE_ACADEMIA}.</p>
+        <p className="text-cuerpo text-slate-600">Datos de identificación y de acceso de tu cuenta en el {NOMBRE_INSTITUTO}.</p>
       </header>
 
       {/* Credencial (CAP-04, R-17) */}
@@ -239,7 +239,7 @@ function PaginaPerfil({ user }: { user: User }) {
           <Building2 aria-hidden="true" size={22} className="mt-0.5 shrink-0 text-plata" />
           <p className="text-auxiliar">
             <span className="block text-etiqueta text-white">{NOMBRE_CENTRO}</span>
-            Identificación en {NOMBRE_ACADEMIA}
+            Identificación en el {NOMBRE_INSTITUTO}
           </p>
         </div>
       </IdentityCard>
@@ -343,7 +343,7 @@ function PaginaPerfil({ user }: { user: User }) {
                 <Field
                   id="perfil-nombre-mostrado"
                   label="Nombre mostrado"
-                  hint="Cómo quieres aparecer en Academia."
+                  hint="Cómo quieres aparecer en el Instituto."
                   autoComplete="nickname"
                   {...campo('display_name')}
                 />

@@ -55,7 +55,7 @@ test.describe('F07-03 · página pública', () => {
   test('temas, preguntas desplegables, enlaces y accesibilidad', async ({ page }) => {
     await page.goto('preguntas-frecuentes');
     await page.waitForLoadState('networkidle');
-    await expect(page).toHaveTitle('Preguntas frecuentes · Academia Meriadock');
+    await expect(page).toHaveTitle('Preguntas frecuentes · Instituto Politécnico Meriadock');
     await expect(page.getByRole('heading', { level: 1, name: 'Preguntas frecuentes' })).toBeVisible();
     await expect(page.locator('main').getByRole('heading', { level: 2 })).toHaveText(PREGUNTAS_FRECUENTES.map((g) => `${g.titulo}.`));
     await expect(page.locator('main details')).toHaveCount(TODAS.length);

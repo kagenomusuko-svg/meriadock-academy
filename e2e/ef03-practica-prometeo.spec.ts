@@ -71,7 +71,7 @@ test.describe('EF-03 · interruptor activado', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Caso ficticio de prueba' })).toBeVisible();
     const abrir = page.getByRole('link', { name: 'Abrir Prometeo' });
     await expect(abrir).toHaveAttribute('href', /\/tecnologia\/Prometeo$/);
-    await expect(page.getByText('no se envía a Academia ni se califica')).toBeVisible();
+    await expect(page.getByText('no se envía al Instituto ni se califica')).toBeVisible();
 
     const solucion = page.getByText('La solución de prueba describe el grafo esperado');
     await expect(solucion).toBeHidden();

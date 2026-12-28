@@ -252,7 +252,7 @@ export function LectorPdf({ url, titulo }: { url: string; titulo: string }) {
       <div
         role="toolbar"
         aria-label={`Controles de lectura de ${titulo}`}
-        className="sticky top-[73px] z-40 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-tarjeta backdrop-blur sm:p-3"
+        className="sticky top-[82px] z-40 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-tarjeta backdrop-blur sm:p-3"
       >
         <div className="flex items-center gap-2">
           <button

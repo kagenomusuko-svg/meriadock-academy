@@ -79,7 +79,7 @@ export default function ForgotPasswordPage() {
   return (
     <AuthLayout>
       <AuthCard
-        eyebrow="Academia Meriadock"
+        eyebrow="Instituto Politécnico Meriadock"
         title="Recuperar contraseña"
         description="Ingresa tu correo electrónico y te enviaremos un enlace para restablecer tu contraseña."
       >

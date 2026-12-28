@@ -126,7 +126,7 @@ export default function AdminPage() {
           Infraestructura del sistema
         </h2>
         <p className="mt-2 text-cuerpo text-slate-600">
-          Este panel proporciona acceso a las funciones técnicas de administración de Academia Meriadock:
+          Este panel proporciona acceso a las funciones técnicas de administración del Instituto Politécnico Meriadock:
         </p>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
           {[

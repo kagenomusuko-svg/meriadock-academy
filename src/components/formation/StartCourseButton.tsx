@@ -59,7 +59,7 @@ export function StartCourseButton({ courseId, abierto, conCosto = false }: { cou
           ) : (
             <p>
               El servicio no permitió iniciar este programa
-              {abierto ? '.' : conCosto ? '. Para iniciarlo, la Academia debe confirmar antes tu inscripción.' : '. Su acceso está sujeto a autorización.'} Si consideras que tu cuenta debería poder iniciarlo,
+              {abierto ? '.' : conCosto ? '. Para iniciarlo, el Instituto debe confirmar antes tu inscripción.' : '. Su acceso está sujeto a autorización.'} Si consideras que tu cuenta debería poder iniciarlo,
               escribe a{' '}
               <a href={`mailto:${CORREO_CONTACTO}`} className="font-semibold underline underline-offset-2">
                 {CORREO_CONTACTO}

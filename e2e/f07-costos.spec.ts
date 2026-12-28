@@ -119,7 +119,7 @@ test.describe('F07-04 · programa con costo', () => {
       const tarjetaDeModalidad = modalidad(page);
       await expect(tarjetaDeModalidad).toContainText('Con costo · $1,500 MXN');
       await expect(tarjetaDeModalidad).toContainText('Este programa tiene un costo de $1,500 MXN.');
-      await expect(tarjetaDeModalidad).toContainText('Academia no recibe pagos en línea: para inscribirte, escribe a contacto@meriadock.org.mx.');
+      await expect(tarjetaDeModalidad).toContainText('El Instituto no recibe pagos en línea: para inscribirte, escribe a contacto@meriadock.org.mx.');
       const correo = page.getByRole('link', { name: 'Inscribirme por correo' });
       await expect(correo).toHaveAttribute('href', 'mailto:contacto@meriadock.org.mx');
       await revisar(page);
@@ -131,14 +131,14 @@ test.describe('F07-04 · programa con costo', () => {
         if (await boton.isEnabled().catch(() => false)) await boton.click({ timeout: 1000 });
         await expect(alerta).toBeVisible({ timeout: 3000 });
       }).toPass({ timeout: 20_000 });
-      await expect(alerta).toContainText('Para iniciarlo, la Academia debe confirmar antes tu inscripción.');
+      await expect(alerta).toContainText('Para iniciarlo, el Instituto debe confirmar antes tu inscripción.');
       await expect(page.getByText('Seguimiento académico del programa')).toHaveCount(0);
 
       // Sin importe registrado: «Con costo» sin cifra.
       await irA(page, `formacion/${SLUG_SIN_IMPORTE}`);
       await expect(page.locator('main header')).toContainText('Con costo');
       await expect(page.locator('main header')).not.toContainText('$');
-      await expect(modalidad(page)).toContainText('Este programa tiene costo. Academia no recibe pagos en línea');
+      await expect(modalidad(page)).toContainText('Este programa tiene costo. El Instituto no recibe pagos en línea');
     } finally {
       await titular.contexto.close();
     }

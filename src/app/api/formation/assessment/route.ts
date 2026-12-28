@@ -132,7 +132,7 @@ export async function POST(request: Request) {
       if (codigo === 'PGRST301' || codigo === 'PGRST302') {
         return fallo(401, 'sesion', 'Tu sesión ya no es válida. Vuelve a iniciar sesión para continuar.');
       }
-      return fallo(400, 'rechazo', 'El servicio no registró el intento. Si el problema continúa, comunícate con la Academia.');
+      return fallo(400, 'rechazo', 'El servicio no registró el intento. Si el problema continúa, comunícate con el Instituto.');
     }
 
     const comprobacion = comprobarResultado(data);

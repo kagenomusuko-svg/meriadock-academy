@@ -27,7 +27,7 @@ export function AccesoParaLaPractica({ lectura }: { lectura: LecturaDePrometeo }
       <Callout eyebrow="Práctica con Prometeo" icon={<Calculator size={16} />}>
         <p>
           Construye y calcula el caso en Prometeo, el calculador de Metrología causal del Centro. Se abre en su propio espacio
-          institucional: inicia sesión allí con esta misma cuenta. Lo que hagas en Prometeo no se envía a Academia ni se califica.
+          institucional: inicia sesión allí con esta misma cuenta. Lo que hagas en Prometeo no se envía al Instituto ni se califica.
         </p>
         <div className="mt-4">
           <ButtonLink href={URL_DE_PROMETEO} arrow="external">

@@ -7,7 +7,7 @@ import { Beaker, BookOpen, CircleUser, Home as HomeIcon, ShieldCheck, Users } fr
 import { ButtonLink } from '@/components/ui/Button';
 import { IconTile } from '@/components/ui/Cards';
 import { AccentTitle, Eyebrow } from '@/components/ui/Typography';
-import { DESCRIPCION_ACADEMIA, NOMBRE_INSTITUTO } from '@/lib/institucional';
+import { DESCRIPCION_INSTITUTO, NOMBRE_INSTITUTO } from '@/lib/institucional';
 
 /**
  * Funciones reales del portal (fase 03). Cada entrada describe una ruta
@@ -78,8 +78,8 @@ export default function Home() {
 
   return (
     <main className="bg-verde-50">
-      {/* Portada del Instituto. El margen negativo la extiende bajo el encabezado flotante. */}
-      <section className="-mt-[84px] bg-verde-900 pt-[84px] text-white">
+      {/* Portada del Instituto. */}
+      <section className="bg-verde-900 text-white">
         <div className="mx-auto max-w-marco-escritorio px-6 pb-16 pt-12 sm:px-8 sm:pb-20 sm:pt-16 lg:px-10 lg:pb-24 lg:pt-20">
           <h1>
             <img
@@ -91,7 +91,7 @@ export default function Home() {
             />
           </h1>
           <div className="mt-8 max-w-2xl">
-            <p className="text-lectura text-white/85 lg:text-lectura-lg">{DESCRIPCION_ACADEMIA}</p>
+            <p className="text-lectura text-white/85 lg:text-lectura-lg">{DESCRIPCION_INSTITUTO}</p>
             <p className="mt-3 text-cuerpo text-plata">
               Una plataforma integral de formación, investigación y desarrollo tecnológico.
             </p>
@@ -129,7 +129,7 @@ export default function Home() {
         <div className="mx-auto max-w-marco-escritorio px-6 py-14 sm:px-8 lg:px-10 lg:py-20">
           <Eyebrow>Ejes institucionales</Eyebrow>
           <AccentTitle as="h2" size="section" id="titulo-pilares" className="mt-2">
-            Pilares de Academia Meriadock
+            Pilares del Instituto Politécnico Meriadock
           </AccentTitle>
           <ul className="mt-8 grid gap-4 md:grid-cols-3">
             {PILARES.map(({ icon: Icon, titulo, texto }) => (

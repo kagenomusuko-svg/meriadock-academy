@@ -4,8 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { Menu } from 'lucide-react';
-import { IconButton } from '@/components/ui/Button';
-import { InstitutionalLockup } from '@/components/ui/Identity';
+import { AssociationLockup } from '@/components/ui/Identity';
 import { ErrorAlert } from '@/components/ui/States';
 import { MENSAJE_CIERRE_VIGENTE, PARAMETRO_CIERRE_SIN_CONFIRMAR } from '@/lib/cerrar-sesion';
 import { AccountMenu } from './AccountMenu';
@@ -14,10 +13,8 @@ import { isPortalRoute } from './items';
 import { usePortalSession } from './usePortalSession';
 
 /**
- * Encabezado del portal. Dos marcos (R-04):
- * - público (D-01): tarjeta blanca flotante, redondeada y con sombra;
- * - autenticado (D-02): barra blanca a todo el ancho con filete inferior.
- * Ambos usan hamburguesa y cajón en todos los tamaños (D-02, D-16).
+ * Encabezado del Instituto: la misma franja verde del sitio de la Asociación
+ * y de la Editorial, en las páginas públicas y en las de sesión iniciada.
  * La clase `site-header` se conserva: el certificado la oculta al imprimir.
  */
 export function SiteHeader() {
@@ -48,7 +45,7 @@ export function SiteHeader() {
   }, [router, signOut]);
 
   const avisoCierre = cierreFallido ? (
-    <div className="pointer-events-auto mx-auto mt-3 w-full max-w-[1120px] px-3 sm:px-0">
+    <div className="mx-auto w-full max-w-[1120px] px-3 pb-3 sm:px-0">
       <ErrorAlert
         title="No se pudo cerrar la sesión"
         message={MENSAJE_CIERRE_VIGENTE}
@@ -57,76 +54,60 @@ export function SiteHeader() {
     </div>
   ) : null;
 
-  const portal = isPortalRoute(pathname);
-
-  const hamburger = (
-    <IconButton
-      label="Abrir menú de navegación"
-      aria-expanded={drawerOpen}
-      aria-controls="cajon-navegacion"
-      onClick={() => setDrawerOpen(true)}
-      className={portal ? '' : 'border-transparent shadow-none'}
-    >
-      <Menu aria-hidden="true" size={22} />
-    </IconButton>
-  );
-
-  const drawer = (
-    <NavDrawer
-      open={drawerOpen}
-      onClose={closeDrawer}
-      pathname={pathname}
-      session={session}
-      onSignOut={handleSignOut}
-    />
-  );
-
-  if (portal) {
-    return (
-      <header data-marco="autenticado" className="site-header sticky top-0 z-[60] border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-[72px] w-full items-center justify-between gap-3 px-3 sm:max-w-marco-tableta sm:px-8 lg:max-w-marco-escritorio lg:px-10">
-          <div className="flex min-w-0 items-center gap-3">
-            {hamburger}
-            <InstitutionalLockup sealSize={40} compact />
-          </div>
-          <AccountMenu session={session} onSignOut={handleSignOut} />
-        </div>
-        {avisoCierre}
-        {drawer}
-      </header>
-    );
-  }
+  const enlace =
+    'inline-flex h-11 items-center rounded-boton text-[15.75px] text-plata underline-offset-[6px] transition hover:underline focus-visible:outline-white';
 
   return (
-    <header data-marco="publico" className="site-header pointer-events-none sticky top-0 z-[60] px-5 pt-5 sm:px-8 lg:px-10">
-      <div className="pointer-events-auto mx-auto flex h-16 w-full max-w-[1120px] items-center justify-between gap-3 rounded-lg bg-white pl-4 pr-2 shadow-flotante sm:pl-5 sm:pr-3">
-        <InstitutionalLockup sealSize={40} compact />
-        <div className="flex shrink-0 items-center gap-2">
-          {session.checked && session.authenticated ? (
-            <AccountMenu session={session} onSignOut={handleSignOut} />
-          ) : session.checked ? (
-            <div className="hidden items-center gap-2 sm:flex">
+    <header
+      data-marco={isPortalRoute(pathname) ? 'autenticado' : 'publico'}
+      className="site-header sticky top-0 z-[60] bg-verde-900"
+    >
+      <div className="mx-auto flex h-[82px] w-full items-center justify-between gap-4 px-5 sm:px-8 lg:max-w-marco-escritorio lg:px-10">
+        <AssociationLockup />
+        <div className="flex shrink-0 items-center gap-3 sm:gap-5">
+          <Link href="/" className={`${enlace} hidden sm:inline-flex`}>
+            Instituto
+          </Link>
+          {session.checked && !session.authenticated ? (
+            <>
               <Link
                 href="/login"
                 aria-current={pathname === '/login' ? 'page' : undefined}
-                className="inline-flex h-11 items-center rounded-boton px-4 text-etiqueta font-semibold text-verde-900 transition hover:bg-verde-50"
+                className={`${enlace} hidden sm:inline-flex`}
               >
                 Iniciar sesión
               </Link>
               <Link
                 href="/register"
                 aria-current={pathname === '/register' ? 'page' : undefined}
-                className="inline-flex h-11 items-center rounded-boton bg-verde-900 px-4 text-etiqueta font-semibold text-white shadow-boton transition hover:bg-verde-950"
+                className={`${enlace} hidden sm:inline-flex`}
               >
                 Registrarse
               </Link>
-            </div>
+            </>
+          ) : session.authenticated ? (
+            <AccountMenu session={session} onSignOut={handleSignOut} />
           ) : null}
-          {hamburger}
+          <button
+            type="button"
+            aria-label="Abrir menú de navegación"
+            aria-expanded={drawerOpen}
+            aria-controls="cajon-navegacion"
+            onClick={() => setDrawerOpen(true)}
+            className="-mr-2.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-hamburguesa text-plata transition hover:bg-white/10 focus-visible:outline-white"
+          >
+            <Menu aria-hidden="true" size={24} />
+          </button>
         </div>
       </div>
       {avisoCierre}
-      <div className="pointer-events-auto">{drawer}</div>
+      <NavDrawer
+        open={drawerOpen}
+        onClose={closeDrawer}
+        pathname={pathname}
+        session={session}
+        onSignOut={handleSignOut}
+      />
     </header>
   );
 }

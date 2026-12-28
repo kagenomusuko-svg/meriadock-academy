@@ -141,7 +141,7 @@ export default function AdminAccesosPage() {
   if (carga.estado === 'cargando') return <Loading label="Cargando los accesos a programas…" />;
 
   const descripcion =
-    'Concesión individual de acceso a programas que requieren autorización. El acceso efectivo lo comprueba Academia al iniciar el programa.';
+    'Concesión individual de acceso a programas que requieren autorización. El acceso efectivo lo comprueba el Instituto al iniciar el programa.';
 
   if (carga.estado === 'error' || !indices) {
     return (

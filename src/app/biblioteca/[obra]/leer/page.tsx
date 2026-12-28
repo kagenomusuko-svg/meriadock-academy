@@ -8,7 +8,7 @@ import { FalloDeBiblioteca, LecturaNoDisponible } from '@/components/biblioteca/
 import { LectorPdf } from '@/components/biblioteca/LectorPdf';
 
 /**
- * Lectura de una obra en la Academia (fase 07, F07-01; D-39: lector
+ * Lectura de una obra en el Instituto (fase 07, F07-01; D-39: lector
  * integrado, sólo con sesión). El PDF definitivo lo sirve la aplicación de
  * publicaciones en el mismo dominio.
  */

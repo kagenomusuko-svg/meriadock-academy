@@ -9,29 +9,17 @@ const ACCESOS = [
 ] as const;
 
 test.describe('Marco público (R-01, R-05; D-01, D-19)', () => {
-  test('encabezado flotante: geometría de §5.3 e identidad', async ({ page }) => {
+  test('encabezado verde a todo el ancho, igual al de la Asociación y la Editorial', async ({ page }) => {
     await page.goto('');
     const header = page.locator('header.site-header[data-marco="publico"]');
     await expect(header).toBeVisible();
 
-    const card = header.locator('> div').first();
-    const b = await card.boundingBox();
+    const b = (await header.boundingBox())!;
     const vw = page.viewportSize()!.width;
-    expect(b).not.toBeNull();
-    // Alto 64 px; margen superior 20 px; margen lateral 20/32/40 o centrado a 1120 px.
-    expect(Math.round(b!.height)).toBe(64);
-    expect(Math.round(b!.y)).toBe(20);
-    const lateral = vw < 640 ? 20 : vw < 1024 ? 32 : 40;
-    const esperado = Math.max(lateral, (vw - 1120) / 2);
-    expect(Math.abs(b!.x - esperado)).toBeLessThanOrEqual(1);
-
-    const estilo = await card.evaluate((el) => {
-      const s = getComputedStyle(el);
-      return { bg: s.backgroundColor, radius: s.borderTopLeftRadius, shadow: s.boxShadow };
-    });
-    expect(estilo.bg).toBe('rgb(255, 255, 255)');
-    expect(estilo.radius).toBe('8px');
-    expect(estilo.shadow).not.toBe('none');
+    expect(Math.round(b.height)).toBe(82);
+    expect(Math.round(b.y)).toBe(0);
+    expect(Math.round(b.width)).toBe(vw);
+    expect(await header.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(30, 76, 69)');
 
     // Sello oficial: circular, sin filtros, enlazado a /home.
     const sello = header.locator(`img[src="${SELLO_URL}"]`);
@@ -42,10 +30,10 @@ test.describe('Marco público (R-01, R-05; D-01, D-19)', () => {
     });
     expect(selloEstilo.filter).toBe('none');
     expect(selloEstilo.radius).toMatch(/9999px|50%/);
-    expect(Math.round(selloEstilo.w)).toBe(40);
-    await expect(header.locator(`a[href="${INICIO_URL}"]`)).toContainText('Academia Meriadock');
-    const color = await header.getByText('Academia Meriadock').evaluate((el) => getComputedStyle(el).color);
-    expect(color).toBe('rgb(30, 76, 69)');
+    expect(Math.round(selloEstilo.w)).toBe(vw < 640 ? 44 : 54);
+    await expect(header.locator(`a[href="${INICIO_URL}"]`)).toContainText('Centro Multidisciplinario Meriadock');
+    const color = await header.getByText('Centro Multidisciplinario Meriadock').evaluate((el) => getComputedStyle(el).color);
+    expect(color).toBe('rgb(217, 217, 217)');
 
     // Acciones de acceso visibles desde tableta (R-01); hamburguesa en todos los tamaños.
     // Fase 03: el acceso es una página completa; la acción es un enlace.

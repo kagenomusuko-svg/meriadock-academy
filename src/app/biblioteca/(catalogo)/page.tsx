@@ -60,13 +60,13 @@ export default async function BibliotecaPage() {
     <main className="marco space-y-8 py-8 sm:space-y-10 sm:py-10 lg:space-y-12 lg:py-12">
       <IdentityCard as="header" labelledBy="biblioteca-titulo">
         <Eyebrow tone="dark" icon={<LibraryBig size={16} />}>
-          Academia Meriadock
+          Instituto Politécnico Meriadock
         </Eyebrow>
         <AccentTitle tone="dark" id="biblioteca-titulo" className="mt-2">
           Biblioteca
         </AccentTitle>
         <p className="mt-4 max-w-2xl text-cuerpo text-white/85">
-          Libros, tratados e investigaciones publicados por Meriadock. Consulta la ficha de cada obra y léela en la Academia.
+          Libros, tratados e investigaciones publicados por Meriadock. Consulta la ficha de cada obra y léela en el Instituto.
         </p>
       </IdentityCard>
 

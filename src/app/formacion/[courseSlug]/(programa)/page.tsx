@@ -242,7 +242,7 @@ function textoDeInscripcionConCosto(costo: CostoRegistrado | null, concesion: Mi
       : concesion?.situacion === 'revocada'
         ? ' Tu autorización anterior fue revocada.'
         : '';
-  return `${importe}${previa} Academia no recibe pagos en línea: para inscribirte, escribe a ${CORREO_CONTACTO}. Una vez confirmado el pago, la administración concede el acceso a tu cuenta y podrás iniciar el programa aquí.`;
+  return `${importe}${previa} El Instituto no recibe pagos en línea: para inscribirte, escribe a ${CORREO_CONTACTO}. Una vez confirmado el pago, la administración concede el acceso a tu cuenta y podrás iniciar el programa aquí.`;
 }
 
 function iconoDeModalidad(modalidad: ModalidadDeAcceso, size: number) {
@@ -500,7 +500,7 @@ export default async function ProgramaPage({
       <EstadoDeFormacion
         variante="inexistente"
         titulo="No encontramos este programa"
-        mensaje="La dirección no corresponde a ningún programa de la Academia. Revisa el enlace o consulta el catálogo académico."
+        mensaje="La dirección no corresponde a ningún programa del Instituto. Revisa el enlace o consulta el catálogo académico."
         volver={volverAFormacion}
       />
     );

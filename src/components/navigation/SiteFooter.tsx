@@ -5,7 +5,7 @@ import {
   ACCESOS_RAPIDOS,
   CANAL_YOUTUBE,
   CORREO_CONTACTO,
-  DESCRIPCION_ACADEMIA,
+  DESCRIPCION_INSTITUTO,
   LEMA,
   NOMBRE_CENTRO,
   RAZON_SOCIAL,
@@ -28,7 +28,7 @@ export function SiteFooter() {
           <div className="inline-flex max-w-full rounded-lg bg-white px-4 py-3">
             <InstitutionalLockup sealSize={48} />
           </div>
-          <p className="mt-6 max-w-xl text-cuerpo text-plata">{DESCRIPCION_ACADEMIA}</p>
+          <p className="mt-6 max-w-xl text-cuerpo text-plata">{DESCRIPCION_INSTITUTO}</p>
           <p className="mt-3 max-w-xl text-auxiliar italic text-plata">«{LEMA}»</p>
           <ul className="mt-6 flex gap-4" aria-label="Canales">
             <li>

@@ -333,7 +333,7 @@ function RolesYAmbitos({ roles }: { roles: Lectura<FilaRol[]> }) {
           {roles.valor.map((r, i) => (
             <li key={`${r.role_name}-${r.scope_code ?? 'global'}-${i}`} className="flex flex-wrap items-center justify-between gap-2 py-3">
               <span className="text-etiqueta font-semibold text-verde-950">{NOMBRE_ROL[r.role_name] ?? r.role_name}</span>
-              <span className="text-auxiliar text-slate-600">{r.scope_code ? `Ámbito: ${r.scope_code}` : 'Toda la Academia'}</span>
+              <span className="text-auxiliar text-slate-600">{r.scope_code ? `Ámbito: ${r.scope_code}` : 'Todo el Instituto'}</span>
             </li>
           ))}
         </ul>
@@ -540,7 +540,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Re
             icon={<Award size={20} />}
             tint="plata"
             label="Certificados emitidos"
-            detail="Vigentes en la Academia"
+            detail="Vigentes en el Instituto"
           />
         </div>
       </section>

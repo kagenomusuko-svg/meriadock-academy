@@ -13,7 +13,7 @@ export default function AccountSuspendedPage() {
       description="Tu cuenta ha sido suspendida. Si crees que esto es un error, por favor contacta al administrador del sistema."
     >
       <Callout eyebrow="¿Qué pasó?" tone="warning">
-        Tu acceso a Academia ha sido limitado temporalmente por razones de seguridad o administrativas.
+        Tu acceso al Instituto ha sido limitado temporalmente por razones de seguridad o administrativas.
       </Callout>
       <Callout eyebrow="Próximos pasos">
         Contacta a{' '}

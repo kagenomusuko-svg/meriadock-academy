@@ -1,12 +1,7 @@
 import type { ReactNode } from 'react';
 
-/** Alto que ocupa el encabezado público flotante: 20 px de margen + 64 px. */
-const HEADER_OFFSET = 'pt-[84px] -mt-[84px]';
-
 /**
- * Fondo de identidad oscuro con geometría tonal (CAP-06, CAP-13). Se
- * extiende por debajo del encabezado público flotante, como en la
- * referencia, sin alterar el flujo del encabezado.
+ * Fondo de identidad oscuro con geometría tonal (CAP-06, CAP-13).
  */
 export function IdentityBackdrop({
   children,
@@ -17,7 +12,7 @@ export function IdentityBackdrop({
   className?: string;
   as?: 'div' | 'section' | 'main';
 }) {
-  return <Tag className={`fondo-identidad relative ${HEADER_OFFSET} ${className}`}>{children}</Tag>;
+  return <Tag className={`fondo-identidad relative ${className}`}>{children}</Tag>;
 }
 
 /**

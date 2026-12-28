@@ -3,12 +3,12 @@ import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { IdentityBackdrop } from '@/components/ui/PublicShell';
 import { AccentTitle, Eyebrow } from '@/components/ui/Typography';
-import { NOMBRE_ACADEMIA } from '@/lib/institucional';
+import { NOMBRE_INSTITUTO } from '@/lib/institucional';
 import { PREGUNTAS_FRECUENTES, type Enlace } from '@/lib/preguntas-frecuentes';
 
 export const metadata: Metadata = {
-  title: `Preguntas frecuentes · ${NOMBRE_ACADEMIA}`,
-  description: 'Respuestas sobre la cuenta, Formación, certificados y la Biblioteca de Academia Meriadock.',
+  title: `Preguntas frecuentes · ${NOMBRE_INSTITUTO}`,
+  description: 'Respuestas sobre la cuenta, Formación, certificados y la Biblioteca del Instituto Politécnico Meriadock.',
 };
 
 const enlace =
@@ -48,7 +48,7 @@ export default function PreguntasFrecuentesPage() {
             Preguntas frecuentes
           </AccentTitle>
           <p className="mt-4 max-w-2xl text-lectura text-white/85">
-            Cómo funcionan la cuenta, Formación, los certificados y la Biblioteca de {NOMBRE_ACADEMIA}.
+            Cómo funcionan la cuenta, Formación, los certificados y la Biblioteca del {NOMBRE_INSTITUTO}.
           </p>
           <nav aria-label="Temas" className="mt-8">
             <ul className="flex flex-wrap gap-3">

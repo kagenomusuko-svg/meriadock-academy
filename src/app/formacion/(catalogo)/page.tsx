@@ -209,7 +209,7 @@ export default async function FormationPage() {
     <main className="marco space-y-8 py-8 sm:space-y-10 sm:py-10 lg:space-y-12 lg:py-12">
       <IdentityCard as="header" labelledBy="formacion-titulo">
         <Eyebrow tone="dark" icon={<GraduationCap size={16} />}>
-          Academia Meriadock
+          Instituto Politécnico Meriadock
         </Eyebrow>
         <AccentTitle tone="dark" id="formacion-titulo" className="mt-2">
           Formación
@@ -266,7 +266,7 @@ export default async function FormationPage() {
           id="catalogo-titulo"
           eyebrow="Oferta publicada"
           titulo="Catálogo académico"
-          descripcion="Programas publicados por la Academia en los que todavía no tienes inscripción."
+          descripcion="Programas publicados por el Instituto en los que todavía no tienes inscripción."
           icono={<LibraryBig size={22} />}
         />
         {catalogo.estado === 'error' ? (

@@ -13,7 +13,7 @@ export default function AccountInactivePage() {
       description="Tu cuenta ha sido marcada como inactiva. Si deseas reactivarla, por favor contacta al administrador."
     >
       <Callout eyebrow="Estado de tu cuenta">
-        Actualmente no tienes acceso a Academia. Tu perfil está disponible pero requiere reactivación administrativa.
+        Actualmente no tienes acceso al Instituto. Tu perfil está disponible pero requiere reactivación administrativa.
       </Callout>
       <Callout eyebrow="Cómo reactivar">
         Envía un correo a{' '}
