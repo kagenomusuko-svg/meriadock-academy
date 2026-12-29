@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { Beaker, BookOpen, Users } from 'lucide-react';
+import { CarruselDivisiones } from '@/components/CarruselDivisiones';
 import { ButtonLink } from '@/components/ui/Button';
 import { IconTile } from '@/components/ui/Cards';
 import { AccentTitle, Eyebrow } from '@/components/ui/Typography';
@@ -90,24 +91,7 @@ export default function Home() {
           <AccentTitle as="h2" size="section" id="titulo-divisiones">
             Divisiones
           </AccentTitle>
-          {/* El nombre de cada división viene dentro de su imagen. */}
-          <ul className="mt-8 flex flex-wrap justify-center gap-4">
-            {DIVISIONES_VISIBLES.map(({ slug, nombre }) => (
-              <li
-                key={slug}
-                className="w-full overflow-hidden rounded-tarjeta shadow-tarjeta sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-3rem)/4)]"
-              >
-                <img
-                  src={`/instituto-politecnico-meriadock/divisiones/${slug}.webp`}
-                  alt={nombre}
-                  width={1200}
-                  height={800}
-                  loading="lazy"
-                  className="h-auto w-full"
-                />
-              </li>
-            ))}
-          </ul>
+          <CarruselDivisiones divisiones={DIVISIONES_VISIBLES} />
         </section>
       ) : null}
 
