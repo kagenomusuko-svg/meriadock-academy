@@ -44,7 +44,7 @@ export function CarruselDivisiones({ divisiones }: { divisiones: readonly Divisi
         onScroll={medir}
         tabIndex={0}
         aria-label="Divisiones del Instituto"
-        className="flex snap-x snap-mandatory gap-4 overflow-x-auto rounded-tarjeta [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-mandatory gap-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {divisiones.map(({ slug, nombre }) => (
           <li key={slug} className="w-[84%] shrink-0 snap-start overflow-hidden rounded-tarjeta sm:w-[46%] lg:w-[31%]">
