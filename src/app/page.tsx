@@ -3,38 +3,12 @@
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { Beaker, BookOpen, CircleUser, Home as HomeIcon, ShieldCheck, Users } from 'lucide-react';
+import { Beaker, BookOpen, Users } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/Button';
 import { IconTile } from '@/components/ui/Cards';
 import { AccentTitle, Eyebrow } from '@/components/ui/Typography';
+import { DIVISIONES_VISIBLES } from '@/lib/divisiones';
 import { NOMBRE_INSTITUTO } from '@/lib/institucional';
-
-/**
- * Funciones reales del portal (fase 03). Cada entrada describe una ruta
- * existente; no se anuncian programas, convocatorias ni cifras.
- */
-const FUNCIONES = [
-  {
-    icon: HomeIcon,
-    titulo: 'Resumen académico',
-    texto: 'Consulta el estado de tu cuenta y los roles y ámbitos que tienes asignados.',
-  },
-  {
-    icon: BookOpen,
-    titulo: 'Formación',
-    texto: 'Recorre los diplomados en los que participas: módulos, recursos, evaluaciones y avance.',
-  },
-  {
-    icon: CircleUser,
-    titulo: 'Mi perfil',
-    texto: 'Actualiza tu nombre, el nombre que se muestra, tu teléfono y tu puesto o cargo.',
-  },
-  {
-    icon: ShieldCheck,
-    titulo: 'Certificados verificables',
-    texto: 'Cada certificado emitido incluye un código QR de verificación pública en el registro institucional.',
-  },
-] as const;
 
 /** Pilares institucionales; textos vigentes de la portada anterior. */
 const PILARES = [
@@ -111,23 +85,31 @@ export default function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="titulo-portal" className="mx-auto max-w-marco-escritorio px-6 py-14 sm:px-8 lg:px-10 lg:py-20">
-        <Eyebrow>El portal académico</Eyebrow>
-        <AccentTitle as="h2" size="section" id="titulo-portal" className="mt-2">
-          Desde tu cuenta puedes
-        </AccentTitle>
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {FUNCIONES.map(({ icon: Icon, titulo, texto }) => (
-            <li key={titulo} className="rounded-tarjeta border border-slate-200/80 bg-white p-6 shadow-tarjeta">
-              <IconTile>
-                <Icon size={20} strokeWidth={1.75} />
-              </IconTile>
-              <h3 className="mt-4 text-etiqueta-lg font-bold text-verde-950">{titulo}</h3>
-              <p className="mt-2 text-cuerpo text-slate-600">{texto}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {DIVISIONES_VISIBLES.length > 0 ? (
+        <section aria-labelledby="titulo-divisiones" className="mx-auto max-w-marco-escritorio px-6 py-14 sm:px-8 lg:px-10 lg:py-20">
+          <AccentTitle as="h2" size="section" id="titulo-divisiones">
+            Divisiones
+          </AccentTitle>
+          {/* El nombre de cada división viene dentro de su imagen. */}
+          <ul className="mt-8 flex flex-wrap justify-center gap-4">
+            {DIVISIONES_VISIBLES.map(({ slug, nombre }) => (
+              <li
+                key={slug}
+                className="w-full overflow-hidden rounded-tarjeta shadow-tarjeta sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-3rem)/4)]"
+              >
+                <img
+                  src={`/instituto-politecnico-meriadock/divisiones/${slug}.webp`}
+                  alt={nombre}
+                  width={1200}
+                  height={800}
+                  loading="lazy"
+                  className="h-auto w-full"
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section aria-labelledby="titulo-pilares" className="border-t border-slate-200 bg-white">
         <div className="mx-auto max-w-marco-escritorio px-6 py-14 sm:px-8 lg:px-10 lg:py-20">
