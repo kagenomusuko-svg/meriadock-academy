@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Division } from '@/lib/divisiones';
 
@@ -48,14 +49,16 @@ export function CarruselDivisiones({ divisiones }: { divisiones: readonly Divisi
       >
         {divisiones.map(({ slug, nombre }) => (
           <li key={slug} className="w-[84%] shrink-0 snap-start overflow-hidden rounded-tarjeta sm:w-[46%] lg:w-[31%]">
-            <img
-              src={`/instituto-politecnico-meriadock/divisiones/${slug}.webp`}
-              alt={nombre}
-              width={1200}
-              height={800}
-              loading="lazy"
-              className="h-auto w-full"
-            />
+            <Link href={`/divisiones/${slug}`} className="group block">
+              <img
+                src={`/instituto-politecnico-meriadock/divisiones/${slug}.webp`}
+                alt={nombre}
+                width={1200}
+                height={800}
+                loading="lazy"
+                className="h-auto w-full transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+            </Link>
           </li>
         ))}
       </ul>

@@ -22,3 +22,12 @@ export const DIVISIONES: readonly Division[] = [
 ];
 
 export const DIVISIONES_VISIBLES = DIVISIONES.filter((division) => division.visible);
+
+export const divisionVisible = (slug: string) => DIVISIONES_VISIBLES.find((division) => division.slug === slug);
+
+/** Tipos de programa: las mismas imágenes para todas las divisiones. */
+export const TIPOS_DE_PROGRAMA = [
+  { slug: 'cursos', nombre: 'Cursos' },
+  { slug: 'diplomados', nombre: 'Diplomados' },
+  { slug: 'talleres', nombre: 'Talleres' },
+] as const;
